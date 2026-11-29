@@ -291,7 +291,7 @@ const PYLON_INSULATORS: [number, number][] = [
 const PYLON_X = 10;
 const PYLON_Y = 122;
 const PYLON_S = 0.7;
-const PYLON_S_NO_CAR = 1.275; // without a car the room below the grid tile is free: a big pylon
+const PYLON_S_NO_CAR = 1.084; // without a car the room below the grid tile is free: a bigger pylon
 const PYLON_H = 100; // height of the pylon drawing (its own units)
 // the pylon's hexagonal plate and the whole drawing with its shadow (its own units)
 const PLATE_X0 = -2.5;

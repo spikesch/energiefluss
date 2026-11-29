@@ -2,6 +2,16 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.8
+
+**Deutsch**
+
+- Glas-Karte ohne Auto: Der Netzmast ist wieder etwas kleiner (15 %), die Netz-Kachel wächst und schrumpft mit seiner Grundplatte.
+
+**English**
+
+- Glass card without a car: the grid pylon is a little smaller again (15 %); the grid tile follows its plate.
+
 ## 0.7.7
 
 **Deutsch**

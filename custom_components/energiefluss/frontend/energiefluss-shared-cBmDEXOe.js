@@ -75,7 +75,7 @@ const { is: on, defineProperty: rn, getOwnPropertyDescriptor: an, getOwnProperty
   return e;
 } }, Ve = (r, t) => !on(r, t), ts = { attribute: !0, type: String, converter: ne, reflect: !1, useDefault: !1, hasChanged: Ve };
 Symbol.metadata ??= Symbol("metadata"), pe.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let kt = class extends HTMLElement {
+let Mt = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
   }
@@ -256,28 +256,28 @@ let kt = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-kt.elementStyles = [], kt.shadowRootOptions = { mode: "open" }, kt[It("elementProperties")] = /* @__PURE__ */ new Map(), kt[It("finalized")] = /* @__PURE__ */ new Map(), pn?.({ ReactiveElement: kt }), (pe.reactiveElementVersions ??= []).push("2.1.2");
+Mt.elementStyles = [], Mt.shadowRootOptions = { mode: "open" }, Mt[It("elementProperties")] = /* @__PURE__ */ new Map(), Mt[It("finalized")] = /* @__PURE__ */ new Map(), pn?.({ ReactiveElement: Mt }), (pe.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Fe = globalThis, es = (r) => r, ie = Fe.trustedTypes, ss = ie ? ie.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Rs = "$lit$", dt = `lit$${Math.random().toFixed(9).slice(2)}$`, Vs = "?" + dt, un = `<${Vs}>`, mt = document, Vt = () => mt.createComment(""), Ft = (r) => r === null || typeof r != "object" && typeof r != "function", We = Array.isArray, _n = (r) => We(r) || typeof r?.[Symbol.iterator] == "function", ge = `[ 	
-\f\r]`, Tt = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ns = /-->/g, is = />/g, ut = RegExp(`>|${ge}(?:([^\\s"'>=/]+)(${ge}*=${ge}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), os = /'/g, rs = /"/g, Fs = /^(?:script|style|textarea|title)$/i, Ws = (r) => (t, ...e) => ({ _$litType$: r, strings: t, values: e }), y = Ws(1), f = Ws(2), xt = Symbol.for("lit-noChange"), $ = Symbol.for("lit-nothing"), as = /* @__PURE__ */ new WeakMap(), gt = mt.createTreeWalker(mt, 129);
+const Fe = globalThis, es = (r) => r, ie = Fe.trustedTypes, ss = ie ? ie.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, Rs = "$lit$", pt = `lit$${Math.random().toFixed(9).slice(2)}$`, Vs = "?" + pt, un = `<${Vs}>`, xt = document, Vt = () => xt.createComment(""), Ft = (r) => r === null || typeof r != "object" && typeof r != "function", We = Array.isArray, _n = (r) => We(r) || typeof r?.[Symbol.iterator] == "function", ge = `[ 	
+\f\r]`, Ct = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ns = /-->/g, is = />/g, _t = RegExp(`>|${ge}(?:([^\\s"'>=/]+)(${ge}*=${ge}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), os = /'/g, rs = /"/g, Fs = /^(?:script|style|textarea|title)$/i, Ws = (r) => (t, ...e) => ({ _$litType$: r, strings: t, values: e }), y = Ws(1), f = Ws(2), yt = Symbol.for("lit-noChange"), $ = Symbol.for("lit-nothing"), as = /* @__PURE__ */ new WeakMap(), $t = xt.createTreeWalker(xt, 129);
 function Ds(r, t) {
   if (!We(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return ss !== void 0 ? ss.createHTML(t) : t;
 }
 const fn = (r, t) => {
   const e = r.length - 1, s = [];
-  let n, i = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = Tt;
+  let n, i = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = Ct;
   for (let c = 0; c < e; c++) {
     const a = r[c];
     let l, h, d = -1, g = 0;
-    for (; g < a.length && (o.lastIndex = g, h = o.exec(a), h !== null); ) g = o.lastIndex, o === Tt ? h[1] === "!--" ? o = ns : h[1] !== void 0 ? o = is : h[2] !== void 0 ? (Fs.test(h[2]) && (n = RegExp("</" + h[2], "g")), o = ut) : h[3] !== void 0 && (o = ut) : o === ut ? h[0] === ">" ? (o = n ?? Tt, d = -1) : h[1] === void 0 ? d = -2 : (d = o.lastIndex - h[2].length, l = h[1], o = h[3] === void 0 ? ut : h[3] === '"' ? rs : os) : o === rs || o === os ? o = ut : o === ns || o === is ? o = Tt : (o = ut, n = void 0);
-    const p = o === ut && r[c + 1].startsWith("/>") ? " " : "";
-    i += o === Tt ? a + un : d >= 0 ? (s.push(l), a.slice(0, d) + Rs + a.slice(d) + dt + p) : a + dt + (d === -2 ? c : p);
+    for (; g < a.length && (o.lastIndex = g, h = o.exec(a), h !== null); ) g = o.lastIndex, o === Ct ? h[1] === "!--" ? o = ns : h[1] !== void 0 ? o = is : h[2] !== void 0 ? (Fs.test(h[2]) && (n = RegExp("</" + h[2], "g")), o = _t) : h[3] !== void 0 && (o = _t) : o === _t ? h[0] === ">" ? (o = n ?? Ct, d = -1) : h[1] === void 0 ? d = -2 : (d = o.lastIndex - h[2].length, l = h[1], o = h[3] === void 0 ? _t : h[3] === '"' ? rs : os) : o === rs || o === os ? o = _t : o === ns || o === is ? o = Ct : (o = _t, n = void 0);
+    const p = o === _t && r[c + 1].startsWith("/>") ? " " : "";
+    i += o === Ct ? a + un : d >= 0 ? (s.push(l), a.slice(0, d) + Rs + a.slice(d) + pt + p) : a + pt + (d === -2 ? c : p);
   }
   return [Ds(r, i + (r[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
@@ -287,42 +287,42 @@ class Wt {
     this.parts = [];
     let i = 0, o = 0;
     const c = t.length - 1, a = this.parts, [l, h] = fn(t, e);
-    if (this.el = Wt.createElement(l, s), gt.currentNode = this.el.content, e === 2 || e === 3) {
+    if (this.el = Wt.createElement(l, s), $t.currentNode = this.el.content, e === 2 || e === 3) {
       const d = this.el.content.firstChild;
       d.replaceWith(...d.childNodes);
     }
-    for (; (n = gt.nextNode()) !== null && a.length < c; ) {
+    for (; (n = $t.nextNode()) !== null && a.length < c; ) {
       if (n.nodeType === 1) {
         if (n.hasAttributes()) for (const d of n.getAttributeNames()) if (d.endsWith(Rs)) {
-          const g = h[o++], p = n.getAttribute(d).split(dt), m = /([.?@])?(.*)/.exec(g);
+          const g = h[o++], p = n.getAttribute(d).split(pt), m = /([.?@])?(.*)/.exec(g);
           a.push({ type: 1, index: i, name: m[2], strings: p, ctor: m[1] === "." ? $n : m[1] === "?" ? mn : m[1] === "@" ? xn : ue }), n.removeAttribute(d);
-        } else d.startsWith(dt) && (a.push({ type: 6, index: i }), n.removeAttribute(d));
+        } else d.startsWith(pt) && (a.push({ type: 6, index: i }), n.removeAttribute(d));
         if (Fs.test(n.tagName)) {
-          const d = n.textContent.split(dt), g = d.length - 1;
+          const d = n.textContent.split(pt), g = d.length - 1;
           if (g > 0) {
             n.textContent = ie ? ie.emptyScript : "";
-            for (let p = 0; p < g; p++) n.append(d[p], Vt()), gt.nextNode(), a.push({ type: 2, index: ++i });
+            for (let p = 0; p < g; p++) n.append(d[p], Vt()), $t.nextNode(), a.push({ type: 2, index: ++i });
             n.append(d[g], Vt());
           }
         }
       } else if (n.nodeType === 8) if (n.data === Vs) a.push({ type: 2, index: i });
       else {
         let d = -1;
-        for (; (d = n.data.indexOf(dt, d + 1)) !== -1; ) a.push({ type: 7, index: i }), d += dt.length - 1;
+        for (; (d = n.data.indexOf(pt, d + 1)) !== -1; ) a.push({ type: 7, index: i }), d += pt.length - 1;
       }
       i++;
     }
   }
   static createElement(t, e) {
-    const s = mt.createElement("template");
+    const s = xt.createElement("template");
     return s.innerHTML = t, s;
   }
 }
-function Et(r, t, e = r, s) {
-  if (t === xt) return t;
+function Ht(r, t, e = r, s) {
+  if (t === yt) return t;
   let n = s !== void 0 ? e._$Co?.[s] : e._$Cl;
   const i = Ft(t) ? void 0 : t._$litDirective$;
-  return n?.constructor !== i && (n?._$AO?.(!1), i === void 0 ? n = void 0 : (n = new i(r), n._$AT(r, e, s)), s !== void 0 ? (e._$Co ??= [])[s] = n : e._$Cl = n), n !== void 0 && (t = Et(r, n._$AS(r, t.values), n, s)), t;
+  return n?.constructor !== i && (n?._$AO?.(!1), i === void 0 ? n = void 0 : (n = new i(r), n._$AT(r, e, s)), s !== void 0 ? (e._$Co ??= [])[s] = n : e._$Cl = n), n !== void 0 && (t = Ht(r, n._$AS(r, t.values), n, s)), t;
 }
 class gn {
   constructor(t, e) {
@@ -335,24 +335,24 @@ class gn {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: e }, parts: s } = this._$AD, n = (t?.creationScope ?? mt).importNode(e, !0);
-    gt.currentNode = n;
-    let i = gt.nextNode(), o = 0, c = 0, a = s[0];
+    const { el: { content: e }, parts: s } = this._$AD, n = (t?.creationScope ?? xt).importNode(e, !0);
+    $t.currentNode = n;
+    let i = $t.nextNode(), o = 0, c = 0, a = s[0];
     for (; a !== void 0; ) {
       if (o === a.index) {
         let l;
-        a.type === 2 ? l = new Ht(i, i.nextSibling, this, t) : a.type === 1 ? l = new a.ctor(i, a.name, a.strings, this, t) : a.type === 6 && (l = new yn(i, this, t)), this._$AV.push(l), a = s[++c];
+        a.type === 2 ? l = new zt(i, i.nextSibling, this, t) : a.type === 1 ? l = new a.ctor(i, a.name, a.strings, this, t) : a.type === 6 && (l = new yn(i, this, t)), this._$AV.push(l), a = s[++c];
       }
-      o !== a?.index && (i = gt.nextNode(), o++);
+      o !== a?.index && (i = $t.nextNode(), o++);
     }
-    return gt.currentNode = mt, n;
+    return $t.currentNode = xt, n;
   }
   p(t) {
     let e = 0;
     for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(t, s, e), e += s.strings.length - 2) : s._$AI(t[e])), e++;
   }
 }
-class Ht {
+class zt {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
@@ -371,7 +371,7 @@ class Ht {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = Et(this, t, e), Ft(t) ? t === $ || t == null || t === "" ? (this._$AH !== $ && this._$AR(), this._$AH = $) : t !== this._$AH && t !== xt && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : _n(t) ? this.k(t) : this._(t);
+    t = Ht(this, t, e), Ft(t) ? t === $ || t == null || t === "" ? (this._$AH !== $ && this._$AR(), this._$AH = $) : t !== this._$AH && t !== yt && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : _n(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -380,7 +380,7 @@ class Ht {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== $ && Ft(this._$AH) ? this._$AA.nextSibling.data = t : this.T(mt.createTextNode(t)), this._$AH = t;
+    this._$AH !== $ && Ft(this._$AH) ? this._$AA.nextSibling.data = t : this.T(xt.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     const { values: e, _$litType$: s } = t, n = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = Wt.createElement(Ds(s.h, s.h[0]), this.options)), s);
@@ -398,7 +398,7 @@ class Ht {
     We(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let s, n = 0;
-    for (const i of t) n === e.length ? e.push(s = new Ht(this.O(Vt()), this.O(Vt()), this, this.options)) : s = e[n], s._$AI(i), n++;
+    for (const i of t) n === e.length ? e.push(s = new zt(this.O(Vt()), this.O(Vt()), this, this.options)) : s = e[n], s._$AI(i), n++;
     n < e.length && (this._$AR(s && s._$AB.nextSibling, n), e.length = n);
   }
   _$AR(t = this._$AA.nextSibling, e) {
@@ -424,11 +424,11 @@ class ue {
   _$AI(t, e = this, s, n) {
     const i = this.strings;
     let o = !1;
-    if (i === void 0) t = Et(this, t, e, 0), o = !Ft(t) || t !== this._$AH && t !== xt, o && (this._$AH = t);
+    if (i === void 0) t = Ht(this, t, e, 0), o = !Ft(t) || t !== this._$AH && t !== yt, o && (this._$AH = t);
     else {
       const c = t;
       let a, l;
-      for (t = i[0], a = 0; a < i.length - 1; a++) l = Et(this, c[s + a], e, a), l === xt && (l = this._$AH[a]), o ||= !Ft(l) || l !== this._$AH[a], l === $ ? t = $ : t !== $ && (t += (l ?? "") + i[a + 1]), this._$AH[a] = l;
+      for (t = i[0], a = 0; a < i.length - 1; a++) l = Ht(this, c[s + a], e, a), l === yt && (l = this._$AH[a]), o ||= !Ft(l) || l !== this._$AH[a], l === $ ? t = $ : t !== $ && (t += (l ?? "") + i[a + 1]), this._$AH[a] = l;
     }
     o && !n && this.j(t);
   }
@@ -457,7 +457,7 @@ class xn extends ue {
     super(t, e, s, n, i), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = Et(this, t, e, 0) ?? $) === xt) return;
+    if ((t = Ht(this, t, e, 0) ?? $) === yt) return;
     const s = this._$AH, n = t === $ && s !== $ || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, i = t !== $ && (s === $ || n);
     n && this.element.removeEventListener(this.name, this, s), i && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -473,17 +473,17 @@ class yn {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    Et(this, t);
+    Ht(this, t);
   }
 }
-const wn = { I: Ht }, bn = Fe.litHtmlPolyfillSupport;
-bn?.(Wt, Ht), (Fe.litHtmlVersions ??= []).push("3.3.3");
+const wn = { I: zt }, bn = Fe.litHtmlPolyfillSupport;
+bn?.(Wt, zt), (Fe.litHtmlVersions ??= []).push("3.3.3");
 const vn = (r, t, e) => {
   const s = e?.renderBefore ?? t;
   let n = s._$litPart$;
   if (n === void 0) {
     const i = e?.renderBefore ?? null;
-    s._$litPart$ = n = new Ht(t.insertBefore(Vt(), i), i, void 0, e ?? {});
+    s._$litPart$ = n = new zt(t.insertBefore(Vt(), i), i, void 0, e ?? {});
   }
   return n._$AI(r), n;
 };
@@ -493,7 +493,7 @@ const vn = (r, t, e) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const De = globalThis;
-let $t = class extends kt {
+let mt = class extends Mt {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -512,12 +512,12 @@ let $t = class extends kt {
     super.disconnectedCallback(), this._$Do?.setConnected(!1);
   }
   render() {
-    return xt;
+    return yt;
   }
 };
-$t._$litElement$ = !0, $t.finalized = !0, De.litElementHydrateSupport?.({ LitElement: $t });
+mt._$litElement$ = !0, mt.finalized = !0, De.litElementHydrateSupport?.({ LitElement: mt });
 const kn = De.litElementPolyfillSupport;
-kn?.({ LitElement: $t });
+kn?.({ LitElement: mt });
 (De.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
@@ -545,7 +545,7 @@ const Mn = { attribute: !0, type: String, converter: ne, reflect: !1, hasChanged
   }
   throw Error("Unsupported decorator location: " + s);
 };
-function wt(r) {
+function at(r) {
   return (t, e) => typeof e == "object" ? An(r, t, e) : ((s, n, i) => {
     const o = n.hasOwnProperty(i);
     return n.constructor.createProperty(i, s), o ? Object.getOwnPropertyDescriptor(n, i) : void 0;
@@ -556,8 +556,8 @@ function wt(r) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function E(r) {
-  return wt({ ...r, state: !0, attribute: !1 });
+function H(r) {
+  return at({ ...r, state: !0, attribute: !1 });
 }
 const Ln = { W: 1, kW: 1e3, MW: 1e6, mW: 1e-3 }, Sn = { Wh: 1e-3, kWh: 1, MWh: 1e3 };
 function J(r) {
@@ -592,7 +592,7 @@ function En(r, t) {
 function Hn(r, t) {
   return r === null ? 1 : +(1 + 3 * Math.min(Math.abs(r) / Math.max(t, 1), 1)).toFixed(2);
 }
-function At(r, t = 9) {
+function Lt(r, t = 9) {
   if (r.length <= t) return r;
   const e = /\s*\d+$/.exec(r)?.[0] ?? "";
   return e && e.length <= t - 3 ? r.slice(0, t - e.length - 1).trimEnd() + "…" + e : r.slice(0, t - 1) + "…";
@@ -622,13 +622,13 @@ function ds(r, t) {
   const e = t ? -r : r;
   return Math.abs(e) < 5 ? "ausgeglichen" : e > 0 ? "Bezug" : "Einspeisung";
 }
-const Tn = 44, Cn = 290;
+const Cn = 44, Tn = 290;
 function Bn(r) {
   if (r <= 0) return [];
   const t = [[230], [195, 275], [160, 228, 296], [140, 192, 244, 296], [136, 184, 232, 280, 328]][Math.min(r, 5) - 1], e = r <= 3 ? 54 : r === 4 ? 46 : 44;
   return t.map((s, n) => {
     const i = t.length - 1 - n;
-    return { cx: s, top: Cn + (i % 2 === 1 ? Tn : 0), w: e };
+    return { cx: s, top: Tn + (i % 2 === 1 ? Cn : 0), w: e };
   });
 }
 function Se(r, t = 15, e = 19) {
@@ -703,13 +703,13 @@ function In(r, t) {
   }, s = new Map(["big", "medium", "small"].map((n) => [n, e(r.filter((i) => i === n).length)]));
   return r.map((n) => s.get(n).shift());
 }
-var Rn = Object.defineProperty, P = (r, t, e, s) => {
+var Rn = Object.defineProperty, B = (r, t, e, s) => {
   for (var n = void 0, i = r.length - 1, o; i >= 0; i--)
     (o = r[i]) && (n = o(t, e, n) || n);
   return n && Rn(t, e, n), n;
 };
 const Yt = 5, ps = 2, us = 3, $e = ["battery", "solar", "tariff", "wallbox"], Us = ["grid", "battery", "solar", "tariff", "wallbox", "loads"];
-function So(r) {
+function Eo(r) {
   const t = r.checked ?? [], e = (n) => {
     const i = r[n];
     return Array.isArray(i) ? i.length > 0 : !!i;
@@ -865,8 +865,8 @@ function Kn(r) {
   const t = r;
   return t === 3 || typeof t == "object" && t?.code === 3 ? "Verbindung zu Home Assistant unterbrochen – bitte erneut speichern." : typeof t == "object" && t && typeof t.message == "string" ? t.message : typeof r == "string" ? r : "Speichern fehlgeschlagen – bitte erneut versuchen.";
 }
-const oe = "energiefluss-updated";
-function Jn(r) {
+const oe = "energiefluss-updated", Jn = "energiefluss-close";
+function Qn(r) {
   const t = [
     ...r.solar_strings?.value ?? [],
     r.solar_today?.value,
@@ -885,9 +885,11 @@ function Jn(r) {
   ];
   return [...new Set(t.filter((e) => !!e))];
 }
-const Ge = class Ge extends $t {
+const Ge = class Ge extends mt {
   constructor() {
-    super(...arguments), this.compact = !1, this._ready = !1, this._title = "", this._draft = {}, this._saved = "", this._saving = !1, this._computed = [], this._detecting = !1, this._usage = {}, this._usageAsked = /* @__PURE__ */ new Set(), this._look = "glass", this._open = /* @__PURE__ */ new Set(), this._choice = {}, this._detectIn = /* @__PURE__ */ new Set(), this._skipped = /* @__PURE__ */ new Set(), this._backupYes = /* @__PURE__ */ new Set();
+    super(...arguments), this.compact = !1, this.closable = !1, this._ready = !1, this._title = "", this._draft = {}, this._saved = "", this._saving = !1, this._computed = [], this._detecting = !1, this._usage = {}, this._usageAsked = /* @__PURE__ */ new Set(), this._look = "glass", this._open = /* @__PURE__ */ new Set(), this._choice = {}, this._detectIn = /* @__PURE__ */ new Set(), this._skipped = /* @__PURE__ */ new Set(), this._backupYes = /* @__PURE__ */ new Set(), this._saveAndClose = async () => {
+      this.dirty && (await this.save(), this._message?.kind !== "ok") || this.dispatchEvent(new CustomEvent(Jn, { bubbles: !0, composed: !0 }));
+    };
   }
   async firstUpdated() {
     await Gs(), this._ready = !0;
@@ -959,7 +961,7 @@ const Ge = class Ge extends $t {
     if (this.hass) {
       this._detectIn = /* @__PURE__ */ new Set([...this._detectIn, t]), this._skipped = /* @__PURE__ */ new Set(), this._detecting = !0;
       try {
-        this._suggestions = await this.hass.callWS({ type: "energiefluss/suggest" }), this._loadUsage(Jn(this._suggestions));
+        this._suggestions = await this.hass.callWS({ type: "energiefluss/suggest" }), this._loadUsage(Qn(this._suggestions));
       } finally {
         this._detecting = !1;
       }
@@ -1489,6 +1491,7 @@ const Ge = class Ge extends $t {
       <div class="actions">
         ${n}
         <button class="secondary" ?disabled=${!this.dirty || s} @click=${this.discard}>Verwerfen</button>
+        ${this.closable ? y`<button ?disabled=${s} @click=${this._saveAndClose}>${this.dirty ? "Speichern & schließen" : "Schließen"}</button>` : $}
       </div>
       ${this._section(
       "general",
@@ -1927,69 +1930,72 @@ Ge.styles = de`
       font-weight: 500;
     }
   `;
-let z = Ge;
-P([
-  wt({ attribute: !1 })
-], z.prototype, "hass");
-P([
-  wt({ attribute: !1 })
-], z.prototype, "entryId");
-P([
-  wt({ type: Boolean })
-], z.prototype, "compact");
-P([
-  E()
-], z.prototype, "_ready");
-P([
-  E()
-], z.prototype, "_loadedFor");
-P([
-  E()
-], z.prototype, "_title");
-P([
-  E()
-], z.prototype, "_draft");
-P([
-  E()
-], z.prototype, "_saved");
-P([
-  E()
-], z.prototype, "_saving");
-P([
-  E()
-], z.prototype, "_message");
-P([
-  E()
-], z.prototype, "_computed");
-P([
-  E()
-], z.prototype, "_suggestions");
-P([
-  E()
-], z.prototype, "_detecting");
-P([
-  E()
-], z.prototype, "_usage");
-P([
-  E()
-], z.prototype, "_look");
-P([
-  E()
-], z.prototype, "_open");
-P([
-  E()
-], z.prototype, "_choice");
-P([
-  E()
-], z.prototype, "_detectIn");
-P([
-  E()
-], z.prototype, "_skipped");
-P([
-  E()
-], z.prototype, "_backupYes");
-customElements.get("energiefluss-editor") || customElements.define("energiefluss-editor", z);
-const Qn = "energiefluss-edit";
+let E = Ge;
+B([
+  at({ attribute: !1 })
+], E.prototype, "hass");
+B([
+  at({ attribute: !1 })
+], E.prototype, "entryId");
+B([
+  at({ type: Boolean })
+], E.prototype, "compact");
+B([
+  at({ type: Boolean })
+], E.prototype, "closable");
+B([
+  H()
+], E.prototype, "_ready");
+B([
+  H()
+], E.prototype, "_loadedFor");
+B([
+  H()
+], E.prototype, "_title");
+B([
+  H()
+], E.prototype, "_draft");
+B([
+  H()
+], E.prototype, "_saved");
+B([
+  H()
+], E.prototype, "_saving");
+B([
+  H()
+], E.prototype, "_message");
+B([
+  H()
+], E.prototype, "_computed");
+B([
+  H()
+], E.prototype, "_suggestions");
+B([
+  H()
+], E.prototype, "_detecting");
+B([
+  H()
+], E.prototype, "_usage");
+B([
+  H()
+], E.prototype, "_look");
+B([
+  H()
+], E.prototype, "_open");
+B([
+  H()
+], E.prototype, "_choice");
+B([
+  H()
+], E.prototype, "_detectIn");
+B([
+  H()
+], E.prototype, "_skipped");
+B([
+  H()
+], E.prototype, "_backupYes");
+customElements.get("energiefluss-editor") || customElements.define("energiefluss-editor", E);
+const ti = "energiefluss-edit";
 function _s(r, t) {
   for (const e of r) {
     if (e.entity === t || e.today === t) return e.entity;
@@ -1997,7 +2003,7 @@ function _s(r, t) {
     if (s) return s.entity;
   }
 }
-function ti(r, t) {
+function ei(r, t) {
   const e = r.entities, s = (...i) => i.some((o) => !!o && o === t);
   if (s(e.solar_power, e.surplus, r.solar.today, r.solar.forecast_remaining) || r.solar.strings.some((i) => i.entity === t))
     return { topic: "solar", entity: t };
@@ -2015,7 +2021,7 @@ function ti(r, t) {
     return { topic: "loads", entity: t };
 }
 const fs = /^[a-z0-9_]+\.[a-z0-9_]+$/;
-function ei(r) {
+function si(r) {
   const t = /* @__PURE__ */ new Set(), e = (s) => {
     if (typeof s == "string")
       fs.test(s) && t.add(s);
@@ -2027,23 +2033,23 @@ function ei(r) {
   };
   return e(r), t;
 }
-function si(r, t, e) {
+function ni(r, t, e) {
   for (const s of r) if (t[s] !== e[s]) return !0;
   return !1;
 }
-var ni = Object.defineProperty, _e = (r, t, e, s) => {
+var ii = Object.defineProperty, _e = (r, t, e, s) => {
   for (var n = void 0, i = r.length - 1, o; i >= 0; i--)
     (o = r[i]) && (n = o(t, e, n) || n);
-  return n && ni(t, e, n), n;
+  return n && ii(t, e, n), n;
 };
-const ii = {
+const oi = {
   entry_id: "Anlage",
   title: "Titel der Karte (optional)",
   flow_style: "Animation",
   max_power: "Leistung für größte bzw. schnellste Punkte"
-}, oi = {
+}, ri = {
   max_power: "Ab dieser Leistung sind die Punkte am größten bzw. schnellsten. Standard 5000 W."
-}, Ye = class Ye extends $t {
+}, Ye = class Ye extends mt {
   constructor() {
     super(...arguments), this._instances = [], this._ready = !1;
   }
@@ -2094,8 +2100,8 @@ const ii = {
         .hass=${this.hass}
         .data=${this._config}
         .schema=${this._schema()}
-        .computeLabel=${(t) => ii[t.name] ?? t.name}
-        .computeHelper=${(t) => oi[t.name]}
+        .computeLabel=${(t) => oi[t.name] ?? t.name}
+        .computeHelper=${(t) => ri[t.name]}
         @value-changed=${this._cardChanged}
       ></ha-form>
       <h2 class="spaced">Anlage</h2>
@@ -2127,26 +2133,26 @@ Ye.styles = de`
       font-size: 13px;
     }
   `;
-let yt = Ye;
+let wt = Ye;
 _e([
-  wt({ attribute: !1 })
-], yt.prototype, "hass");
+  at({ attribute: !1 })
+], wt.prototype, "hass");
 _e([
-  E()
-], yt.prototype, "_config");
+  H()
+], wt.prototype, "_config");
 _e([
-  E()
-], yt.prototype, "_instances");
+  H()
+], wt.prototype, "_instances");
 _e([
-  E()
-], yt.prototype, "_ready");
-customElements.get("energiefluss-card-editor") || customElements.define("energiefluss-card-editor", yt);
-var ri = Object.defineProperty, zt = (r, t, e, s) => {
+  H()
+], wt.prototype, "_ready");
+customElements.get("energiefluss-card-editor") || customElements.define("energiefluss-card-editor", wt);
+var ai = Object.defineProperty, bt = (r, t, e, s) => {
   for (var n = void 0, i = r.length - 1, o; i >= 0; i--)
     (o = r[i]) && (n = o(t, e, n) || n);
-  return n && ri(t, e, n), n;
+  return n && ai(t, e, n), n;
 };
-const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li = {
+const li = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), ci = {
   solar: "#ff9800",
   battery: "#ff69b4",
   grid: "#5490c2",
@@ -2154,7 +2160,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   flexible: "#9575cd",
   backup: "#ef5350",
   inverter: "#959595"
-}, He = 554, ci = 148, gs = 400, $s = 240, ee = 22, F = 396, lt = F - 20, pt = 504, ct = 40, nt = 550, ht = 42, hi = 22, ms = 358, di = 37, xs = 364, ys = 370, pi = 354, C = 5, ws = 40, ui = 14, bs = 2.5, _i = 0.8, fi = "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z", gi = "M8.28,5.45L6.5,4.55L7.76,2H16.24L17.5,4.55L15.72,5.45L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.44L19.89,10.55L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z", $i = "M5,11L6.5,6.5H17.5L19,11M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6Z", mi = "M4,2H20A2,2 0 0,1 22,4V14A2,2 0 0,1 20,16H15V20H18V22H13V16H11V22H6V20H9V16H4A2,2 0 0,1 2,14V4A2,2 0 0,1 4,2M4,4V8H11V4H4M4,14H11V10H4V14M20,14V10H13V14H20M20,4H13V8H20V4Z", Xe = class Xe extends $t {
+}, He = 554, hi = 148, gs = 400, $s = 240, ee = 22, F = 396, ct = F - 20, ut = 504, ht = 40, nt = 550, dt = 42, di = 22, ms = 358, pi = 37, xs = 364, ys = 370, ui = 354, T = 5, ws = 40, _i = 14, bs = 2.5, fi = 0.8, gi = "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z", $i = "M8.28,5.45L6.5,4.55L7.76,2H16.24L17.5,4.55L15.72,5.45L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.44L19.89,10.55L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z", mi = "M5,11L6.5,6.5H17.5L19,11M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6Z", xi = "M4,2H20A2,2 0 0,1 22,4V14A2,2 0 0,1 20,16H15V20H18V22H13V16H11V22H6V20H9V16H4A2,2 0 0,1 2,14V4A2,2 0 0,1 4,2M4,4V8H11V4H4M4,14H11V10H4V14M20,14V10H13V14H20M20,4H13V8H20V4Z", Xe = class Xe extends mt {
   constructor() {
     super(...arguments), this.editMode = !1, this._expanded = /* @__PURE__ */ new Set(), this._loading = !1, this._onUpdated = (t) => {
       const e = t.detail?.entry_id;
@@ -2162,9 +2168,9 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
     }, this._onTap = (t) => {
       const s = t.composedPath().find((i) => i instanceof Element && i.hasAttribute("data-entity"))?.getAttribute("data-entity");
       if (!s) return;
-      const n = this.editMode && this._layout ? ti(this._layout, s) : void 0;
+      const n = this.editMode && this._layout ? ei(this._layout, s) : void 0;
       if (n) {
-        this.dispatchEvent(new CustomEvent(Qn, { detail: n, bubbles: !0, composed: !0 }));
+        this.dispatchEvent(new CustomEvent(ti, { detail: n, bubbles: !0, composed: !0 }));
         return;
       }
       this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: s }, bubbles: !0, composed: !0 }));
@@ -2199,7 +2205,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   shouldUpdate(t) {
     if (t.size !== 1 || !t.has("hass")) return !0;
     const e = t.get("hass"), s = this.hass;
-    return !e || !s || !this._layout || e.locale?.language !== s.locale?.language ? !0 : (this._watched?.layout !== this._layout && (this._watched = { layout: this._layout, ids: [...ei(this._layout)] }), si(this._watched.ids, e.states, s.states));
+    return !e || !s || !this._layout || e.locale?.language !== s.locale?.language ? !0 : (this._watched?.layout !== this._layout && (this._watched = { layout: this._layout, ids: [...si(this._layout)] }), ni(this._watched.ids, e.states, s.states));
   }
   updated(t) {
     (t.has("hass") || t.has("_config")) && this.hass && !this._layout && !this._loading && this._loadLayout();
@@ -2249,7 +2255,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
     return this.hass?.locale?.language ?? "de";
   }
   get _c() {
-    return { ...li, ...this._config?.colours ?? {} };
+    return { ...ci, ...this._config?.colours ?? {} };
   }
   get _max() {
     return this._config?.max_power ?? 5e3;
@@ -2285,7 +2291,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   }
   /** Height of one load list row; looks may make the lists denser. */
   get _rowH() {
-    return hi;
+    return di;
   }
   /** Makes `content` open the more-info dialog of `entity` when clicked. */
   _tap(t, e) {
@@ -2342,7 +2348,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   }
   /** Left edge of the inverter box (60 x 60). */
   get _invX() {
-    return ci;
+    return hi;
   }
   /** Top of the house value box (70 x 26 at x 215). */
   get _houseY() {
@@ -2497,7 +2503,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
    * share one period and start staggered (see _loadList).
    */
   _dot(t, e, s, n = !0, i = 3.2, o) {
-    if (s === null || Math.abs(s) < C) return f``;
+    if (s === null || Math.abs(s) < T) return f``;
     const c = this._bySize, a = o?.radius ?? (c ? Math.max(1.7, On(s, this._max) * (i / 3.2)) : i);
     if (o) {
       const h = (o.travel / o.period).toFixed(4), d = { dur: `${o.period.toFixed(2)}s`, begin: `${o.begin.toFixed(2)}s` };
@@ -2527,6 +2533,11 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   /** Draws a moving dot; `motion` holds its animation elements. Looks override this. */
   _orb(t, e, s, n = !1) {
     return f`<circle r=${t} fill=${e} opacity=${n ? "0" : $}>${s}</circle>`;
+  }
+  /** The page's name in the card (see `heading`): above the PV symbol, clear of the house. */
+  _heading(t) {
+    return f`<text x="190" y="16" text-anchor="middle" class="lbl" style="font-size:13px;font-weight:600;letter-spacing:1px;opacity:0.5"
+      >${t}</text>`;
   }
   /** Drawn last, on top of everything (nothing in the classic look). */
   _overlay() {
@@ -2583,12 +2594,12 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   }
   /** Symbol next to the PV strings. */
   _solarIcon(t) {
-    return this._icon(mi, 152, 34, 26, t);
+    return this._icon(xi, 152, 34, 26, t);
   }
   /** One PV string: value box with its name below (tile at x, y; 60 x 38 available). */
   _stringTile(t, e, s, n) {
     return f`${this._box(t, e, 60, 24, n, L(this._w(s), this._loc), 11)}
-      <text x=${t} y=${e + 35} class="lbl">${At(this._name(s), 14)}</text>`;
+      <text x=${t} y=${e + 35} class="lbl">${Lt(this._name(s), 14)}</text>`;
   }
   /** Batteries in display order: those with a backup output go to the right. */
   _displayBatteries() {
@@ -2603,10 +2614,10 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
     const o = i.map((u) => this._lineFlow(u.name, J(this._s(u.power)))), a = i.some((u) => u.backup_only || (u.backup ?? []).length) ? o.reduce((u, w) => w === null ? u : (u ?? 0) + w, null) : this._own("battery_power"), l = Math.min(...i.map((u) => u.cx - u.w / 2)), h = Math.max(...i.map((u) => u.cx + u.w / 2)) - l, d = this._storeY, g = this._storeFeed().path, p = i.map((u) => this._batteryRoute(u.cx, u.top)), m = p.every((u) => u !== null);
     return f`
       ${i.map((u, w) => {
-      const { cx: x, top: k, w: v } = u, B = J(this._s(u.power)), S = J(this._s(u.soc)), N = `M ${x} ${d + ee} V ${k}`, V = B === null ? "" : B > C ? "lädt" : B < -C ? "entlädt" : "ruht", D = o[w];
+      const { cx: x, top: v, w: k } = u, P = J(this._s(u.power)), S = J(this._s(u.soc)), N = `M ${x} ${d + ee} V ${v}`, V = P === null ? "" : P > T ? "lädt" : P < -T ? "entlädt" : "ruht", D = o[w];
       return f`
           ${this._flow(N, e, D, (D ?? 0) > 0, !m)}
-          ${this._tap(u.power, this._batteryWidget(u.name, x, k, v, B, S, V, e, u.capacity_kwh))}
+          ${this._tap(u.power, this._batteryWidget(u.name, x, v, k, P, S, V, e, u.capacity_kwh))}
         `;
     })}
       ${this._flow(g, e, a, (a ?? 0) > 0, !m)}
@@ -2625,7 +2636,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
         `${h >= 120 ? "Speicher " : ""}${Rt(s, this._loc)}`,
         n !== null && h >= 80 ? I(n, this._loc) : "",
         // what all batteries together take in or give out right now
-        a !== null && Math.abs(a) >= C && h >= 110 ? `${h >= 200 ? a > 0 ? "lädt " : "entlädt " : a > 0 ? "+" : "−"}${L(Math.abs(a), this._loc)}` : ""
+        a !== null && Math.abs(a) >= T && h >= 110 ? `${h >= 200 ? a > 0 ? "lädt " : "entlädt " : a > 0 ? "+" : "−"}${L(Math.abs(a), this._loc)}` : ""
       ].filter(Boolean).join(" · "),
       h >= 150 ? 11 : 10
     ))}
@@ -2641,7 +2652,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
       <rect x=${e - 4} y=${s + 39} width="8" height="3" fill=${a} />
       <rect x=${e - 7} y=${s + 72 - 28 * d / 100} width="14" height=${28 * d / 100} rx="1" fill=${a} fill-opacity="0.7" />
       <text x=${e} y=${s + 91} text-anchor="middle" class="soc">${Rt(o, this._loc)}</text>
-      <text x=${e} y=${s + 104} text-anchor="middle" class="tiny">${At(t, h ? 10 : 14)}</text>
+      <text x=${e} y=${s + 104} text-anchor="middle" class="tiny">${Lt(t, h ? 10 : 14)}</text>
     `;
   }
   _inverter() {
@@ -2660,33 +2671,33 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   _groups() {
     const t = this._layout;
     if (!t) return [];
-    const e = this._c, s = lt + this._lx, n = [], i = this._rowH, o = i / 2 - 1;
+    const e = this._c, s = ct + this._lx, n = [], i = this._rowH, o = i / 2 - 1;
     let c = this._groupsTop;
-    const a = (u, w, x, k, v, B, S, N) => {
+    const a = (u, w, x, v, k, P, S, N) => {
       if (!x.length) return;
       const V = this._listLimit(u), D = V !== null && x.length > V, W = this._expanded.has(u);
       let U = x;
       if (D) {
-        const ot = (T) => this._today(T.today) ?? 0, _ = new Set([...x].sort((T, st) => ot(st) - ot(T)).slice(0, V)), b = x.filter((T) => !_.has(T)), M = b.reduce((T, st) => {
-          const at = this._today(st.today);
-          return at === null ? T : (T ?? 0) + at;
+        const ot = (C) => this._today(C.today) ?? 0, _ = new Set([...x].sort((C, st) => ot(st) - ot(C)).slice(0, V)), b = x.filter((C) => !_.has(C)), M = b.reduce((C, st) => {
+          const lt = this._today(st.today);
+          return lt === null ? C : (C ?? 0) + lt;
         }, null), A = {
           entity: "",
           today: null,
           label: W ? "− weniger" : `+ ${b.length} weitere`,
           more: { group: u, power: W ? null : this._sumW(b), today: W ? null : M }
         };
-        U = [...W ? x : x.filter((T) => _.has(T)), A];
+        U = [...W ? x : x.filter((C) => _.has(C)), A];
       }
-      const Z = ai(U), j = Math.max(c + 6, S ? S.pref - 10 : 0), O = S ? Math.min(Math.max(j + o, S.lo), S.hi) : j + o, it = v(j + o, O), bt = N?.(O), Q = bt ? `${bt} ${it.replace(/^M\s+\S+\s+\S+\s*/, "")}` : void 0;
+      const Z = li(U), j = Math.max(c + 6, S ? S.pref - 10 : 0), O = S ? Math.min(Math.max(j + o, S.lo), S.hi) : j + o, it = k(j + o, O), vt = N?.(O), tt = vt ? `${vt} ${it.replace(/^M\s+\S+\s+\S+\s*/, "")}` : void 0;
       n.push({
         title: u,
         colour: w,
-        power: k,
+        power: v,
         titleY: j - 6,
         y0: j,
         trunk: it,
-        loads: U.map((ot) => ({ ...ot, trunk: it, route: Q, source: B })),
+        loads: U.map((ot) => ({ ...ot, trunk: it, route: tt, source: P })),
         all: x,
         rows: Z,
         more: D ? { hidden: x.length - U.length, expanded: W } : void 0
@@ -2726,26 +2737,26 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
         p.flexible ? e.flexible : e.home,
         [{ entity: p.power, today: p.today, label: w, tip: `${p.name} · ${p.flexible ? "Zusatzverbraucher" : "Grundlast"}` }],
         this._w(p.power),
-        (x, k) => `M ${this._invX + 60} ${k} H ${ms + this._lx} V ${x} H ${s}`,
+        (x, v) => `M ${this._invX + 60} ${v} H ${ms + this._lx} V ${x} H ${s}`,
         void 0,
-        { pref: this._invY + di, lo: this._invY + 6, hi: this._invY + 56 }
+        { pref: this._invY + pi, lo: this._invY + 6, hi: this._invY + 56 }
         // anywhere on the inverter's right edge
       );
     }
     const m = this._displayBatteries().filter((u) => (u.backup ?? []).length).reverse();
     return m.forEach((u, w) => {
-      const x = w === 0 ? xs + this._lx : ys + this._lx, k = w === 0 ? { pref: u.top + 57, lo: u.top + 46, hi: u.top + 70 } : { pref: u.top + 68, lo: u.top + 64, hi: u.top + 72 };
+      const x = w === 0 ? xs + this._lx : ys + this._lx, v = w === 0 ? { pref: u.top + 57, lo: u.top + 46, hi: u.top + 70 } : { pref: u.top + 68, lo: u.top + 64, hi: u.top + 72 };
       a(
         // red colour + feed line from the battery mark it as backup; with two
         // backup batteries the name tells them apart
-        m.length > 1 ? `Notstrom – ${At(u.name, 10)}` : "Notstrom",
+        m.length > 1 ? `Notstrom – ${Lt(u.name, 10)}` : "Notstrom",
         e.backup,
         u.backup ?? [],
         this._sumW(u.backup ?? []),
-        (v, B) => `M ${this._batteryOutX(u.cx, u.w)} ${B} H ${x} V ${v} H ${s}`,
+        (k, P) => `M ${this._batteryOutX(u.cx, u.w)} ${P} H ${x} V ${k} H ${s}`,
         u.name,
-        k,
-        (v) => this._batteryLead(u.cx, u.top, u.w, v)
+        v,
+        (k) => this._batteryLead(u.cx, u.top, u.w, k)
       );
     }), n;
   }
@@ -2811,8 +2822,8 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
     };
     return (o, c, a) => {
       let l = o;
-      for (; !i(l, c, a) && l < lt + this._lx - 8; ) l += 3;
-      return l >= lt + this._lx - 8 && (l = o), n.push(l), l;
+      for (; !i(l, c, a) && l < ct + this._lx - 8; ) l += 3;
+      return l >= ct + this._lx - 8 && (l = o), n.push(l), l;
     };
   }
   /** Vertical space between two load groups. */
@@ -2829,75 +2840,75 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
    *  Every row knows the feed path (`trunk`) from its source; a running load
    *  gets its own dot that travels the trunk and on to its row. */
   _loadList(t, e, s) {
-    const n = this._rowH, i = n / 2 - 1, o = (_) => _.w !== null && Math.abs(_.w) >= C, c = (_) => this._today(_.today) ?? 0, a = (_, b) => this._rowsByEnergy ? c(b) - c(_) || _.name.localeCompare(b.name) : this._idleByEnergy ? Number(o(b)) - Number(o(_)) || (o(_) ? b.w - _.w : c(b) - c(_)) || _.name.localeCompare(b.name) : (b.w ?? -1 / 0) - (_.w ?? -1 / 0) || _.name.localeCompare(b.name), l = t.map((_) => ({ ..._, w: _.more ? _.more.power : this._w(_.entity), name: _.label ?? this._name(_.entity) })).sort((_, b) => +!!_.more - +!!b.more || a(_, b)), h = [];
+    const n = this._rowH, i = n / 2 - 1, o = (_) => _.w !== null && Math.abs(_.w) >= T, c = (_) => this._today(_.today) ?? 0, a = (_, b) => this._rowsByEnergy ? c(b) - c(_) || _.name.localeCompare(b.name) : this._idleByEnergy ? Number(o(b)) - Number(o(_)) || (o(_) ? b.w - _.w : c(b) - c(_)) || _.name.localeCompare(b.name) : (b.w ?? -1 / 0) - (_.w ?? -1 / 0) || _.name.localeCompare(b.name), l = t.map((_) => ({ ..._, w: _.more ? _.more.power : this._w(_.entity), name: _.label ?? this._name(_.entity) })).sort((_, b) => +!!_.more - +!!b.more || a(_, b)), h = [];
     for (const _ of l) {
       const b = h.length;
       h.push({ ..._, child: !1 });
       const M = (_.children ?? []).map((A) => ({ ..._, ...A, children: void 0, label: void 0, w: this._w(A.entity), name: this._name(A.entity) })).sort(a);
       for (const A of M) h.push({ ...A, child: !0, parentRow: b });
     }
-    const d = this._rowEntryX, g = t[0]?.route ?? t[0]?.trunk, m = (g ? this._feedTrain(g, 0, s) : null) !== null, u = m && this._feedAsOne, w = (_, b) => u ? `M ${lt + this._lx} ${e + i} V ${e + b * n + i} H ${d}` : `${_.route ?? _.trunk} V ${e + b * n + i} H ${d}`, x = (_, b) => `${w(_, _.parentRow ?? 0)} H ${F + this._lx + 4} V ${e + b * n + i} H ${F + this._lx + 10}`, k = (_) => {
+    const d = this._rowEntryX, g = t[0]?.route ?? t[0]?.trunk, m = (g ? this._feedTrain(g, 0, s) : null) !== null, u = m && this._feedAsOne, w = (_, b) => u ? `M ${ct + this._lx} ${e + i} V ${e + b * n + i} H ${d}` : `${_.route ?? _.trunk} V ${e + b * n + i} H ${d}`, x = (_, b) => `${w(_, _.parentRow ?? 0)} H ${F + this._lx + 4} V ${e + b * n + i} H ${F + this._lx + 10}`, v = (_) => {
       const b = h[_].w;
       if (b === null) return null;
-      const M = h.filter((A) => A.child && A.parentRow === _).reduce((A, T) => A + Math.max(T.w ?? 0, 0), 0);
+      const M = h.filter((A) => A.child && A.parentRow === _).reduce((A, C) => A + Math.max(C.w ?? 0, 0), 0);
       return Math.max(b - M, 0);
-    }, v = (_, b) => _.child ? _.w : k(b), B = h.map((_, b) => ({ l: _, i: b, w: v(_, b) })).filter(({ w: _ }) => _ !== null && Math.abs(_) >= C), S = this._wagonSpeed, N = B.flatMap(
+    }, k = (_, b) => _.child ? _.w : v(b), P = h.map((_, b) => ({ l: _, i: b, w: k(_, b) })).filter(({ w: _ }) => _ !== null && Math.abs(_) >= T), S = this._wagonSpeed, N = P.flatMap(
       ({ l: _, i: b, w: M }) => (this._wagonBalls(M, s, _.source) ?? [void 0]).map((A) => ({ l: _, i: b, radius: A?.r, tint: A?.colour }))
     );
     let V = 0;
-    const D = N.map(({ l: _, i: b, radius: M, tint: A }, T) => {
-      if (T) {
-        const st = N[T - 1];
-        V += M === void 0 ? ui : (st.radius ?? 0) + M + (st.i === b ? bs : this._loadTrainGap);
+    const D = N.map(({ l: _, i: b, radius: M, tint: A }, C) => {
+      if (C) {
+        const st = N[C - 1];
+        V += M === void 0 ? _i : (st.radius ?? 0) + M + (st.i === b ? bs : this._loadTrainGap);
       }
       return { i: b, radius: M, tint: A, begin: V / S, travel: Ee(_.child ? x(_, b) : w(_, b)) / S };
-    }), W = Math.max(1, ...D.map((_) => _.begin + _.travel)) + _i, U = {
+    }), W = Math.max(1, ...D.map((_) => _.begin + _.travel)) + fi, U = {
       id: `${s}|${e}`,
       sig: `${N.map((_) => `${_.i}:${_.radius ?? "w"}`).join(",")}|${W.toFixed(3)}`
     }, Z = /* @__PURE__ */ new Map();
     for (const _ of D)
       Z.set(_.i, [...Z.get(_.i) ?? [], { period: W, begin: _.begin, travel: _.travel, radius: _.radius, tint: _.tint, group: U }]);
-    const j = (_, b, M) => (Z.get(M) ?? []).map((A) => this._dot(_, A.tint ?? s, b, !0, 2.4, A)), O = B.reduce((_, { w: b }) => _ + Math.max(b ?? 0, 0), 0), it = u && g && O >= C ? this._feedTrain(g, O, s, t[0]?.source) : $, bt = h.reduce((_, b, M) => b.child ? _ : M, 0), Q = this._pipeTrunk ? t[0]?.trunk : void 0, ot = [
-      ...Q ? [Q] : [],
-      `M ${lt + this._lx} ${Q ? e + i : e + 4} V ${e + bt * n + i}`,
-      ...h.flatMap((_, b) => _.child ? [] : [`M ${lt + this._lx} ${e + b * n + i} H ${d}`])
+    const j = (_, b, M) => (Z.get(M) ?? []).map((A) => this._dot(_, A.tint ?? s, b, !0, 2.4, A)), O = P.reduce((_, { w: b }) => _ + Math.max(b ?? 0, 0), 0), it = u && g && O >= T ? this._feedTrain(g, O, s, t[0]?.source) : $, vt = h.reduce((_, b, M) => b.child ? _ : M, 0), tt = this._pipeTrunk ? t[0]?.trunk : void 0, ot = [
+      ...tt ? [tt] : [],
+      `M ${ct + this._lx} ${tt ? e + i : e + 4} V ${e + vt * n + i}`,
+      ...h.flatMap((_, b) => _.child ? [] : [`M ${ct + this._lx} ${e + b * n + i} H ${d}`])
     ].join(" ");
     return f`
       ${this._branch(ot, s, "row")}
       ${it}
       ${h.map((_, b) => {
-      const M = e + b * n, A = _.w === null || Math.abs(_.w) < C;
+      const M = e + b * n, A = _.w === null || Math.abs(_.w) < T;
       if (_.child) {
-        const at = e + (_.parentRow ?? 0) * n + n - 3, G = `${_.name} · enthalten in ${h[_.parentRow ?? 0].name}`;
+        const lt = e + (_.parentRow ?? 0) * n + n - 3, G = `${_.name} · enthalten in ${h[_.parentRow ?? 0].name}`;
         return f`
-            ${this._branch(`M ${F + this._lx + 4} ${at} V ${M + i} H ${F + this._lx + 10}`, s, "child")}
+            ${this._branch(`M ${F + this._lx + 4} ${lt} V ${M + i} H ${F + this._lx + 10}`, s, "child")}
             ${this._wagonLists ? j(x(_, b), _.w, b) : m ? this._feedTrain(x(_, b), _.w ?? 0, s, _.source) : $}
             <g opacity=${A ? 0.45 : 0.85} class="tap" data-entity=${_.entity}>
               ${this._nameBox(_.name, M, s, G, 12)}
-              ${this._valueCell(pt + this._lx - ct, M + 1, ct, n - 4, s, L(_.w, this._loc), 9, "power")}
+              ${this._valueCell(ut + this._lx - ht, M + 1, ht, n - 4, s, L(_.w, this._loc), 9, "power")}
             </g>
-            ${this._tap(_.today, this._valueCell(nt + this._lx - ht, M + 1, ht, n - 4, s, I(this._today(_.today), this._loc), 8.5, "energy"))}`;
+            ${this._tap(_.today, this._valueCell(nt + this._lx - dt, M + 1, dt, n - 4, s, I(this._today(_.today), this._loc), 8.5, "energy"))}`;
       }
-      const T = this._wagonLists ? j(w(_, b), k(b), b) : m ? this._feedTrain(w(_, b), (_.more ? _.w : k(b)) ?? 0, s, _.source) : this._dot(w(_, b), s, _.w, !0, 2.4);
+      const C = this._wagonLists ? j(w(_, b), v(b), b) : m ? this._feedTrain(w(_, b), (_.more ? _.w : v(b)) ?? 0, s, _.source) : this._dot(w(_, b), s, _.w, !0, 2.4);
       if (_.more) {
-        const at = _.more.group;
+        const lt = _.more.group;
         return f`
-            ${T}
-            <g class="more" opacity=${_.more.power !== null && A ? 0.55 : 1} @click=${() => this._toggleList(at)}>
+            ${C}
+            <g class="more" opacity=${_.more.power !== null && A ? 0.55 : 1} @click=${() => this._toggleList(lt)}>
               <rect x=${F + this._lx - 8} y=${M} width=${nt + this._lx - (F + this._lx) + 8} height=${n} fill="transparent" />
               <text x=${F + this._lx + 2} y=${M + n * 0.62} class="small" fill=${s}>${_.name}</text>
-              ${_.more.power !== null ? this._valueCell(pt + this._lx - ct, M + 1, ct, n - 4, s, L(_.w, this._loc), 9, "power") : $}
-              ${_.more.today !== null ? this._valueCell(nt + this._lx - ht, M + 1, ht, n - 4, s, I(_.more.today, this._loc), 8.5, "energy") : $}
+              ${_.more.power !== null ? this._valueCell(ut + this._lx - ht, M + 1, ht, n - 4, s, L(_.w, this._loc), 9, "power") : $}
+              ${_.more.today !== null ? this._valueCell(nt + this._lx - dt, M + 1, dt, n - 4, s, I(_.more.today, this._loc), 8.5, "energy") : $}
             </g>`;
       }
       const st = _.tip ?? (_.source ? `${_.name} · gespeist von ${_.source}` : _.name);
       return f`
-          ${T}
+          ${C}
           <g opacity=${A ? 0.45 : 1} class="tap" data-entity=${_.entity}>
             ${this._nameBox(_.name, M, s, st)}
-            ${this._valueCell(pt + this._lx - ct, M + 1, ct, n - 4, s, L(_.w, this._loc), 9, "power")}
+            ${this._valueCell(ut + this._lx - ht, M + 1, ht, n - 4, s, L(_.w, this._loc), 9, "power")}
           </g>
-          ${this._tap(_.today, this._valueCell(nt + this._lx - ht, M + 1, ht, n - 4, s, I(this._today(_.today), this._loc), 8.5, "energy"))}`;
+          ${this._tap(_.today, this._valueCell(nt + this._lx - dt, M + 1, dt, n - 4, s, I(this._today(_.today), this._loc), 8.5, "energy"))}`;
     })}
     `;
   }
@@ -2907,7 +2918,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   }
   /** Name of a load in a rounded box; long names wrap to two smaller lines. */
   _nameBox(t, e, s, n = t, i = 0) {
-    const o = F + this._lx - 2 + i, c = pt + this._lx - ct - 4 - o, { lines: a, small: l } = i ? Se(t, 9, 12) : Se(t, 11, 15);
+    const o = F + this._lx - 2 + i, c = ut + this._lx - ht - 4 - o, { lines: a, small: l } = i ? Se(t, 9, 12) : Se(t, 11, 15);
     return f`<g>
       <title>${n}</title>
       <rect x=${o} y=${e + 1} width=${c} height="18" rx="4" fill="none" stroke=${s} stroke-width="1" />
@@ -2921,10 +2932,10 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
       return l === null ? c : (c ?? 0) + l;
     }, null);
     return f`
-      <text x=${lt + this._lx} y=${t} class="small grp" fill=${e}
-        >${At(s, 15)}${s.length > 15 ? f`<title>${s}</title>` : $}</text>
-      <text x=${pt + this._lx - ct / 2} y=${t} text-anchor="middle" class="small grp" fill=${e}>${L(n, this._loc)}</text>
-      <text x=${nt + this._lx - ht / 2} y=${t} text-anchor="middle" class="small grp" fill=${e}>${I(o, this._loc)}</text>`;
+      <text x=${ct + this._lx} y=${t} class="small grp" fill=${e}
+        >${Lt(s, 15)}${s.length > 15 ? f`<title>${s}</title>` : $}</text>
+      <text x=${ut + this._lx - ht / 2} y=${t} text-anchor="middle" class="small grp" fill=${e}>${L(n, this._loc)}</text>
+      <text x=${nt + this._lx - dt / 2} y=${t} text-anchor="middle" class="small grp" fill=${e}>${I(o, this._loc)}</text>`;
   }
   /** Total svg height needed for the load lists and the batteries. */
   get _viewH() {
@@ -2934,7 +2945,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   }
   /** House symbol above the house value (area 226..274 x 16..64). */
   _houseIcon(t) {
-    return this._icon(fi, this._houseX + 11, 16, 48, t);
+    return this._icon(gi, this._houseX + 11, 16, 48, t);
   }
   /** Background behind a load group (none in the classic look). */
   _groupPanel(t) {
@@ -2942,7 +2953,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   }
   /** Small symbol next to a group title. */
   _groupIcon(t) {
-    return t.title === "Wallbox" ? this._icon($i, lt + this._lx + 46, t.titleY - 11, 14, t.colour) : f``;
+    return t.title === "Wallbox" ? this._icon(mi, ct + this._lx + 46, t.titleY - 11, 14, t.colour) : f``;
   }
   _home() {
     const t = this._layout, e = this._c.home, s = this._own("home_power"), n = this._own("unmeasured_power"), i = this._groups(), o = this._houseLine(), c = s, a = s === null ? null : s + this._offGridLoads;
@@ -2954,7 +2965,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
       ${this._houseDots(this._houseIn() ?? o, e, c)}
       ${this._houseJunction(c)}
       ${i.length ? this._listsHeader(a) : $}
-      ${i.length && this._periodLabel ? f`<text x=${nt + this._lx - ht / 2} y="9" text-anchor="middle" class="tiny">${t.energy_period === "rolling24" ? "24 h" : "heute"}</text>` : $}
+      ${i.length && this._periodLabel ? f`<text x=${nt + this._lx - dt / 2} y="9" text-anchor="middle" class="tiny">${t.energy_period === "rolling24" ? "24 h" : "heute"}</text>` : $}
       ${i.map(
       (l) => f`
           ${this._groupPanel(l)}
@@ -2974,12 +2985,12 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
   }
   /** Current grid values: power, direction, price and today's import / export. */
   _gridData() {
-    const t = this._layout, e = this._own("grid_power"), s = (e ?? 0) < -C, n = s ? t.grid.export_price ? Le(this._s(t.grid.export_price)) : t.grid.export_price_fixed ?? null : Le(this._s(t.grid.price));
+    const t = this._layout, e = this._own("grid_power"), s = (e ?? 0) < -T, n = s ? t.grid.export_price ? Le(this._s(t.grid.export_price)) : t.grid.export_price_fixed ?? null : Le(this._s(t.grid.price));
     return {
       grid: e,
       exporting: s,
       cents: n,
-      label: e === null ? "" : e > C ? "Bezug" : s ? "Einspeisung" : "",
+      label: e === null ? "" : e > T ? "Bezug" : s ? "Einspeisung" : "",
       power: L(e === null ? null : Math.abs(e), this._loc),
       imp: this._today(t.grid.import_today),
       exp: this._today(t.grid.export_today)
@@ -2993,7 +3004,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
         <text x="47" y=${n === null ? 217 : 209} text-anchor="middle" class="val" font-size=${this._fs(13)}>${o}</text>`)}
       ${n !== null ? f`<text x="47" y="225" text-anchor="middle" class="tiny" style=${`fill:${this._priceColour(s)}`}>${Ue(n, this._loc)}</text>` : $}
       <text x="90" y="207" class="tiny">${i}</text>
-      ${this._icon(gi, 27, 240, 40, t)}
+      ${this._icon($i, 27, 240, 40, t)}
       ${c !== null ? f`<text x="10" y="292" class="small" fill=${t}>↓ ${I(c, this._loc)}<tspan class="tiny"> Bezug</tspan></text>` : $}
       ${a !== null ? f`<text x="10" y="305" class="small">↑ ${I(a, this._loc)}<tspan class="tiny"> Einspeisung</tspan></text>` : $}
     `;
@@ -3010,7 +3021,7 @@ const ai = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), li =
         <svg viewBox=${`0 0 ${this._viewW} ${this._viewH}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wattrio – Energiefluss"
           @click=${this._onTap}>
           ${this._defs()} ${this._solar()} ${this._batteries()} ${this._inverter()} ${this._home()} ${this._grid()}
-          ${this._overlay()}
+          ${this._overlay()} ${this.heading ? this._heading(this.heading) : $}
         </svg>
       </ha-card>
     `;
@@ -3070,26 +3081,29 @@ Xe.styles = de`
       color: var(--secondary-text-color);
     }
   `;
-let tt = Xe;
-zt([
-  wt({ attribute: !1 })
-], tt.prototype, "hass");
-zt([
-  wt({ type: Boolean })
-], tt.prototype, "editMode");
-zt([
-  E()
-], tt.prototype, "_config");
-zt([
-  E()
-], tt.prototype, "_layout");
-zt([
-  E()
-], tt.prototype, "_error");
-zt([
-  E()
-], tt.prototype, "_expanded");
-customElements.get("energiefluss-card") || customElements.define("energiefluss-card", tt);
+let Q = Xe;
+bt([
+  at({ attribute: !1 })
+], Q.prototype, "hass");
+bt([
+  at({ type: Boolean })
+], Q.prototype, "editMode");
+bt([
+  at({ attribute: !1 })
+], Q.prototype, "heading");
+bt([
+  H()
+], Q.prototype, "_config");
+bt([
+  H()
+], Q.prototype, "_layout");
+bt([
+  H()
+], Q.prototype, "_error");
+bt([
+  H()
+], Q.prototype, "_expanded");
+customElements.get("energiefluss-card") || customElements.define("energiefluss-card", Q);
 window.customCards = window.customCards ?? [];
 window.customCards.some((r) => r.type === "energiefluss-card") || window.customCards.push({
   type: "energiefluss-card",
@@ -3102,7 +3116,7 @@ window.customCards.some((r) => r.type === "energiefluss-card") || window.customC
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const xi = { CHILD: 2 }, Ys = (r) => (...t) => ({ _$litDirective$: r, values: t });
+const yi = { CHILD: 2 }, Ys = (r) => (...t) => ({ _$litDirective$: r, values: t });
 let Xs = class {
   constructor(t) {
   }
@@ -3124,11 +3138,11 @@ let Xs = class {
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { I: yi } = wn, vs = (r) => r, ks = () => document.createComment(""), Ct = (r, t, e) => {
+const { I: wi } = wn, vs = (r) => r, ks = () => document.createComment(""), Tt = (r, t, e) => {
   const s = r._$AA.parentNode, n = t === void 0 ? r._$AB : t._$AA;
   if (e === void 0) {
     const i = s.insertBefore(ks(), n), o = s.insertBefore(ks(), n);
-    e = new yi(i, o, r, r.options);
+    e = new wi(i, o, r, r.options);
   } else {
     const i = e._$AB.nextSibling, o = e._$AM, c = o !== r;
     if (c) {
@@ -3144,7 +3158,7 @@ const { I: yi } = wn, vs = (r) => r, ks = () => document.createComment(""), Ct =
     }
   }
   return e;
-}, _t = (r, t, e = r) => (r._$AI(t, e), r), wi = {}, qs = (r, t = wi) => r._$AH = t, bi = (r) => r._$AH, xe = (r) => {
+}, ft = (r, t, e = r) => (r._$AI(t, e), r), bi = {}, qs = (r, t = bi) => r._$AH = t, vi = (r) => r._$AH, xe = (r) => {
   r._$AR(), r._$AA.remove();
 };
 /**
@@ -3152,7 +3166,7 @@ const { I: yi } = wn, vs = (r) => r, ks = () => document.createComment(""), Ct =
  * Copyright 2021 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const vi = Ys(class extends Xs {
+const ki = Ys(class extends Xs {
   constructor() {
     super(...arguments), this.key = $;
   }
@@ -3172,9 +3186,9 @@ const Ms = (r, t, e) => {
   const s = /* @__PURE__ */ new Map();
   for (let n = t; n <= e; n++) s.set(r[n], n);
   return s;
-}, ki = Ys(class extends Xs {
+}, Mi = Ys(class extends Xs {
   constructor(r) {
-    if (super(r), r.type !== xi.CHILD) throw Error("repeat() can only be used in text expressions");
+    if (super(r), r.type !== yi.CHILD) throw Error("repeat() can only be used in text expressions");
   }
   dt(r, t, e) {
     let s;
@@ -3188,36 +3202,36 @@ const Ms = (r, t, e) => {
     return this.dt(r, t, e).values;
   }
   update(r, [t, e, s]) {
-    const n = bi(r), { values: i, keys: o } = this.dt(t, e, s);
+    const n = vi(r), { values: i, keys: o } = this.dt(t, e, s);
     if (!Array.isArray(n)) return this.ut = o, i;
     const c = this.ut ??= [], a = [];
     let l, h, d = 0, g = n.length - 1, p = 0, m = i.length - 1;
     for (; d <= g && p <= m; ) if (n[d] === null) d++;
     else if (n[g] === null) g--;
-    else if (c[d] === o[p]) a[p] = _t(n[d], i[p]), d++, p++;
-    else if (c[g] === o[m]) a[m] = _t(n[g], i[m]), g--, m--;
-    else if (c[d] === o[m]) a[m] = _t(n[d], i[m]), Ct(r, a[m + 1], n[d]), d++, m--;
-    else if (c[g] === o[p]) a[p] = _t(n[g], i[p]), Ct(r, n[d], n[g]), g--, p++;
+    else if (c[d] === o[p]) a[p] = ft(n[d], i[p]), d++, p++;
+    else if (c[g] === o[m]) a[m] = ft(n[g], i[m]), g--, m--;
+    else if (c[d] === o[m]) a[m] = ft(n[d], i[m]), Tt(r, a[m + 1], n[d]), d++, m--;
+    else if (c[g] === o[p]) a[p] = ft(n[g], i[p]), Tt(r, n[d], n[g]), g--, p++;
     else if (l === void 0 && (l = Ms(o, p, m), h = Ms(c, d, g)), l.has(c[d])) if (l.has(c[g])) {
       const u = h.get(o[p]), w = u !== void 0 ? n[u] : null;
       if (w === null) {
-        const x = Ct(r, n[d]);
-        _t(x, i[p]), a[p] = x;
-      } else a[p] = _t(w, i[p]), Ct(r, n[d], w), n[u] = null;
+        const x = Tt(r, n[d]);
+        ft(x, i[p]), a[p] = x;
+      } else a[p] = ft(w, i[p]), Tt(r, n[d], w), n[u] = null;
       p++;
     } else xe(n[g]), g--;
     else xe(n[d]), d++;
     for (; p <= m; ) {
-      const u = Ct(r, a[m + 1]);
-      _t(u, i[p]), a[p++] = u;
+      const u = Tt(r, a[m + 1]);
+      ft(u, i[p]), a[p++] = u;
     }
     for (; d <= g; ) {
       const u = n[d++];
       u !== null && xe(u);
     }
-    return this.ut = o, qs(r, a), xt;
+    return this.ut = o, qs(r, a), yt;
   }
-}), Mi = `<svg
+}), Ai = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3235,7 +3249,7 @@ const Ms = (r, t, e) => {
   <path d="M12 16v4" />
   <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -4" />
   <path d="M7 13v-3a1 1 0 0 1 1 -1h8a1 1 0 0 1 1 1v3" />
-</svg>`, Ai = `<svg
+</svg>`, Li = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3251,7 +3265,7 @@ const Ms = (r, t, e) => {
   <path d="M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2" />
   <path d="M7 10l0 4" />
   <path d="M10 10l0 4" />
-</svg>`, Li = `<svg
+</svg>`, Si = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3267,7 +3281,7 @@ const Ms = (r, t, e) => {
   <path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" />
   <path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3" />
   <path d="M9.7 17l4.6 0" />
-</svg>`, Si = `<svg
+</svg>`, Ei = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3283,7 +3297,7 @@ const Ms = (r, t, e) => {
   <path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
   <path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
   <path d="M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5" />
-</svg>`, Ei = `<svg
+</svg>`, Hi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3302,7 +3316,7 @@ const Ms = (r, t, e) => {
   <path d="M9 11.5l-1.5 2.5h3l-1.5 2.5" />
   <path d="M3 20l12 0" />
   <path d="M4 8l10 0" />
-</svg>`, Hi = `<svg
+</svg>`, zi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3320,7 +3334,7 @@ const Ms = (r, t, e) => {
   <path d="M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" />
   <path d="M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5" />
   <path d="M16.746 16.726a3 3 0 1 0 .252 -5.555" />
-</svg>`, zi = `<svg
+</svg>`, Ci = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3356,7 +3370,7 @@ const Ms = (r, t, e) => {
   <path d="M7 20h10" />
   <path d="M9 16v4" />
   <path d="M15 16v4" />
-</svg>`, Ci = `<svg
+</svg>`, Bi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3370,7 +3384,7 @@ const Ms = (r, t, e) => {
 >
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546" />
-</svg>`, Bi = `<svg
+</svg>`, Pi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3384,7 +3398,7 @@ const Ms = (r, t, e) => {
 >
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" />
-</svg>`, Pi = `<svg
+</svg>`, Oi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3401,7 +3415,7 @@ const Ms = (r, t, e) => {
   <path d="M5 10h14" />
   <path d="M9 13v3" />
   <path d="M9 6v1" />
-</svg>`, Oi = `<svg
+</svg>`, Ni = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3417,7 +3431,7 @@ const Ms = (r, t, e) => {
   <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
   <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
   <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
-</svg>`, Ni = `<svg
+</svg>`, Ii = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3433,7 +3447,7 @@ const Ms = (r, t, e) => {
   <path d="M9 20h6" />
   <path d="M12 20v-8" />
   <path d="M5 12h14l-4 -8h-6l-4 8" />
-</svg>`, Ii = `<svg
+</svg>`, Ri = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3453,7 +3467,7 @@ const Ms = (r, t, e) => {
   <path d="M18 9h.01" />
   <path d="M6.5 10.5c1 -.667 1.5 -.667 2.5 0c.833 .347 1.667 .926 2.5 0" />
   <path d="M6.5 13.5c1 -.667 1.5 -.667 2.5 0c.833 .347 1.667 .926 2.5 0" />
-</svg>`, Ri = `<svg
+</svg>`, Vi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3470,7 +3484,7 @@ const Ms = (r, t, e) => {
   <path d="M4 20l3.5 -3.5" />
   <path d="M15 4l-3.5 3.5" />
   <path d="M20 9l-3.5 3.5" />
-</svg>`, Vi = `<svg
+</svg>`, Fi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3489,7 +3503,7 @@ const Ms = (r, t, e) => {
   <path d="M9 12v-7.5a1.5 1.5 0 0 0 -3 0" />
   <path d="M15 5l-6 0" />
   <path d="M9 10l6 0" />
-</svg>`, Fi = `<svg
+</svg>`, Wi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3508,7 +3522,7 @@ const Ms = (r, t, e) => {
   <path d="M15 13l0 -2" />
   <path d="M11.75 8.75a4 4 0 0 1 6.5 0" />
   <path d="M8.5 6.5a8 8 0 0 1 13 0" />
-</svg>`, Wi = `<svg
+</svg>`, Di = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3525,7 +3539,7 @@ const Ms = (r, t, e) => {
   <path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2" />
   <path d="M7 8l0 .01" />
   <path d="M7 16l0 .01" />
-</svg>`, Di = `<svg
+</svg>`, Ui = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3544,7 +3558,7 @@ const Ms = (r, t, e) => {
   <path d="M14 6l1 8" />
   <path d="M12 14v4" />
   <path d="M7 18h10" />
-</svg>`, Ui = `<svg
+</svg>`, ji = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3562,7 +3576,7 @@ const Ms = (r, t, e) => {
   <path d="M20.307 15.469a9 9 0 1 0 -16.615 0" />
   <path d="M9 21l3 -9l3 9" />
   <path d="M10 19h4" />
-</svg>`, ji = `<svg
+</svg>`, Gi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3577,7 +3591,7 @@ const Ms = (r, t, e) => {
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9" />
   <path d="M16 3l-4 4l-4 -4" />
-</svg>`, Gi = `<svg
+</svg>`, Yi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3593,7 +3607,7 @@ const Ms = (r, t, e) => {
   <path d="M21 12a9 9 0 1 1 -18 0a9 9 0 0 1 18 0" />
   <path d="M14 9a2 2 0 1 1 -4 0a2 2 0 0 1 4 0" />
   <path d="M12 16h.01" />
-</svg>`, Yi = `<svg
+</svg>`, Xi = `<svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -3613,34 +3627,34 @@ const Ms = (r, t, e) => {
   <path d="M14 6h2" />
   <path d="M8 14c1.333 -.667 2.667 -.667 4 0c1.333 .667 2.667 .667 4 0" />
 </svg>`;
-function H(r) {
+function z(r) {
   return [...r.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((t) => t[1]).filter((t) => t !== "M0 0h24v24H0z");
 }
-const Xi = {
-  airConditioning: H(Mi),
-  battery: H(Ai),
-  bulb: H(Li),
-  car: H(Si),
-  chargingPile: H(Ei),
-  coffee: H(Hi),
-  cooker: H(zi),
-  desktop: H(Ti),
-  droplet: H(Ci),
-  flame: H(Bi),
-  fridge: H(Pi),
-  home: H(Oi),
-  lamp: H(Ni),
-  microwave: H(Ii),
-  plug: H(Ri),
-  pool: H(Vi),
-  router: H(Fi),
-  server: H(Wi),
-  solarPanel: H(Di),
-  tower: H(Ui),
-  tv: H(ji),
-  vacuum: H(Gi),
-  washMachine: H(Yi)
-}, qi = [
+const qi = {
+  airConditioning: z(Ai),
+  battery: z(Li),
+  bulb: z(Si),
+  car: z(Ei),
+  chargingPile: z(Hi),
+  coffee: z(zi),
+  cooker: z(Ci),
+  desktop: z(Ti),
+  droplet: z(Bi),
+  flame: z(Pi),
+  fridge: z(Oi),
+  home: z(Ni),
+  lamp: z(Ii),
+  microwave: z(Ri),
+  plug: z(Vi),
+  pool: z(Fi),
+  router: z(Wi),
+  server: z(Di),
+  solarPanel: z(Ui),
+  tower: z(ji),
+  tv: z(Gi),
+  vacuum: z(Yi),
+  washMachine: z(Xi)
+}, Zi = [
   [/k(ü|ue)hl|gefrier|fridge|freez/, "fridge"],
   [/wasch|washer|trockn|dryer/, "washMachine"],
   [/klima|air.?con|\bac\b|split/, "airConditioning"],
@@ -3660,9 +3674,9 @@ const Xi = {
   [/lampe|lamp|licht|light|leuchte/, "lamp"],
   [/ecoflow|powerstation|akku|speicher|batter/, "battery"]
 ];
-function Zi(r) {
+function Ki(r) {
   const t = r.toLowerCase();
-  return qi.find(([e]) => e.test(t))?.[1] ?? "plug";
+  return Zi.find(([e]) => e.test(t))?.[1] ?? "plug";
 }
 const K = {
   file: "car-glass.png",
@@ -3682,14 +3696,14 @@ const K = {
   top: [115.7, 23.5],
   bottom: [100.2, 221.8],
   left: [[18.7, 61], [18.7, 99.1], [18.7, 138.1]]
-}, St = {
+}, Et = {
   file: "solar-glass.png",
   width: 360,
   height: 222,
   face: [[16.8, 42.7], [329.6, 11.1], [348.9, 165], [34.1, 204]],
   across: [0.9949, -0.1005],
   down: [0.1063, 0.9943]
-}, Ki = {
+}, Ji = {
   solar: "#ffd43b",
   // yellow, clearly apart from the other sources
   battery: "#3ee08f",
@@ -3698,43 +3712,43 @@ const K = {
   flexible: "#3f86ff",
   backup: "#ff6a3d",
   inverter: "#a8d4ff"
-}, Y = "#cfeaff", Ji = 0.72, Qi = 0.93, Xt = 0.6;
-function ft(r) {
+}, Y = "#cfeaff", Qi = 0.72, to = 0.93, Xt = 0.6;
+function gt(r) {
   const t = /^#([0-9a-f]{6})$/i.exec(r);
   if (!t) return r;
   const e = parseInt(t[1], 16), s = [e >> 16 & 255, e >> 8 & 255, e & 255], n = 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
-  return `#${s.map((o) => Math.round(Math.min(255, Math.max(0, (n + Ji * (o - n)) * Qi)))).map((o) => o.toString(16).padStart(2, "0")).join("")}`;
+  return `#${s.map((o) => Math.round(Math.min(255, Math.max(0, (n + Qi * (o - n)) * to)))).map((o) => o.toString(16).padStart(2, "0")).join("")}`;
 }
 function As(r, t) {
   return t <= r.epoch ? r.epoch : r.epoch + Math.ceil((t - r.epoch) / r.period) * r.period;
 }
-const to = [
+const eo = [
   [0, -2.2, 2.2, 0],
   [1.6, 2.4, -1.8, -1.2],
   [-1.2, -1, 2, 1.4],
   [0.8, 2.2, -2.4, 0.4]
-], qt = 26, Zs = 2.5, eo = 0.7, Zt = 72, so = 0.6, no = 0.7, Ks = 5.2, Js = 3.3, io = 1.6, Ls = { big: Ks, medium: Js, small: io }, oo = 2 * (2 * Js) + 3 * Zs, ze = 6, Qs = 0, Te = 130, Ce = Te / St.width, ro = import.meta.url.replace(/[^/]*$/, "") + St.file, Ss = 0, Kt = 3.5, ye = 44, Jt = 18, re = St.face.map(([r, t]) => [ze + r * Ce, Qs + t * Ce]), Mt = (r, t) => {
+], qt = 26, Zs = 2.5, so = 0.7, Zt = 72, no = 0.6, io = 0.7, Ks = 5.2, Js = 3.3, oo = 1.6, Ls = { big: Ks, medium: Js, small: oo }, ro = 2 * (2 * Js) + 3 * Zs, ze = 6, Qs = 0, Ce = 130, Te = Ce / Et.width, ao = import.meta.url.replace(/[^/]*$/, "") + Et.file, Ss = 0, Kt = 3.5, ye = 44, Jt = 18, re = Et.face.map(([r, t]) => [ze + r * Te, Qs + t * Te]), At = (r, t) => {
   const [e, s, n, i] = re, o = [e[0] + (s[0] - e[0]) * r, e[1] + (s[1] - e[1]) * r], c = [i[0] + (n[0] - i[0]) * r, i[1] + (n[1] - i[1]) * r];
   return [o[0] + (c[0] - o[0]) * t, o[1] + (c[1] - o[1]) * t];
-}, ao = (r) => {
+}, lo = (r) => {
   const [t, e, , s] = re, n = Math.hypot(e[0] - t[0], e[1] - t[1]), i = Math.hypot(s[0] - t[0], s[1] - t[1]), o = (Ss + Kt) / n, c = (Ss + Kt) / i, a = Kt / n, l = Kt / i, h = (p, m) => [
     [p, 0.5 - m / 2],
     [0.5 + m / 2, 1 - p]
   ], d = r === 1 ? [[o, 1 - o]] : h(o, a);
   return (r <= 2 ? [[c, 1 - c]] : h(c, l)).flatMap(
     ([p, m]) => d.map(([u, w]) => ({
-      corners: [Mt(u, p), Mt(w, p), Mt(w, m), Mt(u, m)],
-      middle: Mt((u + w) / 2, (p + m) / 2),
+      corners: [At(u, p), At(w, p), At(w, m), At(u, m)],
+      middle: At((u + w) / 2, (p + m) / 2),
       size: [(w - u) * n, (m - p) * i]
     }))
   );
-}, Es = 82, we = [-0.06, 1.06], be = [1.17, 1.62], je = (r, t) => Mt(we[0] + (we[1] - we[0]) * r, be[0] + (be[1] - be[0]) * t), tn = ([r, t]) => {
+}, Es = 82, we = [-0.06, 1.06], be = [1.17, 1.62], je = (r, t) => At(we[0] + (we[1] - we[0]) * r, be[0] + (be[1] - be[0]) * t), tn = ([r, t]) => {
   const e = Math.hypot(r, t);
   return [r / e, t / e];
-}, et = je(0, 0), ae = je(1, 0), le = je(0, 1), Ut = Math.hypot(ae[0] - et[0], ae[1] - et[1]), ce = Math.hypot(le[0] - et[0], le[1] - et[1]), Be = tn([ae[0] - et[0], ae[1] - et[1]]), Pe = tn([le[0] - et[0], le[1] - et[1]]), Lt = (r, t) => [
+}, et = je(0, 0), ae = je(1, 0), le = je(0, 1), Ut = Math.hypot(ae[0] - et[0], ae[1] - et[1]), ce = Math.hypot(le[0] - et[0], le[1] - et[1]), Be = tn([ae[0] - et[0], ae[1] - et[1]]), Pe = tn([le[0] - et[0], le[1] - et[1]]), St = (r, t) => [
   et[0] + Be[0] * r + Pe[0] * t,
   et[1] + Be[1] * r + Pe[1] * t
-], lo = [Lt(0, 0), Lt(Ut, 0), Lt(Ut, ce), Lt(0, ce)], Bt = Lt(Ut, ce / 2), co = !0, ve = [185, 140], ho = 32, po = {
+], co = [St(0, 0), St(Ut, 0), St(Ut, ce), St(0, ce)], Bt = St(Ut, ce / 2), ho = !0, ve = [185, 140], po = 32, uo = {
   house: [-12, -73],
   inv: [-35, -32],
   store: [5, -15],
@@ -3742,14 +3756,14 @@ const to = [
   grid: [0, 0],
   pv: [0, 0],
   lists: [16, -1]
-}, Hs = 10, uo = [66, q.bottom[1]], _o = 30, fo = 196, zs = "0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1", ke = (r, t = 0, e = 0) => r.map(([s, n, i, o]) => `M ${s + t} ${n + e} L ${i + t} ${o + e}`).join(" "), Ts = [
+}, Hs = 10, _o = [66, q.bottom[1]], fo = 30, go = 196, zs = "0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1", ke = (r, t = 0, e = 0) => r.map(([s, n, i, o]) => `M ${s + t} ${n + e} L ${i + t} ${o + e}`).join(" "), Cs = [
   [22, 40, 8, 86],
   [34, 40, 48, 86],
   [24, 10, 22, 40],
   [32, 10, 34, 40],
   [24, 10, 28, 2],
   [32, 10, 28, 2]
-], Cs = [
+], Ts = [
   [12, 12, 44, 12],
   [12, 12, 23.5, 17],
   [44, 12, 32.5, 17],
@@ -3759,7 +3773,7 @@ const to = [
   [2, 36, 54, 36],
   [2, 36, 22, 40],
   [54, 36, 34, 40]
-], go = [
+], $o = [
   [23.9, 12, 32.9, 24],
   [32.1, 12, 23.1, 24],
   [23.1, 24, 33.7, 36],
@@ -3770,7 +3784,7 @@ const to = [
   [34, 40, 15.9, 60],
   [15.9, 60, 48, 86],
   [40.1, 60, 8, 86]
-], $o = [
+], mo = [
   [8, 86, 15, 82],
   [48, 86, 55, 82],
   [22, 40, 29, 36],
@@ -3783,17 +3797,17 @@ const to = [
   [50, 24],
   [2, 36],
   [54, 36]
-], Ps = 10, Os = 122, Me = 0.7, vt = 8, Qt = 48, Ns = 1.25, mo = 30, xo = 4, yo = 3.2, Pt = 15, Ae = 196, he = 0.24, Oe = [250, 116], wo = import.meta.url.replace(/[^/]*$/, "") + q.file, se = ([r, t]) => [
+], Ps = 10, Os = 122, Me = 0.7, kt = 8, Qt = 48, Ns = 1.25, xo = 30, yo = 4, wo = 3.2, Pt = 15, Ae = 196, he = 0.24, Oe = [250, 116], bo = import.meta.url.replace(/[^/]*$/, "") + q.file, se = ([r, t]) => [
   Oe[0] + (r - q.top[0]) * he,
   Oe[1] + (t - q.top[1]) * he
 ];
 q.left.map(se);
-const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo = [
+const Ot = 6, Nt = 132, vo = import.meta.url.replace(/[^/]*$/, "") + K.file, ko = [
   [0, 0, 0, 0],
   [4, -1.5, -4, 1.5],
   [-1.5, 3, 1.5, -3],
   [-4, 1.5, 4, -1.5]
-], ko = [
+], Mo = [
   [28, 2],
   [22, 40],
   [34, 40],
@@ -3801,12 +3815,12 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   [40.1, 60],
   [8, 86],
   [48, 86]
-], qe = class qe extends tt {
+], qe = class qe extends Q {
   constructor() {
-    super(...arguments), this._dxBusy = !1, this._seen = /* @__PURE__ */ new Map(), this._lastSeen = /* @__PURE__ */ new Map(), this._routeIdx = /* @__PURE__ */ new Map(), this._ghosts = [], this._ghostId = 0, this._off = po, this._ctx = [0, 0], this._lines = /* @__PURE__ */ new Map(), this._nextLines = /* @__PURE__ */ new Map(), this._now = 0;
+    super(...arguments), this._dxBusy = !1, this._seen = /* @__PURE__ */ new Map(), this._lastSeen = /* @__PURE__ */ new Map(), this._routeIdx = /* @__PURE__ */ new Map(), this._ghosts = [], this._ghostId = 0, this._off = uo, this._ctx = [0, 0], this._lines = /* @__PURE__ */ new Map(), this._nextLines = /* @__PURE__ */ new Map(), this._now = 0;
   }
   get _c() {
-    return { ...Ki, ...this._config?.colours ?? {} };
+    return { ...Ji, ...this._config?.colours ?? {} };
   }
   // inverter centred under the house; wallbox sits on the left below the pylon
   // the centre column (house, inverter) moves by _cx on a wider card
@@ -3826,7 +3840,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   get _houseX() {
     const t = this._off.house[0];
-    return Math.round(se(ve)[0] + this._cx + ho) + t;
+    return Math.round(se(ve)[0] + this._cx + po) + t;
   }
   // the tube runs where the house trains run
   _houseLine() {
@@ -3916,7 +3930,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
     if (this._dxCache === void 0) {
       this._dxBusy = !0;
       try {
-        this._dxCache = Math.max(co ? _o : 0, Math.ceil(this._viewH * 16 / 9) - He);
+        this._dxCache = Math.max(ho ? fo : 0, Math.ceil(this._viewH * 16 / 9) - He);
       } finally {
         this._dxBusy = !1;
       }
@@ -3935,12 +3949,12 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
     return t ? e.map((s) => ({ ...s, cx: s.cx + t })) : e;
   }
   _placedBatteries() {
-    const t = this._storeY + 50, e = super._displayBatteries().map((a) => ({ ...a, top: t + (a.top - t) * so }));
+    const t = this._storeY + 50, e = super._displayBatteries().map((a) => ({ ...a, top: t + (a.top - t) * no }));
     if (!e.length) return e;
     const s = this._dx;
     if (s > 0) {
-      const a = e.length, l = this._layout?.wallbox ? Ot + Nt + 8 : Math.min(...e.map((u) => u.cx - u.w / 2)), d = pi + s - l, g = Math.min(54, (d - 8 * (a - 1)) / a), p = a > 1 ? Math.min(16, (d - a * g) / (a - 1)) : 0, m = l + (d - (a * g + (a - 1) * p)) / 2;
-      return e.map((u, w) => ({ ...u, w: g, cx: m + g / 2 + w * (g + p) }));
+      const a = e.length, l = this._layout?.wallbox ? Ot + Nt + 8 : Math.min(...e.map((v) => v.cx - v.w / 2)), h = ui + s, d = h - l, g = Math.min(54, (d - 8 * (a - 1)) / a), p = a <= 2 ? 30 : a === 3 ? 24 : 16, m = a > 1 ? Math.min(p, (d - a * g) / (a - 1)) : 0, u = a * g + (a - 1) * m, w = this._invBottom[0] - this._off.store[0] - u / 2, x = Math.min(Math.max(w, l), h - u);
+      return e.map((v, k) => ({ ...v, w: g, cx: x + g / 2 + k * (g + m) }));
     }
     if (!this._layout?.wallbox) return e;
     const n = Ot + Nt + 4;
@@ -3951,7 +3965,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   // denser lists: rows of 15 instead of 22
   /** The string labels for the configured number of strings. */
   get _labels() {
-    return ao(Math.min(Math.max(this._layout?.solar.strings.length ?? 4, 1), 4));
+    return lo(Math.min(Math.max(this._layout?.solar.strings.length ?? 4, 1), 4));
   }
   // the string labels sit on the middles of their part of the panel
   get _stringPos() {
@@ -3962,7 +3976,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   // as wide as the solar panel above it
   get _pvBox() {
-    return [ze, Te];
+    return [ze, Ce];
   }
   // "PV gesamt" is the usual glass box laid into the panel's plane (see PV_QUAD):
   // today's yield on the left, the power in the middle, the forecast rest on the right
@@ -3979,13 +3993,13 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
     </g>`;
   }
   get _storeY() {
-    return fo + this._off.store[1];
+    return go + this._off.store[1];
   }
   get _rowH() {
     return 15;
   }
   _fs(t) {
-    return +(t * no).toFixed(2);
+    return +(t * io).toFixed(2);
   }
   // each group's feed is one pipe with its list's bracket and branches
   get _pipeTrunk() {
@@ -4065,7 +4079,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   _overlay() {
     const t = performance.now();
-    return this._ghosts = this._ghosts.filter((e) => e.until > t), f`${ki(
+    return this._ghosts = this._ghosts.filter((e) => e.until > t), f`${Mi(
       this._ghosts,
       (e) => e.id,
       (e) => {
@@ -4113,15 +4127,21 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
         <stop offset="0.55" stop-color="#ffffff" stop-opacity="0" />
         <stop offset="1" stop-color="#000000" stop-opacity="0.25" />
       </radialGradient>
+      <linearGradient id="ef-title" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+        <stop offset="0.45" stop-color="#d8efff" stop-opacity="0.55" />
+        <stop offset="0.55" stop-color="#a8d4ff" stop-opacity="0.3" />
+        <stop offset="1" stop-color="#cfeaff" stop-opacity="0.6" />
+      </linearGradient>
       <radialGradient id="ef-shadow">
         <stop offset="0" stop-color="#00060f" stop-opacity="0.55" />
         <stop offset="1" stop-color="#00060f" stop-opacity="0" />
       </radialGradient>
       ${Object.entries(t).map(
       ([e, s]) => f`<radialGradient id=${`ef-halo-${e}`}>
-          <stop offset="0" stop-color=${ft(s)} stop-opacity=${0.55 * Xt} />
-          <stop offset="0.45" stop-color=${ft(s)} stop-opacity=${0.18 * Xt} />
-          <stop offset="1" stop-color=${ft(s)} stop-opacity="0" />
+          <stop offset="0" stop-color=${gt(s)} stop-opacity=${0.55 * Xt} />
+          <stop offset="0.45" stop-color=${gt(s)} stop-opacity=${0.18 * Xt} />
+          <stop offset="1" stop-color=${gt(s)} stop-opacity="0" />
         </radialGradient>`
     )}
     </defs>`;
@@ -4129,7 +4149,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   // -- lines and balls ---------------------------------------------------------
   /** Glass tube: bright rim, dark bore tinted with the flow colour, a sheen line. */
   _flow(t, e, s, n, i = !0) {
-    const o = s !== null && Math.abs(s) >= C;
+    const o = s !== null && Math.abs(s) >= T;
     return f`<g class="tube">
         <path d=${t} class="rim" />
         <path d=${t} class="bore" />
@@ -4145,7 +4165,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
     s.forEach((a, l) => {
       l && (i += s[l - 1] + a + Zs), n.push(i / qt);
     });
-    const o = Ee(t) / qt, c = o + (n[n.length - 1] ?? 0) + eo;
+    const o = Ee(t) / qt, c = o + (n[n.length - 1] ?? 0) + so;
     return { radii: s, begins: n, travel: o, period: c };
   }
   /**
@@ -4154,12 +4174,12 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
    */
   _dot(t, e, s, n = !0, i = 3.2, o) {
     if (o)
-      return s === null || Math.abs(s) < C ? f`` : this._ball(
+      return s === null || Math.abs(s) < T ? f`` : this._ball(
         e,
         { route: t, forward: n, r: o.radius ?? i, begin: o.begin, travel: o.travel, period: o.period },
         o.group
       );
-    if (s === null || Math.abs(s) < C) return f``;
+    if (s === null || Math.abs(s) < T) return f``;
     const { radii: c, travel: a, period: l, begins: h } = this._trainOf(t, s);
     return f`${h.map(
       (d, g) => this._ball(e, { route: t, forward: n, r: c[g], begin: d, travel: a, period: l })
@@ -4171,7 +4191,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
     const n = s ? this._epoch(s.id, s.sig, e.period) : this._lineEpoch(e.route, e.forward, e.period, e.travel), i = { ...e, begin: e.begin + n }, o = this._routeIdx.get(i.route) ?? 0;
     this._routeIdx.set(i.route, o + 1), this._seen.set(`${i.forward ? ">" : "<"}${i.route}#${o}`, { colour: t, b: i, epoch: n, ctx: this._ctx });
     const c = (i.travel / i.period).toFixed(4), a = `${i.period.toFixed(2)}s`, l = `${i.begin.toFixed(2)}s`;
-    return vi(
+    return ki(
       `${l}|${a}|${c}|${i.forward}|${i.route}`,
       this._orb(
         i.r,
@@ -4205,7 +4225,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   /** When the balls of a train on `route` finish their way (at its end, or at its
    *  start for a train running backwards). */
   _arrivals(t, e) {
-    if (e === null || Math.abs(e) < C) return [];
+    if (e === null || Math.abs(e) < T) return [];
     const { radii: s, begins: n, travel: i, period: o } = this._trainOf(t, e), c = this._lineEpoch(t, e > 0, o, i);
     return n.map((a, l) => ({ at: c + a + i, period: o, big: s[l] === Ks }));
   }
@@ -4215,7 +4235,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
    * runs into it (additive animations, one per arriving ball).
    */
   _blob([t, e], s, n, i) {
-    if (n === null || Math.abs(n) < C) return f``;
+    if (n === null || Math.abs(n) < T) return f``;
     const o = 2.2 + 1.6 * Math.sqrt(Math.min(Math.abs(n), 8e3) / 1e3), c = Object.entries(this._c).find(([, h]) => h === s)?.[0], a = (h, d) => {
       const g = (h.big ? 1.4 : 0.6) * (d === "rx" ? 1.15 : 0.85), p = Math.min(0.2, 0.12 / h.period), m = Math.min(0.6, 0.55 / h.period);
       return f`<animate attributeName=${d} additive="sum" dur=${`${h.period.toFixed(2)}s`}
@@ -4228,8 +4248,8 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
         values=${p.map((m) => (o * m).toFixed(2)).join(";")} />`;
     };
     return f`<g class="orb blob">
-      <circle class="halo" cx=${t} cy=${e} r=${o * 2.6} fill=${c ? `url(#ef-halo-${c})` : ft(s)} fill-opacity=${c ? $ : 0.2 * Xt} />
-      <ellipse class="body" cx=${t} cy=${e} rx=${o} ry=${o} fill=${ft(s)}>
+      <circle class="halo" cx=${t} cy=${e} r=${o * 2.6} fill=${c ? `url(#ef-halo-${c})` : gt(s)} fill-opacity=${c ? $ : 0.2 * Xt} />
+      <ellipse class="body" cx=${t} cy=${e} rx=${o} ry=${o} fill=${gt(s)}>
         ${l("rx", 1.7, 0)}${l("ry", 1.7, 0)}
         ${i.map((h) => f`${a(h, "rx")}${a(h, "ry")}`)}
       </ellipse>
@@ -4244,13 +4264,22 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   _houseJunction(t) {
     return this._blob(this._houseMid, this._c.home, t, this._arrivals(this._houseIn(), t));
   }
+  /**
+   * The page's name in glass letters, top middle: in the middle of the card, or
+   * left of the house symbol if that stands there.
+   */
+  _heading(t) {
+    const e = this._fs(19), s = t.length * e * 0.36, n = Math.min(this._viewW / 2, this._houseX + 10 - s - 6);
+    return f`<text x=${n.toFixed(1)} y=${(e + 4).toFixed(1)} text-anchor="middle" class="heading"
+      font-size=${e} font-weight="700" letter-spacing="1.2">${t}</text>`;
+  }
   /** Glowing glass ball: soft halo, coloured body, white core and a sheen. */
   _orb(t, e, s, n = !1) {
     const i = t, o = Object.entries(this._c).find(([, c]) => c === e)?.[0];
     return f`<g class="orb" opacity=${n ? "0" : $}>
       ${s}
-      <circle class="halo" r=${i * 2.8} fill=${o ? `url(#ef-halo-${o})` : ft(e)} fill-opacity=${o ? $ : 0.18 * Xt} />
-      <circle class="body" r=${i} fill=${ft(e)} />
+      <circle class="halo" r=${i * 2.8} fill=${o ? `url(#ef-halo-${o})` : gt(e)} fill-opacity=${o ? $ : 0.18 * Xt} />
+      <circle class="body" r=${i} fill=${gt(e)} />
       <circle r=${i} fill="url(#ef-ball)" />
       <circle class="sheen" cx=${-0.3 * i} cy=${-0.35 * i} r=${i * 0.38} fill="#ffffff" fill-opacity="0.6" />
     </g>`;
@@ -4271,7 +4300,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   /** A Tabler line icon at (x, y), `size` px. */
   _line(t, e, s, n, i) {
     return f`<g transform=${`translate(${e} ${s}) scale(${n / 24})`} fill="none" stroke=${i} stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round">${Xi[t].map((o) => f`<path d=${o} />`)}</g>`;
+      stroke-linecap="round" stroke-linejoin="round">${qi[t].map((o) => f`<path d=${o} />`)}</g>`;
   }
   // -- sections ------------------------------------------------------------------
   _solarIcon() {
@@ -4279,16 +4308,16 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   /** The glass solar panel picture below the string labels. */
   _solarBack() {
-    return f`<image href=${ro} x=${ze} y=${Qs} width=${Te}
-      height=${(St.height * Ce).toFixed(1)} />`;
+    return f`<image href=${ao} x=${ze} y=${Qs} width=${Ce}
+      height=${(Et.height * Te).toFixed(1)} />`;
   }
   /** One PV string: a glass label filling its part of the panel, lying in the
    *  panel's plane, with the same gap to the frame and to its neighbours. A single
    *  string has no label: its numbers sit right on the glass panel. */
   _stringTile(t, e, s, n) {
     const i = t + ye / 2, o = e + Jt / 2, c = this._labels, a = c.length === 1, h = c.reduce(
-      (k, v) => Math.hypot(v.middle[0] - i, v.middle[1] - o) < Math.hypot(k.middle[0] - i, k.middle[1] - o) ? v : k
-    ).corners.map(([k, v]) => `${k.toFixed(1)},${v.toFixed(1)}`).join(" "), [d, g] = St.across, [p, m] = St.down, u = c.length === 1 ? 17 : c.length === 2 ? 14 : 12, w = c.length === 1 ? 9 : c.length === 2 ? 8 : 7.5, x = u * 0.35;
+      (v, k) => Math.hypot(k.middle[0] - i, k.middle[1] - o) < Math.hypot(v.middle[0] - i, v.middle[1] - o) ? k : v
+    ).corners.map(([v, k]) => `${v.toFixed(1)},${k.toFixed(1)}`).join(" "), [d, g] = Et.across, [p, m] = Et.down, u = c.length === 1 ? 17 : c.length === 2 ? 14 : 12, w = c.length === 1 ? 9 : c.length === 2 ? 8 : 7.5, x = u * 0.35;
     return f`
       ${a ? $ : f`<polygon points=${h} fill="#020a14" fill-opacity="0.35" transform="translate(0.8 1.6)" />
           <polygon points=${h} fill=${n} fill-opacity="0.12" />
@@ -4299,34 +4328,34 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
         <text x="0" y=${x} text-anchor="middle" class="val" font-size=${this._fs(u)} font-weight="600"
           >${L(this._w(s), this._loc)}</text>
         <text x="0" y=${x + w + 3} text-anchor="middle" class="tiny" style=${`font-size:${this._fs(w)}px`}
-          >${At(this._name(s), c.length === 4 || c.length === 3 ? 16 : 22)}</text>
+          >${Lt(this._name(s), c.length === 4 || c.length === 3 ? 16 : 22)}</text>
       </g>`;
   }
   /** The glass inverter picture, placed by its connectors. */
   _inverter() {
     const [t, e] = this._invAt([0, 0]);
-    return f`<image href=${wo} x=${t.toFixed(1)} y=${e.toFixed(1)}
+    return f`<image href=${bo} x=${t.toFixed(1)} y=${e.toFixed(1)}
       width=${(q.width * he).toFixed(1)} height=${(q.height * he).toFixed(1)} />`;
   }
   /** Glass cylinder with a moving liquid level; name, SoC, kWh, power, status inside. */
   _batteryWidget(t, e, s, n, i, o, c, a, l = null) {
-    const h = e - n / 2 + 2, d = e + n / 2 - 2, g = (d - h) / 2, p = 3.5, m = s + 8, u = s + Zt, w = Math.max(0, Math.min(100, o ?? 0)), x = u + p - (u + p - m) * (w / 100), k = `ef-bat-${Math.round(e)}-${Math.round(s)}`, v = `M ${h} ${m} V ${u} A ${g} ${p} 0 0 0 ${d} ${u} V ${m} A ${g} ${p} 0 0 0 ${h} ${m} Z`, B = i !== null && Math.abs(i) >= C, S = this._lineFlow(t, i), N = S !== null && S > C, V = B ? 3.4 : 5.5, D = S !== null && S < -C, W = n < 54, U = l && o !== null ? I(l * o / 100, this._loc) : "";
+    const h = e - n / 2 + 2, d = e + n / 2 - 2, g = (d - h) / 2, p = 3.5, m = s + 8, u = s + Zt, w = Math.max(0, Math.min(100, o ?? 0)), x = u + p - (u + p - m) * (w / 100), v = `ef-bat-${Math.round(e)}-${Math.round(s)}`, k = `M ${h} ${m} V ${u} A ${g} ${p} 0 0 0 ${d} ${u} V ${m} A ${g} ${p} 0 0 0 ${h} ${m} Z`, P = i !== null && Math.abs(i) >= T, S = this._lineFlow(t, i), N = S !== null && S > T, V = P ? 3.4 : 5.5, D = S !== null && S < -T, W = n < 54, U = l && o !== null ? I(l * o / 100, this._loc) : "";
     return f`<g>
       <ellipse cx=${e} cy=${u + 4} rx=${g + 8} ry="6" fill="url(#ef-shadow)" />
-      <clipPath id=${k}><path d=${v} /></clipPath>
-      <path d=${v} fill=${a} fill-opacity="0.07" />
-      ${w > 0 ? f`<g clip-path=${`url(#${k})`}>
+      <clipPath id=${v}><path d=${k} /></clipPath>
+      <path d=${k} fill=${a} fill-opacity="0.07" />
+      ${w > 0 ? f`<g clip-path=${`url(#${v})`}>
             ${this._liquid(h, d, x, u + p + 2, a, V)}
           </g>` : $}
-      ${N ? f`<g clip-path=${`url(#${k})`}>${this._splash(e, m, x, g, a, S, s)}</g>` : $}
-      <path d=${v} fill="url(#ef-tube)" stroke=${Y} stroke-opacity="0.55" stroke-width="0.9" />
+      ${N ? f`<g clip-path=${`url(#${v})`}>${this._splash(e, m, x, g, a, S, s)}</g>` : $}
+      <path d=${k} fill="url(#ef-tube)" stroke=${Y} stroke-opacity="0.55" stroke-width="0.9" />
       ${D ? this._riseIntoLine(e, u, s, this._c.battery, S) : $}
       <ellipse cx=${e} cy=${m} rx=${g} ry=${p} fill=${a} fill-opacity="0.12" stroke="#e6f6ff" stroke-opacity="0.7"
         stroke-width="0.8" />
       <rect x=${e - 6} y=${s + 3} width="12" height=${m - s - 3} fill=${a} fill-opacity="0.28" stroke=${Y}
         stroke-opacity="0.6" stroke-width="0.7" />
       <ellipse cx=${e} cy=${s + 3} rx="6" ry="1.8" fill="#e6f6ff" fill-opacity="0.45" />
-      <text x=${e} y=${s + 20} text-anchor="middle" class="bt" font-size=${this._fs(7.5)}>${At(t, W ? 9 : 11)}</text>
+      <text x=${e} y=${s + 20} text-anchor="middle" class="bt" font-size=${this._fs(7.5)}>${Lt(t, W ? 9 : 11)}</text>
       <text x=${e} y=${s + 33} text-anchor="middle" class="bt" font-size=${this._fs(13)} font-weight="600">${Rt(o, this._loc)}</text>
       <text x=${e} y=${s + 43} text-anchor="middle" class="bt" font-size=${this._fs(8)}>${U}</text>
       <text x=${e} y=${s + 53} text-anchor="middle" class="bt" font-size=${this._fs(8.5)}>${L(i === null ? null : Math.abs(i), this._loc)}</text>
@@ -4340,7 +4369,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
    * between them. Fills x0..x1 from `lvl` down to `bottom`; clip it outside.
    */
   _liquid(t, e, s, n, i, o) {
-    const c = e - t, a = ([d, g, p, m], u) => `M ${t - 1} ${(u + d).toFixed(2)} C ${(t + c * 0.35).toFixed(2)} ${(u + g).toFixed(2)} ${(e - c * 0.35).toFixed(2)} ${(u + p).toFixed(2)} ${e + 1} ${(u + m).toFixed(2)}`, l = (d, g, p) => a(to[d], g) + (p ? ` V ${n} H ${t - 1} Z` : ""), h = (d, g, p, m) => f`<path d=${l(p[0], d, g)}>
+    const c = e - t, a = ([d, g, p, m], u) => `M ${t - 1} ${(u + d).toFixed(2)} C ${(t + c * 0.35).toFixed(2)} ${(u + g).toFixed(2)} ${(e - c * 0.35).toFixed(2)} ${(u + p).toFixed(2)} ${e + 1} ${(u + m).toFixed(2)}`, l = (d, g, p) => a(eo[d], g) + (p ? ` V ${n} H ${t - 1} Z` : ""), h = (d, g, p, m) => f`<path d=${l(p[0], d, g)}>
         <animate attributeName="d" dur=${`${m.toFixed(1)}s`} repeatCount="indefinite" calcMode="spline"
           keyTimes="0;0.25;0.5;0.75;1" keySplines=${zs}
           values=${[...p, p[0]].map((u) => l(u, d, g)).join(";")} />
@@ -4365,12 +4394,12 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   // between two loads' trains there is room for two (medium) balls
   get _loadTrainGap() {
-    return oo;
+    return ro;
   }
   // on the shared feed of a list the balls are consolidated (big ones per
   // full 1000 W of the whole group); they split up at the bracket
   _feedTrain(t, e, s, n) {
-    if (e < C) return f``;
+    if (e < T) return f``;
     const i = this._wagonBalls(e, s, n), { begins: o, travel: c, period: a } = this._trainOf(t, e);
     return f`${i.map(
       (l, h) => this._ball(l.colour, { route: t, forward: !0, r: l.r, begin: o[h], travel: c, period: a })
@@ -4399,7 +4428,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   /** A train whose balls show where the power comes from (PV, battery, grid). */
   _mixedTrain(t, e, s = !0) {
-    if (e === null || Math.abs(e) < C) return f``;
+    if (e === null || Math.abs(e) < T) return f``;
     const { radii: n, begins: i, travel: o, period: c } = this._trainOf(t, e), a = this._tints(Gt(e));
     return f`${i.map((l, h) => this._ball(a[h], { route: t, forward: s, r: n[h], begin: l, travel: o, period: c }))}`;
   }
@@ -4411,8 +4440,8 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   /** A battery's own line: from the blob in the storage box to the battery's cap. */
   _route(t, e) {
-    const s = this._storeY;
-    return `M ${this._storeFeed().x.toFixed(1)} ${s} V ${s + ee / 2} H ${t} V ${e}`;
+    const s = this._storeY, n = this._storeFeed().x, i = this._displayBatteries(), o = t < n ? Math.min(...i.map((a) => a.cx - a.w / 2)) : Math.max(...i.map((a) => a.cx + a.w / 2)), c = (a) => a.toFixed(1);
+    return `M ${c(n)} ${s} H ${c(o)} V ${s + ee} H ${c(t)} V ${e}`;
   }
   _batteryRoute(t, e) {
     return this._route(t, e);
@@ -4422,7 +4451,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   // the middle of the house box, the load trains from there; backup trains
   // start at the bottom of their battery and leave through its shell.
   _stringRoute(t, e) {
-    const s = t + ye / 2, n = (g) => `${g[0].toFixed(1)} ${g[1].toFixed(1)}`, [i, o, c, a] = lo, l = Math.min(Math.max((s - i[0]) / (o[0] - i[0]), 0.04), 0.96), h = Lt(l * Ut, 0);
+    const s = t + ye / 2, n = (g) => `${g[0].toFixed(1)} ${g[1].toFixed(1)}`, [i, o, c, a] = co, l = Math.min(Math.max((s - i[0]) / (o[0] - i[0]), 0.04), 0.96), h = St(l * Ut, 0);
     return s < (re[0][0] + re[1][0]) / 2 - 1 ? `M ${s} ${e + Jt / 2} L ${n(h)} L ${n(i)} L ${n(a)} L ${n(c)} L ${n(Bt)}` : `M ${s} ${e + Jt / 2} L ${n(h)} L ${n(o)} L ${n(Bt)}`;
   }
   _houseIn() {
@@ -4451,14 +4480,14 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   _riseIntoLine(t, e, s, n, i) {
     const o = s + 3, c = this._route(t, s), { radii: a, begins: l, period: h, travel: d } = this._trainOf(c, i), g = this._lineEpoch(c, !1, h, d);
     return f`${l.map((p, m) => {
-      const u = a[m], w = Math.min(h * 0.8, (e - o) / qt), x = (w / h).toFixed(4), k = `${h.toFixed(2)}s`, v = `${(g + p - w).toFixed(2)}s`;
+      const u = a[m], w = Math.min(h * 0.8, (e - o) / qt), x = (w / h).toFixed(4), v = `${h.toFixed(2)}s`, k = `${(g + p - w).toFixed(2)}s`;
       return f`<circle cx=${t} cy=${e} r=${u} fill=${n} stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.5"
         opacity="0">
-        <animate attributeName="cy" dur=${k} begin=${v} repeatCount="indefinite" values=${`${e};${o};${o}`}
+        <animate attributeName="cy" dur=${v} begin=${k} repeatCount="indefinite" values=${`${e};${o};${o}`}
           keyTimes=${`0;${x};1`} />
-        <animate attributeName="r" dur=${k} begin=${v} repeatCount="indefinite"
+        <animate attributeName="r" dur=${v} begin=${k} repeatCount="indefinite"
           values=${`${u * 0.45};${u};${u}`} keyTimes=${`0;${x};1`} />
-        <animate attributeName="opacity" dur=${k} begin=${v} repeatCount="indefinite" calcMode="discrete"
+        <animate attributeName="opacity" dur=${v} begin=${k} repeatCount="indefinite" calcMode="discrete"
           values="0.9;0" keyTimes=${`0;${x}`} />
       </circle>`;
     })}`;
@@ -4474,9 +4503,9 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
   /** One drop with ripple, repeating every `period` s from `start` s on. */
   _splashOnce(t, e, s, n, i, o, c) {
-    const l = Math.min(0.45, o * 0.35) / o, h = Math.min(0.97, l + 0.6 / o), d = l + (h - l) * 0.4, g = l + 1e-3, p = (x) => x.toFixed(3), m = `${o.toFixed(2)}s`, u = `${c.toFixed(2)}s`, w = (x, k, v, B = !1) => f`<animate attributeName=${x}
-      dur=${m} begin=${u} repeatCount="indefinite" values=${k} keyTimes=${v}
-      calcMode=${B ? "spline" : "linear"} keySplines=${B ? "0.55 0 1 0.6;0 0 1 1" : $} />`;
+    const l = Math.min(0.45, o * 0.35) / o, h = Math.min(0.97, l + 0.6 / o), d = l + (h - l) * 0.4, g = l + 1e-3, p = (x) => x.toFixed(3), m = `${o.toFixed(2)}s`, u = `${c.toFixed(2)}s`, w = (x, v, k, P = !1) => f`<animate attributeName=${x}
+      dur=${m} begin=${u} repeatCount="indefinite" values=${v} keyTimes=${k}
+      calcMode=${P ? "spline" : "linear"} keySplines=${P ? "0.55 0 1 0.6;0 0 1 1" : $} />`;
     return f`
       <ellipse cx=${t} cy=${e} rx="1.5" ry="2.1" fill=${i} stroke="#ffffff" stroke-opacity="0.7" stroke-width="0.4" opacity="0">
         ${w("cy", `${e + 1};${s - 1};${s - 1}`, `0;${p(l)};1`, !0)}
@@ -4529,22 +4558,22 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   _grid() {
     const t = this._c.grid;
     this._invX;
-    const { grid: e, exporting: s, cents: n, label: i, power: o, imp: c, exp: a } = this._gridData(), [l, h] = this._gridStart, [d, g] = this._off.grid, [p, m] = this._invAt(q.left[2]), u = p - d, w = m - g, x = (O) => O.toFixed(1), k = Math.max(h, w) + Hs, v = `M ${x(l)} ${x(h)} Q ${x((l + u) / 2)} ${x(k)} ${x(u)} ${x(w)}`, B = n !== null ? Ue(n, this._loc) : "", S = [
+    const { grid: e, exporting: s, cents: n, label: i, power: o, imp: c, exp: a } = this._gridData(), [l, h] = this._gridStart, [d, g] = this._off.grid, [p, m] = this._invAt(q.left[2]), u = p - d, w = m - g, x = (O) => O.toFixed(1), v = Math.max(h, w) + Hs, k = `M ${x(l)} ${x(h)} Q ${x((l + u) / 2)} ${x(v)} ${x(u)} ${x(w)}`, P = n !== null ? Ue(n, this._loc) : "", S = [
       { arrow: "↓", kwh: c, name: "Bez.", active: i === "Bezug" },
       { arrow: "↑", kwh: a, name: "Einsp.", active: i === "Einspeisung" }
     ].filter((O) => O.kwh !== null), N = Ae, V = N + (n !== null ? 23 : 15), D = this._gridTileH();
     this._ctx = [d, g];
     const W = f`<g transform=${`translate(${d} ${g})`}>
       ${this._pylon(t)}
-      ${this._flow(v, t, e, !s)}
-      ${this._tap(this._layout.entities.grid_power, this._panel(vt, N, Qt, D, t))}
-      <text x=${vt + Qt / 2} y=${N + 11} text-anchor="middle" class="val" font-size=${this._fs(11.5)} font-weight="600"
+      ${this._flow(k, t, e, !s)}
+      ${this._tap(this._layout.entities.grid_power, this._panel(kt, N, Qt, D, t))}
+      <text x=${kt + Qt / 2} y=${N + 11} text-anchor="middle" class="val" font-size=${this._fs(11.5)} font-weight="600"
         >${o}</text>
-      ${n !== null ? f`<text x=${vt + Qt / 2} y=${N + 19.5} text-anchor="middle" class="price" fill=${this._priceColour(s)}
-            style=${`font-size:${this._fs(8.5)}px`}>${B}</text>` : $}
-      ${S.length ? f`<line x1=${vt + 3} x2=${vt + Qt - 3} y1=${V} y2=${V} class="sep" stroke=${t} />` : $}
+      ${n !== null ? f`<text x=${kt + Qt / 2} y=${N + 19.5} text-anchor="middle" class="price" fill=${this._priceColour(s)}
+            style=${`font-size:${this._fs(8.5)}px`}>${P}</text>` : $}
+      ${S.length ? f`<line x1=${kt + 3} x2=${kt + Qt - 3} y1=${V} y2=${V} class="sep" stroke=${t} />` : $}
       ${S.map(
-      (O, it) => f`<text x=${vt + 3} y=${V + 8 + it * 8.5} class=${O.active ? "val" : "dim"} style=${`font-size:${this._fs(7.8)}px`}
+      (O, it) => f`<text x=${kt + 3} y=${V + 8 + it * 8.5} class=${O.active ? "val" : "dim"} style=${`font-size:${this._fs(7.8)}px`}
           ><tspan fill=${O.active ? t : $}>${O.arrow}</tspan> ${I(O.kwh, this._loc)}<tspan
           class=${O.active ? "" : "tiny"} style=${`font-size:${this._fs(7.5)}px`} fill=${O.active ? t : $}> ${O.name}</tspan></text>`
     )}
@@ -4591,42 +4620,42 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   _wallbox(t) {
     const e = this._layout?.wallbox;
     if (!e) return f``;
-    const s = e.flexible ? this._c.flexible : this._c.home, n = this._w(e.power), i = J(this._s(e.soc ?? void 0)), o = this._today(e.today), c = n === null || Math.abs(n) < C, a = !c && (n ?? 0) > 0, l = Nt / K.width, h = ([G, rt]) => [Ot + G * l, t + rt * l], d = i === null ? null : Math.max(0, Math.min(100, i)) / 100, g = (d ?? 0) * K.liquidHeight, [p, m, u, w] = K.floorQuad, x = ([G, rt], jt) => `${G.toFixed(1)},${(rt - jt).toFixed(1)}`, k = (G) => {
+    const s = e.flexible ? this._c.flexible : this._c.home, n = this._w(e.power), i = J(this._s(e.soc ?? void 0)), o = this._today(e.today), c = n === null || Math.abs(n) < T, a = !c && (n ?? 0) > 0, l = Nt / K.width, h = ([G, rt]) => [Ot + G * l, t + rt * l], d = i === null ? null : Math.max(0, Math.min(100, i)) / 100, g = (d ?? 0) * K.liquidHeight, [p, m, u, w] = K.floorQuad, x = ([G, rt], jt) => `${G.toFixed(1)},${(rt - jt).toFixed(1)}`, v = (G) => {
       const [rt, jt, fe, Ze] = G.map((en) => Math.max(0, g + en));
       return {
         body: [x(p, 0), x(m, 0), x(u, 0), x(u, fe), x(w, Ze), x(p, rt)].join(" "),
         surface: [x(p, rt), x(m, jt), x(u, fe), x(w, Ze)].join(" "),
         edge: [x(p, rt), x(m, jt), x(u, fe)].join(" ")
       };
-    }, v = vo.map((G) => k(G)), B = a ? 3.4 : 5.5, S = (G) => f`<animate attributeName="points" dur=${`${B}s`}
+    }, k = ko.map((G) => v(G)), P = a ? 3.4 : 5.5, S = (G) => f`<animate attributeName="points" dur=${`${P}s`}
       repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=${zs}
-      values=${[...v, v[0]].map((rt) => rt[G]).join(";")} />`, N = `ef-car-${Math.round(t)}`, V = `translate(${Ot} ${t}) scale(${l.toFixed(5)})`, [D, W] = this._off.car, [U, Z] = this._invAt(uo), [j, O] = h(K.wallboxTop), it = this._gridStart[1] + this._off.grid[1] + Hs, bt = (Math.max(it, Z + 8) + this._storeY) / 2 - W, Q = (G) => G.toFixed(1), ot = `M ${Q(U - D)} ${Q(Z - W)} V ${Q(bt)} H ${Q(j)} V ${Q(O)}`, [_, b] = h(K.powerText), [M, A] = h(K.energyText), T = K.edgeAngle, [st, at] = h([(m[0] + u[0]) / 2, (m[1] + u[1]) / 2 - Math.max(g / 2, 14)]);
+      values=${[...k, k[0]].map((rt) => rt[G]).join(";")} />`, N = `ef-car-${Math.round(t)}`, V = `translate(${Ot} ${t}) scale(${l.toFixed(5)})`, [D, W] = this._off.car, [U, Z] = this._invAt(_o), [j, O] = h(K.wallboxTop), it = this._gridStart[1] + this._off.grid[1] + Hs, vt = (Math.max(it, Z + 8) + this._storeY) / 2 - W, tt = (G) => G.toFixed(1), ot = `M ${tt(U - D)} ${tt(Z - W)} V ${tt(vt)} H ${tt(j)} V ${tt(O)}`, [_, b] = h(K.powerText), [M, A] = h(K.energyText), C = K.edgeAngle, [st, lt] = h([(m[0] + u[0]) / 2, (m[1] + u[1]) / 2 - Math.max(g / 2, 14)]);
     return f`
       ${this._flow(ot, s, n, !0, !1)}
       ${this._mixedTrain(ot, n)}
       <g class="tap" data-entity=${e.power}>
         <title>${e.name} · ${e.flexible ? "Zusatzverbraucher" : "Grundlast"}</title>
-        <image href=${bo} x=${Ot} y=${t} width=${Nt} height=${(K.height * l).toFixed(1)} />
+        <image href=${vo} x=${Ot} y=${t} width=${Nt} height=${(K.height * l).toFixed(1)} />
         ${d ? f`<g transform=${V}>
               <clipPath id=${N}><polygon points=${K.tank} /></clipPath>
               <g clip-path=${`url(#${N})`} opacity="0.7">
-                <polygon points=${v[0].body} fill="url(#ef-liquid)">${S("body")}</polygon>
-                <polygon points=${v[0].surface} fill="#c8ffe0" fill-opacity="0.45">${S("surface")}</polygon>
-                <polyline points=${v[0].edge} fill="none" stroke="#e9fff3" stroke-opacity="0.85" stroke-width="2.4"
+                <polygon points=${k[0].body} fill="url(#ef-liquid)">${S("body")}</polygon>
+                <polygon points=${k[0].surface} fill="#c8ffe0" fill-opacity="0.45">${S("surface")}</polygon>
+                <polyline points=${k[0].edge} fill="none" stroke="#e9fff3" stroke-opacity="0.85" stroke-width="2.4"
                   stroke-linejoin="round">${S("edge")}</polyline>
               </g>
             </g>` : $}
-        ${i !== null ? f`<text x=${st.toFixed(1)} y=${at.toFixed(1)} text-anchor="middle" class="bt" font-size=${this._fs(9)}
+        ${i !== null ? f`<text x=${st.toFixed(1)} y=${lt.toFixed(1)} text-anchor="middle" class="bt" font-size=${this._fs(9)}
               font-weight="600">${Rt(i, this._loc)}</text>` : $}
-        <text transform=${`translate(${_.toFixed(1)} ${b.toFixed(1)}) rotate(${T})`} class=${c ? "dim" : "val"}
+        <text transform=${`translate(${_.toFixed(1)} ${b.toFixed(1)}) rotate(${C})`} class=${c ? "dim" : "val"}
           style=${`font-size:${this._fs(11)}px`} font-weight="600">${L(n, this._loc)}</text>
-        <text transform=${`translate(${M.toFixed(1)} ${A.toFixed(1)}) rotate(${-T})`} class="dim"
+        <text transform=${`translate(${M.toFixed(1)} ${A.toFixed(1)}) rotate(${-C})`} class="dim"
           style=${`font-size:${this._fs(11)}px`}>${I(o, this._loc)}</text>
       </g>`;
   }
   /** Free-standing pylon of glass rods on a hexagonal glass plate. */
   _pylon(t) {
-    const e = ke([...Ts, ...Cs, ...go]), s = ke([...Ts, ...Cs], 7, -4), n = ke($o), i = "65.5,84 48.5,92.7 14.5,92.7 -2.5,84 14.5,75.3 48.5,75.3";
+    const e = ke([...Cs, ...Ts, ...$o]), s = ke([...Cs, ...Ts], 7, -4), n = ke(mo), i = "65.5,84 48.5,92.7 14.5,92.7 -2.5,84 14.5,75.3 48.5,75.3";
     return f`<g transform=${`translate(${Ps} ${Os}) scale(${Me})`}>
       <ellipse cx="31.5" cy="97" rx="40" ry="7" fill="url(#ef-shadow)" />
       <polygon points=${"65.5,84 65.5,87 48.5,95.7 14.5,95.7 -2.5,87 -2.5,84 14.5,92.7 48.5,92.7"} fill=${t} fill-opacity="0.3" stroke=${Y} stroke-opacity="0.4" stroke-width="0.6" />
@@ -4643,7 +4672,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
           <circle cx=${c} cy=${a + 2.5} r="1.4" fill=${t} /><circle cx=${c} cy=${a + 5} r="1.4" fill=${t} />
           <circle cx=${c} cy=${a + 3.7} r="0.6" fill="#ffffff" />`
     )}
-      ${ko.map(([c, a]) => f`<circle cx=${c} cy=${a} r="1.3" fill="#ffffff" fill-opacity="0.85" />`)}
+      ${Mo.map(([c, a]) => f`<circle cx=${c} cy=${a} r="1.3" fill="#ffffff" fill-opacity="0.85" />`)}
     </g>`;
   }
   // -- load groups -------------------------------------------------------------
@@ -4657,7 +4686,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
     return this._tap(this._layout?.entities.home_power, f`
       ${this._panel(e, s, nt + this._lx + 3 - e, Pt, n)}
       <text x=${F + this._lx - 6} y=${s + Pt * 0.68} class="small grp" fill=${n}>Gesamt</text>
-      <text x=${pt + this._lx - 1} y=${s + Pt * 0.68} text-anchor="end" class="val" style=${`font-size:${this._fs(10)}px`}
+      <text x=${ut + this._lx - 1} y=${s + Pt * 0.68} text-anchor="end" class="val" style=${`font-size:${this._fs(10)}px`}
         font-weight="600">${L(t, this._loc)}</text>
       <text x=${nt + this._lx - 1} y=${s + Pt * 0.68} text-anchor="end" class="dim" style=${`font-size:${this._fs(9)}px`}
         >${I(i, this._loc)}</text>`);
@@ -4676,15 +4705,15 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
     }, null);
     return f`
       <text x=${F + this._lx - 6} y=${t} class="small grp" fill=${e}>${s}</text>
-      <text x=${pt + this._lx - 1} y=${t} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${e}>${L(n, this._loc)}</text>
+      <text x=${ut + this._lx - 1} y=${t} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${e}>${L(n, this._loc)}</text>
       <text x=${nt + this._lx - 1} y=${t} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${e}>${I(o, this._loc)}</text>`;
   }
   /** Line icon chosen from the name, then the name (wrapped if long). */
   _nameBox(t, e, s, n = t, i = 0) {
-    const o = this._rowH, c = 9, a = F + this._lx + i, l = a + c + 3, h = pt + this._lx - mo - l, { lines: d, small: g } = Se(t, Math.floor(h / xo), Math.floor(h / yo));
+    const o = this._rowH, c = 9, a = F + this._lx + i, l = a + c + 3, h = ut + this._lx - xo - l, { lines: d, small: g } = Se(t, Math.floor(h / yo), Math.floor(h / wo));
     return f`<g>
       <title>${n}</title>
-      ${this._line(Zi(t), a, e + (o - c) / 2, c, s)}
+      ${this._line(Ki(t), a, e + (o - c) / 2, c, s)}
       ${g && d.length > 1 ? f`<text x=${l} y=${e + o / 2 - 1.5} class="name" font-size=${this._fs(7.5)}>${d[0]}</text>
               <text x=${l} y=${e + o / 2 + 5.5} class="name" font-size=${this._fs(7.5)}>${d[1]}</text>` : f`<text x=${l} y=${e + o / 2 + (g ? 2.2 : 3)} class="name" font-size=${this._fs(g ? 7.5 : 9.5)}
             >${d[0]}</text>`}
@@ -4697,7 +4726,7 @@ const Ot = 6, Nt = 132, bo = import.meta.url.replace(/[^/]*$/, "") + K.file, vo 
   }
 };
 qe.styles = [
-  tt.styles,
+  Q.styles,
   de`
       ha-card {
         padding: 10px;
@@ -4799,6 +4828,15 @@ qe.styles = [
       .pipe.child .tint {
         stroke-width: 2.2;
       }
+      .heading {
+        opacity: 0.5;
+        fill: url(#ef-title);
+        stroke: #cfeaff;
+        stroke-opacity: 0.5;
+        stroke-width: 0.5px;
+        paint-order: stroke;
+        filter: drop-shadow(0 1px 1.5px rgba(0, 6, 15, 0.75));
+      }
       .bt {
         fill: #f2fff8;
         paint-order: stroke;
@@ -4826,12 +4864,13 @@ window.customCards.some((r) => r.type === "energiefluss-glass-card") || window.c
 });
 export {
   $ as A,
-  Qn as E,
+  Jn as C,
+  ti as E,
   oe as U,
   de as a,
   y as b,
-  So as g,
-  $t as i,
-  wt as n,
-  E as r
+  Eo as g,
+  mt as i,
+  at as n,
+  H as r
 };

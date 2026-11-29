@@ -174,6 +174,8 @@ export class EnergieflussCard extends LitElement {
   @property({ attribute: false }) hass?: Hass;
   /** Set by the Wattrio page while its settings are open: a click edits the field. */
   @property({ type: Boolean }) editMode = false;
+  /** Set by the Wattrio page: a name written into the card itself, top middle. */
+  @property({ attribute: false }) heading?: string;
   @state() protected _config?: CardConfig;
   @state() protected _layout?: Layout;
   @state() protected _error?: string;
@@ -631,6 +633,12 @@ export class EnergieflussCard extends LitElement {
   /** Draws a moving dot; `motion` holds its animation elements. Looks override this. */
   protected _orb(radius: number, colour: string, motion: SVGTemplateResult, hidden = false): SVGTemplateResult {
     return svg`<circle r=${radius} fill=${colour} opacity=${hidden ? "0" : nothing}>${motion}</circle>`;
+  }
+
+  /** The page's name in the card (see `heading`): above the PV symbol, clear of the house. */
+  protected _heading(text: string): SVGTemplateResult {
+    return svg`<text x="190" y="16" text-anchor="middle" class="lbl" style="font-size:13px;font-weight:600;letter-spacing:1px;opacity:0.5"
+      >${text}</text>`;
   }
 
   /** Drawn last, on top of everything (nothing in the classic look). */
@@ -1416,7 +1424,7 @@ export class EnergieflussCard extends LitElement {
         <svg viewBox=${`0 0 ${this._viewW} ${this._viewH}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wattrio – Energiefluss"
           @click=${this._onTap}>
           ${this._defs()} ${this._solar()} ${this._batteries()} ${this._inverter()} ${this._home()} ${this._grid()}
-          ${this._overlay()}
+          ${this._overlay()} ${this.heading ? this._heading(this.heading) : nothing}
         </svg>
       </ha-card>
     `;

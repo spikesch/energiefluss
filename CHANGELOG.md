@@ -2,6 +2,22 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.5
+
+**Deutsch**
+
+- Wattrio-Seite ohne Kopfleiste: ein kleines gläsernes Zahnrad oben links in der Karte öffnet die Einstellungen (beim Darüberfahren steht „Einstellungen“), der Name „Wattrio“ steht dezent in Glasbuchstaben oben in der Karte. Dashboards bekommen keinen Schriftzug.
+- In den Einstellungen oben rechts: „Speichern & schließen“ speichert noch Offenes und geht zurück zur Grafik.
+- Glas-Karte: Auch die Batterie-Züge fahren außen um den Speicher-Kasten, wie an der PV-Box und am Haus.
+- Mit ein bis drei Batterien steht der Speicher mittig unter dem Wechselrichter und die Batterien bekommen mehr Abstand; vier oder fünf bleiben, wie sie waren.
+
+**English**
+
+- Wattrio page without a header bar: a small glass gear in the card's top left corner opens the settings (hovering shows "Einstellungen"), the name "Wattrio" sits subtly in glass letters at the top of the card. Dashboards get no lettering.
+- In the settings, top right: "Speichern & schließen" (save and close) saves what is still open and goes back to the graphic.
+- Glass card: the battery trains ride round the outside of the storage box too, as at the PV box and the house.
+- With one to three batteries the storage sits centred below the inverter and the batteries stand further apart; four or five stay as they were.
+
 ## 0.7.4
 
 **Deutsch**

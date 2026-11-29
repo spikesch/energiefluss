@@ -514,8 +514,14 @@ export class EnergieflussGlassCard extends EnergieflussCard {
       const right = BATTERY_RIGHT + dx;
       const avail = right - left;
       const w = Math.min(54, (avail - 8 * (n - 1)) / n);
-      const gap = n > 1 ? Math.min(16, (avail - n * w) / (n - 1)) : 0;
-      const start = left + (avail - (n * w + (n - 1) * gap)) / 2;
+      // few batteries may stand further apart; four or five fill the room anyway
+      const maxGap = n <= 2 ? 30 : n === 3 ? 24 : 16;
+      const gap = n > 1 ? Math.min(maxGap, (avail - n * w) / (n - 1)) : 0;
+      const block = n * w + (n - 1) * gap;
+      // under the inverter where there is room (its storage line then drops
+      // straight into the box), else as close to it as the room allows
+      const under = this._invBottom[0] - this._off.store[0] - block / 2;
+      const start = Math.min(Math.max(under, left), right - block);
       return shown.map((b, i) => ({ ...b, w, cx: start + w / 2 + i * (w + gap) }));
     }
     if (!this._layout?.wallbox) return shown;
@@ -788,6 +794,12 @@ export class EnergieflussGlassCard extends EnergieflussCard {
         <stop offset="0.55" stop-color="#ffffff" stop-opacity="0" />
         <stop offset="1" stop-color="#000000" stop-opacity="0.25" />
       </radialGradient>
+      <linearGradient id="ef-title" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+        <stop offset="0.45" stop-color="#d8efff" stop-opacity="0.55" />
+        <stop offset="0.55" stop-color="#a8d4ff" stop-opacity="0.3" />
+        <stop offset="1" stop-color="#cfeaff" stop-opacity="0.6" />
+      </linearGradient>
       <radialGradient id="ef-shadow">
         <stop offset="0" stop-color="#00060f" stop-opacity="0.55" />
         <stop offset="1" stop-color="#00060f" stop-opacity="0" />
@@ -972,6 +984,18 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   // the house power runs into a blob in the house box; the load trains leave it
   protected _houseJunction(watts: number | null): SVGTemplateResult {
     return this._blob(this._houseMid, this._c.home, watts, this._arrivals(this._houseIn()!, watts));
+  }
+
+  /**
+   * The page's name in glass letters, top middle: in the middle of the card, or
+   * left of the house symbol if that stands there.
+   */
+  protected _heading(text: string): SVGTemplateResult {
+    const size = this._fs(19);
+    const half = text.length * size * 0.36; // about half its width
+    const x = Math.min(this._viewW / 2, this._houseX + 10 - half - 6);
+    return svg`<text x=${x.toFixed(1)} y=${(size + 4).toFixed(1)} text-anchor="middle" class="heading"
+      font-size=${size} font-weight="700" letter-spacing="1.2">${text}</text>`;
   }
 
   /** Glowing glass ball: soft halo, coloured body, white core and a sheen. */
@@ -1224,8 +1248,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   /** A battery's own line: from the blob in the storage box to the battery's cap. */
   protected _route(cx: number, top: number): string {
+    // round the outside of the storage box, like at the PV box and the house:
+    // along its top edge to its end on the battery's side, down that end, along
+    // its bottom edge to the battery's line, down to the battery
     const sy = this._storeY;
-    return `M ${this._storeFeed().x.toFixed(1)} ${sy} V ${sy + STORE_H / 2} H ${cx} V ${top}`;
+    const fx = this._storeFeed().x;
+    const bats = this._displayBatteries();
+    const end =
+      cx < fx ? Math.min(...bats.map((b) => b.cx - b.w / 2)) : Math.max(...bats.map((b) => b.cx + b.w / 2));
+    const f = (n: number) => n.toFixed(1);
+    return `M ${f(fx)} ${sy} H ${f(end)} V ${sy + STORE_H} H ${f(cx)} V ${top}`;
   }
 
   protected _batteryRoute(cx: number, top: number): string | null {
@@ -1787,6 +1819,15 @@ export class EnergieflussGlassCard extends EnergieflussCard {
       .pipe.child .bore,
       .pipe.child .tint {
         stroke-width: 2.2;
+      }
+      .heading {
+        opacity: 0.5;
+        fill: url(#ef-title);
+        stroke: #cfeaff;
+        stroke-opacity: 0.5;
+        stroke-width: 0.5px;
+        paint-order: stroke;
+        filter: drop-shadow(0 1px 1.5px rgba(0, 6, 15, 0.75));
       }
       .bt {
         fill: #f2fff8;

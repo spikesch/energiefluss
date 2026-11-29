@@ -1,6 +1,7 @@
 // Sidebar page "Wattrio" (top of the sidebar after setup): shows the energy flow
-// card in the chosen look; "Einstellungen" opens the shared editor
-// (<energiefluss-editor>) next to a live preview.
+// card in the chosen look, with no header bar: the card carries the name, a
+// gear in its top left corner opens the shared editor (<energiefluss-editor>)
+// next to a live preview.
 //
 // The page imports the cards itself: Home Assistant loads a panel's module when
 // it is opened, so the card works right after the setup without reloading the
@@ -8,7 +9,7 @@
 
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
-import { guideOpen, UPDATED_EVENT, type Hass, type Instance } from "./editor-core";
+import { CLOSE_EVENT, guideOpen, UPDATED_EVENT, type Hass, type Instance } from "./editor-core";
 import "./editor-core";
 import { EDIT_EVENT, type EditTarget } from "./edit-target";
 import "./cards";
@@ -16,6 +17,7 @@ import "./cards";
 interface CardElement extends HTMLElement {
   hass?: Hass;
   editMode?: boolean;
+  heading?: string;
   setConfig(config: Record<string, unknown>): void;
 }
 
@@ -28,6 +30,10 @@ interface EntryOptions {
 }
 
 const TAGS: Record<Look, string> = { glass: "energiefluss-glass-card", classic: "energiefluss-card" };
+
+// mdi icon (Material Design Icons, Apache 2.0): cog
+const ICON_COG =
+  "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z";
 
 /** Something assigned that the card can show. */
 function configured(o: Record<string, unknown>): boolean {
@@ -66,15 +72,22 @@ export class EnergieflussPanel extends LitElement {
     void editor?.focusTarget?.((ev as CustomEvent<EditTarget>).detail);
   };
 
+  // "Speichern & schließen" in the settings: back to the graphic
+  private _onClose = (): void => {
+    if (this._view === "settings") void this._toggleView();
+  };
+
   connectedCallback(): void {
     super.connectedCallback();
     window.addEventListener(UPDATED_EVENT, this._onUpdated);
     this.addEventListener(EDIT_EVENT, this._onEdit);
+    this.addEventListener(CLOSE_EVENT, this._onClose);
   }
 
   disconnectedCallback(): void {
     window.removeEventListener(UPDATED_EVENT, this._onUpdated);
     this.removeEventListener(EDIT_EVENT, this._onEdit);
+    this.removeEventListener(CLOSE_EVENT, this._onClose);
     super.disconnectedCallback();
   }
 
@@ -115,7 +128,10 @@ export class EnergieflussPanel extends LitElement {
     } else if (changed.has("hass") && this._card) {
       this._card.hass = this.hass;
     }
-    if (this._card) this._card.editMode = this._view === "settings";
+    if (this._card) {
+      this._card.editMode = this._view === "settings";
+      this._card.heading = this._view === "settings" ? undefined : "Wattrio";
+    }
   }
 
   private async _mountCard(host: Element, entryId: string, look: Look): Promise<void> {
@@ -125,15 +141,23 @@ export class EnergieflussPanel extends LitElement {
     card.setConfig({ type: `custom:${tag}`, entry_id: entryId });
     card.hass = this.hass;
     card.editMode = this._view === "settings";
+    // the page has no header bar: the card carries the name (not in the
+    // settings, where it is only the preview)
+    card.heading = this._view === "settings" ? undefined : "Wattrio";
     host.replaceChildren(card);
     this._card = card;
   }
 
   protected render() {
     const settings = this._view === "settings";
-    const toolbar = html`<div class="toolbar ${this.narrow ? "narrow" : ""}">
-      <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
-      <div class="title">Wattrio</div>
+    // no header bar: the controls float in the card's top left corner
+    const controls = html`<div class="controls">
+      ${this.narrow ? html`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : nothing}
+      ${this._entryId && !settings
+        ? html`<button class="gear" data-tip="Einstellungen" aria-label="Einstellungen" @click=${() => void this._toggleView()}>
+            <svg viewBox="0 0 24 24"><path d=${ICON_COG} /></svg>
+          </button>`
+        : nothing}
       ${this._instances.length > 1
         ? html`<select @change=${(e: Event) => void this._select((e.target as HTMLSelectElement).value, true)}>
             ${this._instances.map(
@@ -141,32 +165,26 @@ export class EnergieflussPanel extends LitElement {
             )}
           </select>`
         : nothing}
-      ${this._entryId
-        ? html`<button class="settings" @click=${() => void this._toggleView()}>
-              ${settings ? "Fertig" : "Einstellungen"}
-            </button>`
-        : nothing}
     </div>`;
 
-    if (!this._loaded) return html`${toolbar}<div class="empty">Lade …</div>`;
+    if (!this._loaded) return html`<div class="view">${controls}<div class="empty">Lade Wattrio …</div></div>`;
     if (!this._entryId) {
-      return html`${toolbar}<div class="empty">
+      return html`<div class="view">${controls}<div class="empty">
         Noch keine Anlage angelegt. Unter Einstellungen → Geräte &amp; Dienste → Integration hinzufügen →
         „Wattrio“ eine Anlage anlegen.
-      </div>`;
+      </div></div>`;
     }
     if (!settings) {
-      return html`${toolbar}
-        <div class="view"><div id="card"></div></div>`;
+      return html`<div class="view">${controls}<div id="card"></div></div>`;
     }
     return html`
-      ${toolbar}
       <div class="content ${this.narrow ? "narrow" : ""}">
         <div class="preview-col">
+          ${controls}
           <div id="card"></div>
           <p class="tip">Tipp: Klick auf ein Feld der Grafik öffnet rechts seine Einstellung.</p>
         </div>
-        <energiefluss-editor .hass=${this.hass} .entryId=${this._entryId}></energiefluss-editor>
+        <energiefluss-editor .hass=${this.hass} .entryId=${this._entryId} closable></energiefluss-editor>
       </div>
     `;
   }
@@ -179,73 +197,80 @@ export class EnergieflussPanel extends LitElement {
       background: var(--primary-background-color);
       color: var(--primary-text-color);
     }
-    .toolbar {
-      position: sticky;
-      top: 0;
+    /* the controls float over the card's top left corner */
+    .controls {
+      position: absolute;
+      top: 22px;
+      left: 22px;
       z-index: 3;
       display: flex;
       align-items: center;
-      gap: 8px;
-      height: var(--header-height, 56px);
-      padding: 0 12px;
-      box-sizing: border-box;
-      background: var(--app-header-background-color, var(--primary-color));
-      color: var(--app-header-text-color, #fff);
+      gap: 6px;
+      color: #eaf6ff;
     }
-    .toolbar .title {
-      flex: 1;
-      min-width: 0;
-      font-size: 20px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .toolbar.narrow {
-      padding: 0 4px;
-      gap: 4px;
+    .controls ha-menu-button {
+      --mdc-icon-button-size: 34px;
+      border-radius: 50%;
+      background: rgba(13, 42, 71, 0.55);
     }
     select {
       font: inherit;
-      padding: 4px 8px;
-      border-radius: 6px;
+      font-size: 13px;
+      padding: 3px 8px;
+      border-radius: 8px;
       max-width: 160px;
+      background: rgba(13, 42, 71, 0.7);
+      color: #eaf6ff;
+      border: 1px solid rgba(160, 215, 255, 0.35);
     }
-    button {
-      font: inherit;
-      font-size: 14px;
-      color: inherit;
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      border-radius: 16px;
-      padding: 5px 12px;
+    /* a small glass gear; its name shows on hover */
+    .gear {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(160, 215, 255, 0.35);
+      background: rgba(13, 42, 71, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(0, 10, 25, 0.35);
+      backdrop-filter: blur(4px);
       cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.15s;
+    }
+    .gear:hover,
+    .gear:focus-visible {
+      opacity: 1;
+    }
+    .gear svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      margin: auto;
+      fill: #eaf6ff;
+    }
+    .gear::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: calc(100% + 8px);
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(13, 42, 71, 0.9);
+      color: #eaf6ff;
+      font-size: 12px;
       white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
     }
-    button:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
-    .looks {
-      display: flex;
-    }
-    .looks button {
-      border-radius: 0;
-    }
-    .looks button:first-child {
-      border-radius: 16px 0 0 16px;
-    }
-    .looks button:last-child {
-      border-radius: 0 16px 16px 0;
-      border-left: none;
-    }
-    .looks button.on {
-      background: rgba(255, 255, 255, 0.22);
-      font-weight: 600;
-    }
-    .settings {
-      background: rgba(255, 255, 255, 0.14);
+    .gear:hover::after,
+    .gear:focus-visible::after {
+      opacity: 1;
     }
     .view {
+      position: relative;
       padding: 16px;
       max-width: 1500px;
       margin: 0 auto;
@@ -269,11 +294,16 @@ export class EnergieflussPanel extends LitElement {
     }
     .preview-col {
       position: sticky;
-      top: calc(var(--header-height, 56px) + 16px);
+      top: 16px;
       align-self: start;
     }
     .content.narrow .preview-col {
-      position: static;
+      position: relative;
+    }
+    /* beside the editor the card starts right at the column's edge */
+    .preview-col .controls {
+      top: 6px;
+      left: 6px;
     }
     energiefluss-editor {
       --ef-actions-bg: var(--primary-background-color);

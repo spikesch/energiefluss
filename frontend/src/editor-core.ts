@@ -333,6 +333,9 @@ function errorText(err: unknown): string {
 
 /** Fired on window after an instance was saved and reloaded; cards refresh. */
 export const UPDATED_EVENT = "energiefluss-updated";
+/** Sent by the editor (with `closable`) when it should be closed: after
+ *  "Speichern & schließen" saved everything. */
+export const CLOSE_EVENT = "energiefluss-close";
 
 /** Every sensor a suggestion is about. */
 function suggestedEntities(sg: Suggestions): string[] {
@@ -364,6 +367,8 @@ export class EnergieflussEditor extends LitElement {
   @property({ attribute: false }) entryId?: string;
   /** Compact look for the card dialog (no outer cards). */
   @property({ type: Boolean }) compact = false;
+  /** Shown on the Wattrio page: offers "Speichern & schließen". */
+  @property({ type: Boolean }) closable = false;
 
   @state() private _ready = false;
   @state() private _loadedFor?: string;
@@ -734,6 +739,15 @@ export class EnergieflussEditor extends LitElement {
       this._saving = false;
     }
   }
+
+  /** Save what is still open (if anything), then ask to be closed. */
+  private _saveAndClose = async (): Promise<void> => {
+    if (this.dirty) {
+      await this.save();
+      if (this._message?.kind !== "ok") return; // the message says what went wrong
+    }
+    this.dispatchEvent(new CustomEvent(CLOSE_EVENT, { bubbles: true, composed: true }));
+  };
 
   discard(): void {
     void this._load();
@@ -1256,6 +1270,9 @@ export class EnergieflussEditor extends LitElement {
       <div class="actions">
         ${status}
         <button class="secondary" ?disabled=${!this.dirty || busy} @click=${this.discard}>Verwerfen</button>
+        ${this.closable
+          ? html`<button ?disabled=${busy} @click=${this._saveAndClose}>${this.dirty ? "Speichern & schließen" : "Schließen"}</button>`
+          : nothing}
       </div>
       ${this._section(
         "general",

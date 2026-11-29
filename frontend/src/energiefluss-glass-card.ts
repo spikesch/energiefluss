@@ -291,8 +291,14 @@ const PYLON_INSULATORS: [number, number][] = [
 const PYLON_X = 10;
 const PYLON_Y = 122;
 const PYLON_S = 0.7;
-const PYLON_S_NO_CAR = 0.85; // without a car the room below the grid tile is free
+const PYLON_S_NO_CAR = 1.275; // without a car the room below the grid tile is free: a big pylon
 const PYLON_H = 100; // height of the pylon drawing (its own units)
+// the pylon's hexagonal plate and the whole drawing with its shadow (its own units)
+const PLATE_X0 = -2.5;
+const PLATE_W = 68;
+const PYLON_TOP = -4;
+const PYLON_BOTTOM = 104;
+const TILE_GAP = 4; // air between the pylon's shadow and the grid tile
 // left column below the pylon: grid tile, then wallbox
 const TILE_X = 8;
 const TILE_W = 48;
@@ -441,8 +447,8 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   /** The grid cable's start: the pylon's top right insulator (pylon coordinates, unshifted). */
   private get _gridStart(): [number, number] {
     const [ix, iy] = PYLON_INSULATORS[1];
-    const k = this._pylonS;
-    return [PYLON_X + ix * k, PYLON_Y + (iy + 6) * k];
+    const { k, px, py } = this._leftCol();
+    return [px + ix * k, py + (iy + 6) * k];
   }
 
   protected _solar(): SVGTemplateResult {
@@ -1456,7 +1462,9 @@ export class EnergieflussGlassCard extends EnergieflussCard {
       { arrow: "→", kwh: imp, name: "Bez.", active: label === "Bezug" },
       { arrow: "←", kwh: exp, name: "Einsp.", active: label === "Einspeisung" },
     ].filter((r) => r.kwh !== null);
-    const y = this._gridTileY;
+    const y = GRID_TILE_Y; // the tile in its usual units, placed by tileAt (see _leftCol)
+    const { ts, tx, ty } = this._leftCol();
+    const tileAt = `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${ts.toFixed(4)}) translate(${-TILE_X} ${-GRID_TILE_Y})`;
     // power, then the price in its own line, then today's import / export (compact)
     const sep = y + (cents !== null ? 23 : 15);
     const h = this._gridTileH();
@@ -1465,6 +1473,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const block = svg`<g transform=${`translate(${gx} ${gy})`}>
       ${this._pylon(c)}
       ${this._flow(cable, c, grid, !exporting)}
+      <g transform=${tileAt}>
       ${this._tap(this._layout!.entities.grid_power, this._panel(TILE_X, y, TILE_W, h, c))}
       <text x=${TILE_X + TILE_W / 2} y=${y + 11} text-anchor="middle" class="val" font-size=${this._fs(11.5)} font-weight="600"
         >${power}</text>
@@ -1480,6 +1489,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
           ><tspan fill=${r.active ? c : nothing}>${r.arrow}</tspan> ${fmtEnergy(r.kwh, this._loc)}<tspan
           class=${r.active ? "" : "tiny"} style=${`font-size:${this._fs(7.5)}px`} fill=${r.active ? c : nothing}> ${r.name}</tspan></text>`,
       )}
+      </g>
     </g>`;
     const [cx0, cy0] = this._off.car;
     this._ctx = [cx0, cy0];
@@ -1488,14 +1498,43 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return svg`${block}${car}`;
   }
 
-  /** Scale of the pylon: a bit bigger when there is no car below the grid tile. */
-  private get _pylonS(): number {
-    return this._layout?.wallbox ? PYLON_S : PYLON_S_NO_CAR;
+  /**
+   * The pylon and the grid tile below it, as one column. The tile is always as
+   * wide as the pylon's plate and sits right below it. With a car they keep
+   * their usual place; without one the pylon is bigger and the column stands in
+   * the middle of the free room: between the card's left edge and the storage,
+   * between the PV box and the bottom of the batteries.
+   */
+  private _leftCol(): { k: number; px: number; py: number; ts: number; tx: number; ty: number } {
+    const tileH = this._gridTileH();
+    const place = (k: number, px: number, py: number) => {
+      const ts = (PLATE_W * k) / TILE_W;
+      return { k, px, py, ts, tx: px + PLATE_X0 * k, ty: py + PYLON_BOTTOM * k + TILE_GAP };
+    };
+    if (this._layout?.wallbox) return place(PYLON_S, PYLON_X, PYLON_Y);
+    const k = PYLON_S_NO_CAR;
+    const w = PLATE_W * k;
+    const h = (PYLON_BOTTOM - PYLON_TOP) * k + TILE_GAP + tileH * ((PLATE_W * k) / TILE_W);
+    const bats = this._displayBatteries();
+    // free room: right up to the storage (or a bit before the inverter)
+    const right = bats.length
+      ? Math.min(...bats.map((b) => b.cx - b.w / 2)) - 6
+      : this._invX - 30;
+    const top = Math.max(...PV_QUAD.map(([, y]) => y)) + this._off.pv[1];
+    const bottom = bats.length ? Math.max(...bats.map((b) => b.top)) + BAT_H + 4 : top + h + 24;
+    const x0 = Math.max(4, (right - w) / 2);
+    const y0 = top + Math.max(4, (bottom - top - h) / 2);
+    return place(k, x0 - PLATE_X0 * k, y0 - PYLON_TOP * k);
   }
 
-  /** Top of the grid tile: below the pylon, lower for a bigger pylon. */
+  /** Scale of the pylon (see _leftCol). */
+  private get _pylonS(): number {
+    return this._leftCol().k;
+  }
+
+  /** Top of the grid tile (see _leftCol). */
   private get _gridTileY(): number {
-    return GRID_TILE_Y + (this._pylonS - PYLON_S) * PYLON_H;
+    return this._leftCol().ty;
   }
 
   /** Height of the grid tile: power, the price if there is one, today's import / export. */
@@ -1519,7 +1558,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return Math.max(
       h,
       PV_BOX_Y + 30 + this._off.pv[1],
-      this._gridTileY + this._gridTileH() + this._off.grid[1] + 4,
+      this._gridTileY + this._gridTileH() * this._leftCol().ts + this._off.grid[1] + 4,
       this._invAt([0, INVERTER_IMAGE.height])[1] + 2,
       this._houseY + 42,
     );
@@ -1630,7 +1669,8 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const depth = segs(PYLON_DEPTH);
     const hex = "65.5,84 48.5,92.7 14.5,92.7 -2.5,84 14.5,75.3 48.5,75.3";
     const hexSide = "65.5,84 65.5,87 48.5,95.7 14.5,95.7 -2.5,87 -2.5,84 14.5,92.7 48.5,92.7";
-    return svg`<g transform=${`translate(${PYLON_X} ${PYLON_Y}) scale(${this._pylonS})`}>
+    const { k, px, py } = this._leftCol();
+    return svg`<g transform=${`translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${k})`}>
       <ellipse cx="31.5" cy="97" rx="40" ry="7" fill="url(#ef-shadow)" />
       <polygon points=${hexSide} fill=${c} fill-opacity="0.3" stroke=${RIM} stroke-opacity="0.4" stroke-width="0.6" />
       <polygon points=${hex} fill=${c} fill-opacity="0.14" stroke=${RIM} stroke-opacity="0.65" stroke-width="0.8" />

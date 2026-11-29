@@ -2,6 +2,18 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.7
+
+**Deutsch**
+
+- Glas-Karte ohne Auto: Der Netzmast ist deutlich größer und steht mit der Netz-Kachel mittig im freien Bereich links, mit etwa gleichem Abstand zu Rand, PV-Box und Speicher.
+- Die Netz-Kachel ist immer so breit wie die Grundplatte des Masts und sitzt direkt darunter.
+
+**English**
+
+- Glass card without a car: the grid pylon is much bigger and stands, together with the grid tile, in the middle of the free room on the left, with about the same distance to the edge, the PV box and the storage.
+- The grid tile is always as wide as the pylon's plate and sits right below it.
+
 ## 0.7.6
 
 **Deutsch**

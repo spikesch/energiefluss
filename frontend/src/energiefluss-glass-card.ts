@@ -291,6 +291,8 @@ const PYLON_INSULATORS: [number, number][] = [
 const PYLON_X = 10;
 const PYLON_Y = 122;
 const PYLON_S = 0.7;
+const PYLON_S_NO_CAR = 0.85; // without a car the room below the grid tile is free
+const PYLON_H = 100; // height of the pylon drawing (its own units)
 // left column below the pylon: grid tile, then wallbox
 const TILE_X = 8;
 const TILE_W = 48;
@@ -439,7 +441,8 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   /** The grid cable's start: the pylon's top right insulator (pylon coordinates, unshifted). */
   private get _gridStart(): [number, number] {
     const [ix, iy] = PYLON_INSULATORS[1];
-    return [PYLON_X + ix * PYLON_S, PYLON_Y + (iy + 6) * PYLON_S];
+    const k = this._pylonS;
+    return [PYLON_X + ix * k, PYLON_Y + (iy + 6) * k];
   }
 
   protected _solar(): SVGTemplateResult {
@@ -1247,21 +1250,24 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   }
 
   /** A battery's own line: from the blob in the storage box to the battery's cap. */
-  protected _route(cx: number, top: number): string {
-    // round the outside of the storage box, like at the PV box and the house:
-    // along its top edge to its end on the battery's side, down that end, along
-    // its bottom edge to the battery's line, down to the battery
+  protected _route(cx: number, top: number, charging = true): string {
+    // round the outside of the storage box, like at the PV box and the house,
+    // always clockwise, so trains into and out of batteries never meet: into a
+    // battery along the top edge to the right end, down, along the bottom edge
+    // to its line; out of a battery (the same route ridden backwards) along the
+    // bottom edge to the left end, up, along the top edge to the inverter
     const sy = this._storeY;
     const fx = this._storeFeed().x;
     const bats = this._displayBatteries();
-    const end =
-      cx < fx ? Math.min(...bats.map((b) => b.cx - b.w / 2)) : Math.max(...bats.map((b) => b.cx + b.w / 2));
+    const end = charging
+      ? Math.max(...bats.map((b) => b.cx + b.w / 2))
+      : Math.min(...bats.map((b) => b.cx - b.w / 2));
     const f = (n: number) => n.toFixed(1);
     return `M ${f(fx)} ${sy} H ${f(end)} V ${sy + STORE_H} H ${f(cx)} V ${top}`;
   }
 
-  protected _batteryRoute(cx: number, top: number): string | null {
-    return this._route(cx, top);
+  protected _batteryRoute(cx: number, top: number, charging = true): string | null {
+    return this._route(cx, top, charging);
   }
 
   // Trains run into the glass boxes and new ones leave them: each PV string
@@ -1325,7 +1331,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
    */
   protected _riseIntoLine(cx: number, yb: number, top: number, c: string, p: number): SVGTemplateResult {
     const capY = top + 3;
-    const route = this._route(cx, top);
+    const route = this._route(cx, top, false);
     const { radii, begins, period, travel } = this._trainOf(route, p);
     // the outgoing train runs backwards on the battery's line (see _trainDots)
     const epoch = this._lineEpoch(route, false, period, travel);
@@ -1353,7 +1359,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
    * timing, so it stays in step with the arriving balls.
    */
   protected _splash(cx: number, yt: number, lvl: number, rx: number, c: string, p: number, top: number): SVGTemplateResult {
-    const route = this._route(cx, top);
+    const route = this._route(cx, top, true);
     const { travel, period, begins } = this._trainOf(route, p);
     // in step with the charging train on the battery's line
     const epoch = this._lineEpoch(route, true, period, travel);
@@ -1446,10 +1452,11 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const price = cents !== null ? fmtCents(cents, this._loc) : "";
     // today's import / export inside the tile; the current direction is highlighted
     const rows = [
-      { arrow: "↓", kwh: imp, name: "Bez.", active: label === "Bezug" },
-      { arrow: "↑", kwh: exp, name: "Einsp.", active: label === "Einspeisung" },
+      // the grid is on the left: import flows right into the house, feed-in left
+      { arrow: "→", kwh: imp, name: "Bez.", active: label === "Bezug" },
+      { arrow: "←", kwh: exp, name: "Einsp.", active: label === "Einspeisung" },
     ].filter((r) => r.kwh !== null);
-    const y = GRID_TILE_Y;
+    const y = this._gridTileY;
     // power, then the price in its own line, then today's import / export (compact)
     const sep = y + (cents !== null ? 23 : 15);
     const h = this._gridTileH();
@@ -1481,6 +1488,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return svg`${block}${car}`;
   }
 
+  /** Scale of the pylon: a bit bigger when there is no car below the grid tile. */
+  private get _pylonS(): number {
+    return this._layout?.wallbox ? PYLON_S : PYLON_S_NO_CAR;
+  }
+
+  /** Top of the grid tile: below the pylon, lower for a bigger pylon. */
+  private get _gridTileY(): number {
+    return GRID_TILE_Y + (this._pylonS - PYLON_S) * PYLON_H;
+  }
+
   /** Height of the grid tile: power, the price if there is one, today's import / export. */
   protected _gridTileH(): number {
     const { cents, imp, exp } = this._gridData();
@@ -1502,7 +1519,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return Math.max(
       h,
       PV_BOX_Y + 30 + this._off.pv[1],
-      GRID_TILE_Y + this._gridTileH() + this._off.grid[1] + 4,
+      this._gridTileY + this._gridTileH() + this._off.grid[1] + 4,
       this._invAt([0, INVERTER_IMAGE.height])[1] + 2,
       this._houseY + 42,
     );
@@ -1613,7 +1630,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const depth = segs(PYLON_DEPTH);
     const hex = "65.5,84 48.5,92.7 14.5,92.7 -2.5,84 14.5,75.3 48.5,75.3";
     const hexSide = "65.5,84 65.5,87 48.5,95.7 14.5,95.7 -2.5,87 -2.5,84 14.5,92.7 48.5,92.7";
-    return svg`<g transform=${`translate(${PYLON_X} ${PYLON_Y}) scale(${PYLON_S})`}>
+    return svg`<g transform=${`translate(${PYLON_X} ${PYLON_Y}) scale(${this._pylonS})`}>
       <ellipse cx="31.5" cy="97" rx="40" ry="7" fill="url(#ef-shadow)" />
       <polygon points=${hexSide} fill=${c} fill-opacity="0.3" stroke=${RIM} stroke-opacity="0.4" stroke-width="0.6" />
       <polygon points=${hex} fill=${c} fill-opacity="0.14" stroke=${RIM} stroke-opacity="0.65" stroke-width="0.8" />

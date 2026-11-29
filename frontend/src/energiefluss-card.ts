@@ -29,6 +29,7 @@ import {
   num,
   shortName,
   watts,
+  withoutPowerWord,
   type StateLike,
 } from "./format";
 
@@ -293,7 +294,8 @@ export class EnergieflussCard extends LitElement {
     const own = this._layout?.names?.[id];
     if (own) return own;
     const s = this._s(id);
-    return (s?.attributes.friendly_name as string | undefined) ?? id.split(".")[1];
+    // without a word like "Leistung": in a list of power values it says nothing
+    return withoutPowerWord((s?.attributes.friendly_name as string | undefined) ?? id.split(".")[1]);
   }
   protected get _loc(): string {
     return this.hass?.locale?.language ?? "de";
@@ -514,7 +516,7 @@ export class EnergieflussCard extends LitElement {
   }
   /** A battery's whole route from the inverter through the storage box to the
    *  battery (for dots that pass through the box); null = dots stop at the box. */
-  protected _batteryRoute(_cx: number, _top: number): string | null {
+  protected _batteryRoute(_cx: number, _top: number, _charging = true): string | null {
     return null;
   }
   /**
@@ -760,7 +762,7 @@ export class EnergieflussCard extends LitElement {
     const feed = this._storeFeed().path;
     // looks may let each battery's dots run the whole way from the inverter
     // through the storage box (see _batteryRoute) instead of stopping at the box
-    const routes = shown.map((b) => this._batteryRoute(b.cx, b.top));
+    const routes = shown.map((b, i) => this._batteryRoute(b.cx, b.top, (nets[i] ?? 0) > 0));
     const through = routes.every((r) => r !== null);
     return svg`
       ${shown.map((b, i) => {
@@ -1373,9 +1375,12 @@ export class EnergieflussCard extends LitElement {
     const grid = this._own("grid_power");
     // Current price: import price while buying (or idle), feed-in tariff while selling.
     const exporting = (grid ?? 0) < -MIN_FLOW_W;
+    // a feed-in sensor that is the purchase price sensor is a mix-up: the
+    // fixed feed-in tariff (if any) is meant then
+    const exportSensor = L.grid.export_price && L.grid.export_price !== L.grid.price ? L.grid.export_price : null;
     const cents = exporting
-      ? L.grid.export_price
-        ? centsPerKwh(this._s(L.grid.export_price))
+      ? exportSensor
+        ? centsPerKwh(this._s(exportSensor))
         : (L.grid.export_price_fixed ?? null)
       : centsPerKwh(this._s(L.grid.price));
     return {
@@ -1402,10 +1407,10 @@ export class EnergieflussCard extends LitElement {
       <text x="90" y="207" class="tiny">${label}</text>
       ${this._icon(ICON_TOWER, 27, 240, 40, c)}
       ${imp !== null
-        ? svg`<text x="10" y="292" class="small" fill=${c}>↓ ${fmtEnergy(imp, this._loc)}<tspan class="tiny"> Bezug</tspan></text>`
+        ? svg`<text x="10" y="292" class="small" fill=${c}>→ ${fmtEnergy(imp, this._loc)}<tspan class="tiny"> Bezug</tspan></text>`
         : nothing}
       ${exp !== null
-        ? svg`<text x="10" y="305" class="small">↑ ${fmtEnergy(exp, this._loc)}<tspan class="tiny"> Einspeisung</tspan></text>`
+        ? svg`<text x="10" y="305" class="small">← ${fmtEnergy(exp, this._loc)}<tspan class="tiny"> Einspeisung</tspan></text>`
         : nothing}
     `;
   }

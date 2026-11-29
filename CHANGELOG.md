@@ -2,6 +2,26 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.6
+
+**Deutsch**
+
+- Verbraucher ohne eigenen Namen heißen auf der Karte und im Editor so wie in Home Assistant, aber ohne Wörter, die nur „Leistung“ bedeuten („Kühlschrank Leistung“ → „Kühlschrank“; „Ladeleistung“ bleibt). Der volle Name steht im Editor als Knopf zum Anklicken daneben.
+- „Sensoren erkennen“ zeigt die möglichen Verbraucher nach Integration und Gerät sortiert, z. B. alle EcoFlow-Sensoren beieinander.
+- Glas-Karte: Die Batterie-Züge fahren immer im Uhrzeigersinn um den Speicher-Kasten – ladende oben rechts herum, entladende unten links herum –, so kommen sie sich nicht entgegen.
+- Glas-Karte: Ohne Auto ist der Netzmast etwas größer.
+- Die Pfeile bei Bezug und Einspeisung zeigen die Richtung auf der Karte: → Bezug (vom Netz ins Haus), ← Einspeisung.
+- Ist als Einspeisevergütung derselbe Sensor gewählt wie der Strompreis, nimmt die Karte die feste Einspeisevergütung, und der Editor warnt davor.
+
+**English**
+
+- Loads without an own name are called as in Home Assistant on the card and in the editor, but without words that only mean "power" ("Kühlschrank Leistung" → "Kühlschrank"; "Ladeleistung" stays). The full name is offered as a button next to it in the editor.
+- "Sensoren erkennen" (detect sensors) lists the possible loads sorted by integration and device, e.g. all EcoFlow sensors together.
+- Glass card: the battery trains always go clockwise round the storage box – charging ones over the top to the right, discharging ones along the bottom to the left – so they never meet.
+- Glass card: without a car the grid pylon is a little bigger.
+- The arrows at import and export show the direction on the card: → import (from the grid into the house), ← export.
+- If the same sensor is chosen as feed-in tariff and as electricity price, the card uses the fixed feed-in tariff, and the editor warns about it.
+
 ## 0.7.5
 
 **Deutsch**

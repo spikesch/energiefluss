@@ -194,3 +194,19 @@ describe("source colours", () => {
     expect(nine).toEqual([0, 0, 0, 0, 1, 2, 2, 2, 2]);
   });
 });
+
+import { withoutPowerWord } from "./format";
+
+describe("names without the power word", () => {
+  it("drops a word that only says it is a power", () => {
+    expect(withoutPowerWord("Kühlschrank Leistung")).toBe("Kühlschrank");
+    expect(withoutPowerWord("DSX-Server-2F40 Leistungsaufnahme")).toBe("DSX-Server-2F40");
+    expect(withoutPowerWord("Heizung Chins - Leistung")).toBe("Heizung Chins");
+    expect(withoutPowerWord("Shelly Pro 3EM Power")).toBe("Shelly Pro 3EM");
+  });
+  it("keeps compound words and names that would be empty", () => {
+    expect(withoutPowerWord("Ladeleistung Wallbox")).toBe("Ladeleistung Wallbox");
+    expect(withoutPowerWord("Leistung")).toBe("Leistung");
+    expect(withoutPowerWord("TV")).toBe("TV");
+  });
+});

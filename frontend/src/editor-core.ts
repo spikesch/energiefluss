@@ -13,6 +13,7 @@ import {
   gridMeaning,
   num,
   powerUnitWarning,
+  withoutPowerWord,
   watts,
   type StateLike,
 } from "./format";
@@ -764,7 +765,13 @@ export class EnergieflussEditor extends LitElement {
     return (this._s(id)?.attributes.friendly_name as string | undefined) ?? id;
   }
   private _name(id: string): string {
-    return this._draft.load_names?.[id] || this._haName(id);
+    return this._draft.load_names?.[id] || this._defaultName(id);
+  }
+
+  /** The name a load gets without an own one: its HA name without a word like
+   *  "Leistung" (the card does the same). */
+  private _defaultName(id: string): string {
+    return withoutPowerWord(this._haName(id));
   }
 
   // -- own names and where a sensor is used elsewhere -----------------------------
@@ -791,13 +798,16 @@ export class EnergieflussEditor extends LitElement {
     return html`<small>${this._haName(entity)}: ${text}</small>`;
   }
 
-  /** Names found elsewhere as buttons: click to use one, click again to drop it. */
+  /** Names found elsewhere as buttons: click to use one, click again to drop it.
+   *  The full HA name (with "Leistung") is offered too when the default drops it. */
   private _nameChips(entity: string): TemplateResult | typeof nothing {
-    const names = this._usage[entity]?.names ?? [];
+    const full = this._haName(entity);
+    const fullChip = full !== this._defaultName(entity) ? [{ name: full, where: "voller Name" }] : [];
+    const names = [...fullChip, ...(this._usage[entity]?.names ?? []).filter((n) => n.name !== full)];
     if (!names.length) return nothing;
     const current = this._draft.load_names?.[entity];
     return html`<div class="chips">
-      <small>Heißt anderswo:</small>
+      <small>${fullChip.length && names.length === 1 ? "Auch möglich:" : "Heißt anderswo:"}</small>
       ${names.map(
         (n) => html`<button
           class="chip ${current === n.name ? "on" : ""}"
@@ -836,7 +846,7 @@ export class EnergieflussEditor extends LitElement {
             <input
               type="text"
               maxlength="60"
-              placeholder=${this._haName(e)}
+              placeholder=${this._defaultName(e)}
               .value=${this._draft.load_names?.[e] ?? ""}
               @input=${(ev: Event) => this._setLoadName(e, (ev.target as HTMLInputElement).value)}
               @change=${(ev: Event) => ev.stopPropagation()}
@@ -1298,7 +1308,12 @@ export class EnergieflussEditor extends LitElement {
         () =>
           html`${this._form(gridSchema(d), { grid_mode: "combined", ...d } as Record<string, unknown>, (ev) =>
             this._onForm(ev, GRID_KEYS),
-          )}${this._gridLive()}`,
+          )}${this._gridLive()}${d.grid_export_price && d.grid_export_price === d.grid_price
+            ? html`<div class="warn">
+                ⚠ Als Einspeisevergütung ist derselbe Sensor gewählt wie der Strompreis. Beim Einspeisen
+                zeigt die Karte dann die feste Einspeisevergütung – den Sensor hier am besten leeren.
+              </div>`
+            : nothing}`,
         "Ein Sensor mit + und − (positiv = Bezug) oder getrennt, z. B. Tibber Pulse: „Leistung“ und „Leistung Produktion“.",
       )}
       ${this._section(

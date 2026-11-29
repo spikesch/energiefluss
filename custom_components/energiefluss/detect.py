@@ -275,8 +275,9 @@ def suggest(sensors: list[SensorInfo]) -> dict[str, Any]:
         used.add(home[0].entity_id)
 
     # -- remaining power sensors: candidates for loads ------------------------------------
-    out["loads"] = [
-        {"entity": s.entity_id, "name": s.name, "source": s.platform or ""}
+    # grouped: by integration, then by device, then by name (all EcoFlow together, ...)
+    candidates = [
+        s
         for s in power
         if s.entity_id not in used
         and not s.has(KW_SOLAR)
@@ -284,6 +285,8 @@ def suggest(sensors: list[SensorInfo]) -> dict[str, Any]:
         and not s.has(KW_GRID)
         and not s.has(KW_WALLBOX)
     ]
+    candidates.sort(key=lambda s: ((s.platform or "~").lower(), (s.device_name or "~").lower(), s.name.lower()))
+    out["loads"] = [{"entity": s.entity_id, "name": s.name, "source": s.platform or ""} for s in candidates]
     return out
 
 

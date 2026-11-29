@@ -273,3 +273,19 @@ export function colourBalls(kinds: BallKind[], shares: number[]): number[] {
   const bySize = new Map((["big", "medium", "small"] as BallKind[]).map((k) => [k, split(kinds.filter((x) => x === k).length)]));
   return kinds.map((k) => bySize.get(k)!.shift()!);
 }
+
+// Words that only say a sensor measures power ("Kühlschrank Leistung"); in a list
+// of power values they add nothing. Whole words only: "Ladeleistung" stays.
+const POWER_WORDS = /(^|[\s\-–:·,(])(leistungsaufnahme|wirkleistung|leistung|power|consumption)(?=$|[\s\-–:·,)])/gi;
+
+/** The name without a word that only says it is a power ("Kühlschrank Leistung" →
+ *  "Kühlschrank"); the name itself if nothing would be left. */
+export function withoutPowerWord(name: string): string {
+  const short = name
+    .replace(POWER_WORDS, "$1")
+    .replace(/\(\s*\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s\-–:·,]+|[\s\-–:·,]+$/g, "")
+    .trim();
+  return short || name;
+}

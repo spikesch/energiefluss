@@ -127,11 +127,11 @@ class EnergieflussHub:
     def energy_period(self) -> str:
         return str(self.config.get(CONF_ENERGY_PERIOD) or PERIOD_MIDNIGHT)
 
-    def energy_kwh(self, key: str) -> float:
-        """Energy of one counter for the configured window (midnight / 24 h)."""
+    def energy_kwh(self, key: str, period: str = PERIOD_MIDNIGHT) -> float:
+        """Energy of one counter since midnight, or over the last 24 hours."""
         now = dt_util.now().timestamp()
         midnight = dt_util.start_of_local_day().timestamp()
-        return self.energy[key].since(window_start(self.energy_period, now, midnight))
+        return self.energy[key].since(window_start(period, now, midnight))
 
     # -- persistence ----------------------------------------------------
     async def async_load(self) -> None:

@@ -24,13 +24,12 @@ from .const import (
     CONF_LOAD_NAMES,
     DOMAIN,
     ENERGY_TOTALS,
-    PERIOD_ROLLING,
+    PERIOD_ROLLING as ROLLING_24H,
     total_today_unique_id,
     load_today_unique_id,
 )
 from .features import wanted_power_sensors, wanted_totals
 from .hub import EnergieflussHub
-
 
 @dataclass(frozen=True, kw_only=True)
 class EfSensorDescription(SensorEntityDescription):
@@ -161,6 +160,7 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
+
 def _friendly(hass: HomeAssistant, reg: er.EntityRegistry, entity_id: str) -> str:
     """Display name of a source entity (state may not exist yet at startup)."""
     if (state := hass.states.get(entity_id)) and state.name:
@@ -216,9 +216,17 @@ class EfSensor(SensorEntity):
 
 
 class EfEnergySensor(SensorEntity):
-    """Energy of one load (or the whole house) for today / the last 24 hours."""
+    """Energy of one load (or the whole house) today, since midnight.
+
+    Its state always counts since midnight, so it keeps one state class and one
+    set of long-term statistics, whatever the card shows. The last 24 hours, a
+    window that contains today, come along as the attribute ``last_24h``; the
+    card shows that one when the instance is set to "rolling 24 h".
+    """
 
     _attr_has_entity_name = True
+    # changes every few seconds: not worth a recorded attribute row each time
+    _unrecorded_attributes = frozenset({"last_24h"})
     _attr_should_poll = False
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -234,13 +242,11 @@ class EfEnergySensor(SensorEntity):
     ) -> None:
         self._hub = hub
         self._key = key
-        rolling = hub.energy_period == PERIOD_ROLLING
         self._attr_unique_id = unique_id
-        self._attr_translation_key = f"{translation_key}_{'24h' if rolling else 'today'}"
+        self._attr_translation_key = f"{translation_key}_today"
         if placeholders:
             self._attr_translation_placeholders = placeholders
-        # A rolling 24 h value goes up and down, so no long-term statistics then.
-        self._attr_state_class = None if rolling else SensorStateClass.TOTAL_INCREASING
+        self._attr_state_class = SensorStateClass.TOTAL_INCREASING
         self._attr_device_info = _device(hub)
 
     @property
@@ -248,8 +254,11 @@ class EfEnergySensor(SensorEntity):
         return round(self._hub.energy_kwh(self._key), 4)
 
     @property
-    def extra_state_attributes(self) -> dict[str, str]:
-        attrs = {"period": self._hub.energy_period}
+    def extra_state_attributes(self) -> dict[str, str | float]:
+        attrs: dict[str, str | float] = {
+            "period": self._hub.energy_period,
+            "last_24h": round(self._hub.energy_kwh(self._key, ROLLING_24H), 4),
+        }
         if self._key not in ENERGY_TOTALS:
             attrs["source"] = self._key
         return attrs

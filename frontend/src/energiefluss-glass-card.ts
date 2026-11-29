@@ -5,8 +5,11 @@
 
 import { css, svg, nothing, type PropertyValues, type SVGTemplateResult } from "lit";
 import { keyed } from "lit/directives/keyed.js";
+import { repeat } from "lit/directives/repeat.js";
 import {
+  BATTERY_RIGHT,
   EnergieflussCard,
+  VIEW_W,
   LOAD_PW,
   LOAD_X0,
   LOAD_X1,
@@ -70,6 +73,20 @@ interface Hit {
   at: number;
   period: number;
   big: boolean;
+}
+
+/** The timetable of one line: which train runs (its signature), since when
+ *  (epoch, s) and how often it comes (period, s). */
+interface TrainSlot {
+  sig: string;
+  epoch: number;
+  period: number;
+}
+
+/** When the train in `slot` begins its next round after `now` (its epoch if it has not left yet). */
+function nextRound(slot: TrainSlot, now: number): number {
+  if (now <= slot.epoch) return slot.epoch;
+  return slot.epoch + Math.ceil((now - slot.epoch) / slot.period) * slot.period;
 }
 
 /** One ball of a train: its route, size and timing. */
@@ -160,12 +177,63 @@ const labelsFor = (n: number): StringLabel[] => {
   );
 };
 const PV_BOX_Y = 82;
-const PV_MID: [number, number] = [104, PV_BOX_Y + 26]; // "PV gesamt", bottom edge
+// "PV gesamt" lies in the panel's plane right below its face: the face's own
+// perspective (see onFace) continued downwards, so its edges slant and
+// converge exactly like the face's; a little wider than the face
+const PV_U: [number, number] = [-0.06, 1.06]; // left / right edge (face: 0..1)
+const PV_V: [number, number] = [1.17, 1.62]; // top / bottom edge (face: 0..1)
+/** Point on the PV box's place, (u, v) from its top left (0, 0) to its bottom right (1, 1). */
+const onPvBox = (u: number, v: number): Pt2 =>
+  onFace(PV_U[0] + (PV_U[1] - PV_U[0]) * u, PV_V[0] + (PV_V[1] - PV_V[0]) * v);
+const unit = ([x, y]: Pt2): Pt2 => {
+  const l = Math.hypot(x, y);
+  return [x / l, y / l];
+};
+// The box is the usual glass box (see _panel), laid into that plane: its top
+// edge on the face's perspective, its left side along the panel's left side.
+const PV_TL = onPvBox(0, 0);
+const PV_TR = onPvBox(1, 0);
+const PV_BL = onPvBox(0, 1);
+const PV_W = Math.hypot(PV_TR[0] - PV_TL[0], PV_TR[1] - PV_TL[1]);
+const PV_H = Math.hypot(PV_BL[0] - PV_TL[0], PV_BL[1] - PV_TL[1]);
+const PV_ACROSS = unit([PV_TR[0] - PV_TL[0], PV_TR[1] - PV_TL[1]]);
+const PV_DOWN = unit([PV_BL[0] - PV_TL[0], PV_BL[1] - PV_TL[1]]);
+/** Point (x along, y down, card units) on the laid-in box. */
+const onPvGlass = (x: number, y: number): Pt2 => [
+  PV_TL[0] + PV_ACROSS[0] * x + PV_DOWN[0] * y,
+  PV_TL[1] + PV_ACROSS[1] * x + PV_DOWN[1] * y,
+];
+// corners: top left, top right, bottom right, bottom left
+const PV_QUAD: Pt2[] = [onPvGlass(0, 0), onPvGlass(PV_W, 0), onPvGlass(PV_W, PV_H), onPvGlass(0, PV_H)];
+const PV_MID: [number, number] = onPvGlass(PV_W, PV_H / 2); // "PV gesamt", middle of its right edge
 const HOUSE_Y = 58; // top of the house value box (higher than in the classic look)
-const HOUSE_MID: [number, number] = [250, HOUSE_Y + 26]; // house value box, bottom edge
+// The house sits right beside the inverter, at the same height (unless the
+// layout below lifts it): its line leaves the inverter's right side (the
+// cooling fins, about the middle of the body) or, for a house higher up, its
+// top connector.
+const SIDE_HOUSE = true;
+const INV_RIGHT: [number, number] = [185, 140]; // picture px: right side of the body, about its middle
+const SIDE_GAP = 32; // air between the inverter's right side and the house box
+
+// Where the blocks sit, as shifts (card units) from their basic places. Tried out
+// with the mouse on the test instance (29.11.); the lines between them follow.
+type BlockId = "house" | "inv" | "store" | "car" | "grid" | "pv" | "lists";
+type Offsets = Record<BlockId, [number, number]>;
+const LAYOUT: Offsets = {
+  house: [-12, -73],
+  inv: [-35, -32],
+  store: [5, -15],
+  car: [-6, 1],
+  grid: [0, 0],
+  pv: [0, 0],
+  lists: [16, -1],
+};
+const GRID_SAG = 10; // how far the grid cable hangs below its lower end
+// the wallbox line leaves the inverter's bottom left of the storage line (picture px)
+const INV_WALLBOX: [number, number] = [66, INVERTER_IMAGE.bottom[1]];
+const SIDE_MIN_DX = 30; // the house beside the inverter needs a little extra width (lanes before the lists)
 // the storage box sits higher than in the classic look (smaller inverter)
 const GLASS_STORE_Y = 196;
-const STORE_MID = GLASS_STORE_Y; // storage box, top edge
 
 const LIQUID_SPLINES = "0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1";
 
@@ -244,7 +312,7 @@ const invAt = ([x, y]: [number, number]): [number, number] => [
   INV_TOP[1] + (y - INVERTER_IMAGE.top[1]) * INV_SCALE,
 ];
 // connector tips in card units: PV, grid, wallbox on the left side
-const INV_LEFT = INVERTER_IMAGE.left.map(invAt);
+const INV_LEFT = INVERTER_IMAGE.left.map(invAt); // y of the left connectors (x: see _invAt)
 // glass car picture below the grid tile (served next to this script)
 const CAR_X = 6;
 const CAR_W = 132;
@@ -273,27 +341,113 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   }
 
   // inverter centred under the house; wallbox sits on the left below the pylon
+  // the centre column (house, inverter) moves by _cx on a wider card
+  protected get _cx(): number {
+    return Math.round(this._dx / 2);
+  }
+  /** A point of the inverter picture (picture px) in card units. */
+  protected _invAt(p: [number, number]): [number, number] {
+    const [x, y] = invAt(p);
+    const [ox, oy] = this._off.inv;
+    return [x + this._cx + ox, y + oy];
+  }
+  /** Where the house line ends and the load trains start: the middle of the
+   *  house box's bottom edge, or of its left edge when it sits beside the inverter. */
+  protected get _houseMid(): [number, number] {
+    const x = this._houseX;
+    const y = this._houseY;
+    return SIDE_HOUSE ? [x, y + 13] : [x + 35, y + 26];
+  }
+
+  protected get _houseX(): number {
+    // placed by the inverter's resting place: moving the inverter leaves the house where it is
+    const ox = this._off.house[0];
+    if (!SIDE_HOUSE) return 215 + this._cx + ox;
+    return Math.round(invAt(INV_RIGHT)[0] + this._cx + SIDE_GAP) + ox;
+  }
+
+  // the tube runs where the house trains run
+  protected _houseLine(): string {
+    return this._houseIn()!;
+  }
+
+  // beside the inverter: "Haus" and today's energy below the box
+  protected _houseLabels(today: string): SVGTemplateResult {
+    if (!SIDE_HOUSE) return super._houseLabels(today);
+    return svg`<text x=${this._houseX + 35} y=${this._houseY + 37} text-anchor="middle" class="lbl"
+      >Haus <tspan class="tiny val">${today}</tspan></text>`;
+  }
+
   protected get _invX(): number {
-    return INV_LEFT[0][0];
+    return this._invAt(INVERTER_IMAGE.left[0])[0];
   }
   protected get _solarX(): number {
     return 104;
   }
   protected get _houseY(): number {
-    return HOUSE_Y;
+    // beside the inverter the box's middle is on the height of the line out of its right side
+    return (SIDE_HOUSE ? invAt(INV_RIGHT)[1] - 13 : HOUSE_Y) + this._off.house[1];
   }
 
   protected get _invY(): number {
-    return INV_TOP[1];
+    return INV_TOP[1] + this._off.inv[1];
   }
   protected get _invTop(): [number, number] {
-    return INV_TOP;
+    return this._invAt(INVERTER_IMAGE.top);
   }
   protected get _invBottom(): [number, number] {
-    return invAt(INVERTER_IMAGE.bottom);
+    return this._invAt(INVERTER_IMAGE.bottom);
   }
   protected get _solarY(): number {
-    return INV_LEFT[0][1];
+    return this._invAt(INVERTER_IMAGE.left[0])[1];
+  }
+
+  // the lists may be moved on their own
+  protected get _lx(): number {
+    return this._dx + this._off.lists[0];
+  }
+  protected get _viewW(): number {
+    return VIEW_W + this._dx + Math.max(0, this._off.lists[0]);
+  }
+
+  // the PV block may be moved (it is drawn shifted, see _solar): the line to the
+  // inverter is in its own units; if the inverter sits higher than the PV box,
+  // the line goes round the box and its labels
+  protected _pvLine(): string {
+    const [ox, oy] = this._off.pv;
+    const ex = this._invX - ox;
+    const ey = this._solarY - oy;
+    const [mx, my] = PV_MID;
+    const f = (n: number) => n.toFixed(1);
+    if (Math.abs(ey - my) < 0.5) return `M ${f(mx)} ${f(my)} H ${f(ex)}`;
+    return `M ${f(mx)} ${f(my)} H ${f(this._leftLanes().pv - ox)} V ${f(ey)} H ${f(ex)}`;
+  }
+
+  /**
+   * Vertical lanes of the three lines into the inverter's left side, between
+   * the PV box and the inverter. The connectors are PV (top), grid, wallbox
+   * (bottom); each line bends once, the upper the connector the further left
+   * its lane, so no line crosses another.
+   */
+  private _leftLanes(): { pv: number } {
+    const from = PV_MID[0] + this._off.pv[0];
+    const to = this._invX;
+    const span = Math.max(to - from, 12);
+    return { pv: to - span * 0.75 };
+  }
+
+  /** The grid cable's start: the pylon's top right insulator (pylon coordinates, unshifted). */
+  private get _gridStart(): [number, number] {
+    const [ix, iy] = PYLON_INSULATORS[1];
+    return [PYLON_X + ix * PYLON_S, PYLON_Y + (iy + 6) * PYLON_S];
+  }
+
+  protected _solar(): SVGTemplateResult {
+    const [ox, oy] = this._off.pv;
+    this._ctx = [ox, oy];
+    const out = svg`<g transform=${`translate(${ox} ${oy})`}>${super._solar()}</g>`;
+    this._ctx = [0, 0];
+    return out;
   }
   protected get _unmeasuredInList(): boolean {
     return true;
@@ -315,6 +469,24 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return 300;
   }
 
+  // always (at least) 16:9: when the content is taller, the card gets wider
+  // instead and the extra room goes between the centre and the lists.
+  // The height does not depend on it, so it is worked out once per render.
+  private _dxCache?: number;
+  private _dxBusy = false;
+  protected get _dx(): number {
+    if (this._dxBusy || !this._layout) return 0;
+    if (this._dxCache === undefined) {
+      this._dxBusy = true;
+      try {
+        this._dxCache = Math.max(SIDE_HOUSE ? SIDE_MIN_DX : 0, Math.ceil((this._viewH * 16) / 9) - VIEW_W);
+      } finally {
+        this._dxBusy = false;
+      }
+    }
+    return this._dxCache;
+  }
+
   // the glass battery ends at top + BAT_H (shadow below), little room below it
   protected get _batteryTail(): number {
     return BAT_H + 12;
@@ -322,10 +494,31 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   // batteries closer together in height than in the classic look, and never
   // running into the glass car on the left (5 batteries get a bit narrower)
+  // the storage block may be moved: its batteries move with it
   protected _displayBatteries() {
-    const first = GLASS_STORE_Y + 50; // top of a raised battery
+    const ox = this._off.store[0];
+    const placed = this._placedBatteries();
+    return ox ? placed.map((b) => ({ ...b, cx: b.cx + ox })) : placed;
+  }
+
+  private _placedBatteries() {
+    const first = this._storeY + 50; // top of a raised battery
     const shown = super._displayBatteries().map((b) => ({ ...b, top: first + (b.top - first) * BAT_STAGGER }));
-    if (!this._layout?.wallbox || !shown.length) return shown;
+    if (!shown.length) return shown;
+    // wider card (see _dx): the batteries spread into the extra room, the car
+    // gets its own space on the left
+    const dx = this._dx;
+    if (dx > 0) {
+      const n = shown.length;
+      const left = this._layout?.wallbox ? CAR_X + CAR_W + 8 : Math.min(...shown.map((b) => b.cx - b.w / 2));
+      const right = BATTERY_RIGHT + dx;
+      const avail = right - left;
+      const w = Math.min(54, (avail - 8 * (n - 1)) / n);
+      const gap = n > 1 ? Math.min(16, (avail - n * w) / (n - 1)) : 0;
+      const start = left + (avail - (n * w + (n - 1) * gap)) / 2;
+      return shown.map((b, i) => ({ ...b, w, cx: start + w / 2 + i * (w + gap) }));
+    }
+    if (!this._layout?.wallbox) return shown;
     const minLeft = CAR_X + CAR_W + 4;
     if (Math.min(...shown.map((b) => b.cx - b.w / 2)) >= minLeft) return shown;
     const right = Math.max(...shown.map((b) => b.cx + b.w / 2));
@@ -350,13 +543,39 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return PV_BOX_Y;
   }
 
-  // wide enough to catch the trains of both tile columns (tile middles at 40 and 110)
+  // as wide as the solar panel above it
   protected get _pvBox(): [number, number] {
-    return [22, 96];
+    return [SOLAR_X, SOLAR_W];
+  }
+
+  // "PV gesamt" is the usual glass box laid into the panel's plane (see PV_QUAD):
+  // today's yield on the left, the power in the middle, the forecast rest on the right
+  protected _pvTotal(_bx: number, _by: number, _bw: number, total: number | null, today: number | null, rest: number | null): SVGTemplateResult {
+    const L = this._layout!;
+    const c = this._c.solar;
+    const w = PV_W;
+    const h = PV_H;
+    const [ax, ay] = PV_ACROSS;
+    const [dx, dy] = PV_DOWN;
+    const [ox, oy] = PV_TL;
+    const small = `font-size:${this._fs(9)}px`;
+    return svg`<g transform=${`matrix(${ax.toFixed(4)} ${ay.toFixed(4)} ${dx.toFixed(4)} ${dy.toFixed(4)} ${ox.toFixed(2)} ${oy.toFixed(2)})`}>
+      ${this._tap(L.entities.solar_power, svg`${this._panel(0, 0, w, h, c)}
+        <text x=${w / 2} y=${h / 2 + 4.6} text-anchor="middle" class="val" font-size=${this._fs(13)} font-weight="600"
+          >${fmtPower(total, this._loc)}</text>`)}
+      ${today !== null
+        ? this._tap(L.solar.today, svg`<text x="8" y=${h / 2 + 3} class="small" fill=${c} style=${small}
+            >${fmtEnergy(today, this._loc)}</text>`)
+        : nothing}
+      ${rest !== null
+        ? this._tap(L.solar.forecast_remaining, svg`<text x=${w - 8} y=${h / 2 + 3} text-anchor="end" class="dim" style=${small}
+            >${fmtEnergy(rest, this._loc)}</text>`)
+        : nothing}
+    </g>`;
   }
 
   protected get _storeY(): number {
-    return GLASS_STORE_Y;
+    return GLASS_STORE_Y + this._off.store[1];
   }
 
   protected get _rowH(): number {
@@ -379,7 +598,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   // glass pipes run right up to each load's symbol
   protected get _rowEntryX(): number {
-    return LOAD_X0 - 1;
+    return (LOAD_X0 + this._lx) - 1;
   }
 
   protected _branch(d: string, colour: string, kind: "row" | "child"): SVGTemplateResult {
@@ -411,19 +630,37 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return 16 + PANEL_GAP;
   }
 
-  // -- balls that finish their way ---------------------------------------------
-  // When a load switches off (or a train gets shorter), its balls would vanish
-  // where they are. Instead each one that is on its way rides on to the end once.
-  private _seen = new Map<string, { colour: string; b: Ball }>();
-  private _lastSeen = new Map<string, { colour: string; b: Ball }>();
+  // -- a timetable for the trains ---------------------------------------------
+  // Every line (and every load list, whose trains leave the house together)
+  // runs its train round after round: start (its epoch), ride, wait, start
+  // again every `period` s. When the power changes, the train gets other balls
+  // and another rhythm. Changing a running animation makes balls jump, and
+  // starting the new train right away looks restless with sensors that change
+  // every few seconds. So a running train always finishes its round: its
+  // balls ride on as ghosts (also those still waiting to leave in this round),
+  // and the new train leaves when the next round would have begun.
+  private _seen = new Map<string, { colour: string; b: Ball; epoch: number; ctx: [number, number] }>();
+  private _lastSeen = new Map<string, { colour: string; b: Ball; epoch: number; ctx: [number, number] }>();
   private _routeIdx = new Map<string, number>();
-  private _ghosts: { colour: string; route: string; forward: boolean; r: number; from: number; dur: number; start: number; until: number }[] = [];
-  // When the power on a line changes, its train gets other balls and another
-  // rhythm. Changing a running animation would make the balls jump to another
-  // place; instead the new train starts now at the beginning of the line (its
-  // epoch) and the old balls ride on to the next station as ghosts.
-  private _epochs = new Map<string, number>();
-  private _nextEpochs = new Map<string, number>();
+  private _ghosts: {
+    id: number;
+    ctx: [number, number];
+    colour: string;
+    route: string;
+    forward: boolean;
+    r: number;
+    from: number;
+    dur: number;
+    start: number;
+    until: number;
+  }[] = [];
+  private _ghostId = 0;
+  /** Where the blocks sit (see LAYOUT). */
+  private readonly _off: Offsets = LAYOUT;
+  /** Shift of the block being drawn (its balls ride in its own units). */
+  private _ctx: [number, number] = [0, 0];
+  private _lines = new Map<string, TrainSlot>();
+  private _nextLines = new Map<string, TrainSlot>();
   private _now = 0;
 
   protected render() {
@@ -431,25 +668,37 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     this._seen = new Map();
     this._routeIdx = new Map();
     this._now = (this.renderRoot?.querySelector("svg") as SVGSVGElement | null)?.getCurrentTime() ?? 0;
-    this._nextEpochs = new Map();
+    this._nextLines = new Map();
+    this._dxCache = undefined;
     const out = super.render();
-    this._epochs = this._nextEpochs;
+    // a line without a train right now keeps its timetable until its round is
+    // over: if it comes back soon, it waits for that instead of starting at once
+    for (const [id, slot] of this._lines) {
+      if (!this._nextLines.has(id) && nextRound(slot, this._now) > this._now) this._nextLines.set(id, slot);
+    }
+    this._lines = this._nextLines;
     return out;
   }
 
-  /** Start time of the train with this rhythm on `route` (see _epochs). */
-  private _epoch(route: string, forward: boolean, period: number, travel: number): number {
-    const key = `${forward ? ">" : "<"}${period.toFixed(3)}|${travel.toFixed(3)}|${route}`;
-    let epoch = this._nextEpochs.get(key) ?? this._epochs.get(key);
-    if (epoch === undefined) epoch = this._now > 0 ? Math.ceil(this._now * 20) / 20 : 0;
-    this._nextEpochs.set(key, epoch);
+  /** Start time of the train `sig` on line `id`: the same as before while the
+   *  train stays the same; a changed train leaves when the running one's round
+   *  is over (or takes the slot of one that has not left yet). */
+  private _epoch(id: string, sig: string, period: number): number {
+    const drawn = this._nextLines.get(id);
+    if (drawn?.sig === sig) return drawn.epoch;
+    const prev = drawn ?? this._lines.get(id);
+    const now = this._now;
+    let epoch: number;
+    if (!prev) epoch = now > 0 ? Math.ceil(now * 20) / 20 : 0;
+    else if (prev.sig === sig || prev.epoch >= now) epoch = prev.epoch;
+    else epoch = nextRound(prev, now);
+    this._nextLines.set(id, { sig, epoch, period });
     return epoch;
   }
 
-  /** Epoch of a train already drawn in this render (either direction), else 0. */
-  private _epochOf(route: string, period: number, travel: number): number {
-    const tail = `${period.toFixed(3)}|${travel.toFixed(3)}|${route}`;
-    return this._nextEpochs.get(`>${tail}`) ?? this._nextEpochs.get(`<${tail}`) ?? 0;
+  /** Epoch of the train on `route` with this rhythm (balls, drops and bubbles share it). */
+  private _lineEpoch(route: string, forward: boolean, period: number, travel: number): number {
+    return this._epoch(route, `${forward ? ">" : "<"}${period.toFixed(3)}|${travel.toFixed(3)}`, period);
   }
 
   protected updated(changed: PropertyValues): void {
@@ -458,15 +707,23 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     if (!svgEl || !this._lastSeen.size) return;
     const t = svgEl.getCurrentTime();
     let added = false;
-    for (const [key, { colour, b }] of this._lastSeen) {
+    for (const [key, { colour, b, epoch, ctx }] of this._lastSeen) {
       const now = this._seen.get(key)?.b;
       const same = now && now.begin === b.begin && now.period === b.period && now.travel === b.travel && now.forward === b.forward;
-      if (same || t < b.begin) continue;
-      const local = (t - b.begin) % b.period;
-      if (local >= b.travel) continue; // waiting for the next train, not on its way
-      const dur = b.travel - local;
-      this._ghosts.push({ colour, route: b.route, forward: b.forward, r: b.r, from: local / b.travel, dur, start: t, until: performance.now() + dur * 1000 });
-      setTimeout(() => this.requestUpdate(), dur * 1000 + 50);
+      if (same || t < epoch) continue; // unchanged, or its train has not left yet
+      // where the old train's round is: this ball is on its way, still waiting
+      // to leave in this round, or already through
+      const round = (t - epoch) % b.period;
+      const offset = b.begin - epoch;
+      let from = 0;
+      let wait = 0;
+      if (round < offset) wait = offset - round;
+      else if (round < offset + b.travel) from = (round - offset) / b.travel;
+      else continue;
+      const dur = b.travel * (1 - from);
+      const id = ++this._ghostId;
+      this._ghosts.push({ id, ctx, colour, route: b.route, forward: b.forward, r: b.r, from, dur, start: t + wait, until: performance.now() + (wait + dur) * 1000 });
+      setTimeout(() => this.requestUpdate(), (wait + dur) * 1000 + 50);
       added = true;
     }
     this._lastSeen = new Map();
@@ -476,19 +733,28 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   protected _overlay(): SVGTemplateResult {
     const now = performance.now();
     this._ghosts = this._ghosts.filter((g) => g.until > now);
-    return svg`${this._ghosts.map((g) => {
-      const dur = `${g.dur.toFixed(2)}s`;
-      const begin = `${g.start.toFixed(2)}s`;
-      const points = g.forward ? `${g.from.toFixed(4)};1` : `${(1 - g.from).toFixed(4)};0`;
-      return this._orb(
-        g.r,
-        g.colour,
-        svg`<animateMotion dur=${dur} begin=${begin} fill="freeze" calcMode="linear" rotate="auto" keyPoints=${points}
-            keyTimes="0;1" path=${g.route} />
-          <animate attributeName="opacity" dur=${dur} begin=${begin} fill="freeze" calcMode="discrete" values="1;0"
-            keyTimes="0;1" />`,
-      );
-    })}`;
+    // keyed: a ghost keeps its own element (a reused one would jump to another ghost's place)
+    return svg`${repeat(
+      this._ghosts,
+      (g) => g.id,
+      (g) => {
+        const dur = `${g.dur.toFixed(2)}s`;
+        const begin = `${g.start.toFixed(2)}s`;
+        const points = g.forward ? `${g.from.toFixed(4)};1` : `${(1 - g.from).toFixed(4)};0`;
+        // hidden until it leaves (a waiting ghost leaves later), gone once it arrives
+        const orb = this._orb(
+          g.r,
+          g.colour,
+          svg`<animateMotion dur=${dur} begin=${begin} fill="freeze" calcMode="linear" rotate="auto" keyPoints=${points}
+              keyTimes="0;1" path=${g.route} />
+            <animate attributeName="opacity" dur=${dur} begin=${begin} fill="freeze" calcMode="discrete" values="1;0"
+              keyTimes="0;1" />`,
+          true,
+        );
+        const [cx, cy] = g.ctx;
+        return cx || cy ? svg`<g transform=${`translate(${cx} ${cy})`}>${orb}</g>` : orb;
+      },
+    )}`;
   }
 
   /** Gradients for glass, shadows, liquid and the halos of the balls. */
@@ -574,7 +840,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     power: number | null,
     forward = true,
     r = 3.2,
-    train?: { period: number; begin: number; travel: number; radius?: number; group?: string },
+    train?: { period: number; begin: number; travel: number; radius?: number; group?: { id: string; sig: string } },
   ): SVGTemplateResult {
     if (train) {
       if (power === null || Math.abs(power) < MIN_FLOW_W) return svg``;
@@ -592,23 +858,22 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   }
 
   /** One ball riding its route once per period. */
-  // `group`: balls of several routes that start together (a list's trains) share one epoch
-  protected _ball(colour: string, ball: Ball, group?: string): SVGTemplateResult {
-    const epoch =
-      group !== undefined
-        ? this._epoch(group, true, ball.period, 0)
-        : this._epoch(ball.route, ball.forward, ball.period, ball.travel);
+  // `group`: balls of several routes that leave together (a list's trains) share one timetable
+  protected _ball(colour: string, ball: Ball, group?: { id: string; sig: string }): SVGTemplateResult {
+    const epoch = group
+      ? this._epoch(group.id, group.sig, ball.period)
+      : this._lineEpoch(ball.route, ball.forward, ball.period, ball.travel);
     const b = { ...ball, begin: ball.begin + epoch };
     // remember it: if it is gone (or runs differently) after the next update, it rides its way to the end
     const n = this._routeIdx.get(b.route) ?? 0;
     this._routeIdx.set(b.route, n + 1);
-    this._seen.set(`${b.forward ? ">" : "<"}${b.route}#${n}`, { colour, b });
+    this._seen.set(`${b.forward ? ">" : "<"}${b.route}#${n}`, { colour, b, epoch, ctx: this._ctx });
     const k = (b.travel / b.period).toFixed(4);
     const dur = `${b.period.toFixed(2)}s`;
     const begin = `${b.begin.toFixed(2)}s`;
-    // a new rhythm gets new animation elements (changing running ones makes them jump)
+    // a new rhythm or route gets new animation elements (changing running ones makes them jump)
     return keyed(
-      `${begin}|${dur}|${k}|${b.forward}`,
+      `${begin}|${dur}|${k}|${b.forward}|${b.route}`,
       this._orb(
         b.r,
         colour,
@@ -639,7 +904,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
       kind === "battery" && forward ? this._mixedTrain(route, w) : this._dot(route, tint(forward), w, forward);
     const own = items.map((it) => ride(it.route, it.w, it.forward));
     if (kind === "pv") {
-      const out = `M ${PV_MID[0]} ${PV_MID[1]} V ${this._solarY} H ${this._invX}`;
+      const out = this._pvLine();
       const total = this._own("solar_power");
       // every string's train ends in the blob
       const hits = items.flatMap((it) => this._arrivals(it.route, it.w));
@@ -647,15 +912,15 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     }
     // sum of what the batteries exchange with the house (see _lineFlow)
     const total = items.reduce<number | null>((s, it) => (it.w === null ? s : (s ?? 0) + it.w), null);
-    const [bx, by] = this._invBottom;
-    const feed = `M ${bx.toFixed(1)} ${by.toFixed(1)} V ${STORE_MID}`;
+    const { x: bx, path: feed } = this._storeFeed();
+    const sy = this._storeY;
     const charging = (total ?? 0) > 0;
     // into the blob: the feed while charging, every discharging battery's train
     const hits = [
       ...(charging ? this._arrivals(feed, total) : []),
       ...items.filter((it) => !it.forward).flatMap((it) => this._arrivals(it.route, it.w)),
     ];
-    return svg`${own}${ride(feed, total, charging)}${this._blob([bx, STORE_MID], tint(charging), Math.abs(total ?? 0), hits)}`;
+    return svg`${own}${ride(feed, total, charging)}${this._blob([bx, sy], tint(charging), Math.abs(total ?? 0), hits)}`;
   }
 
   /** When the balls of a train on `route` finish their way (at its end, or at its
@@ -663,7 +928,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   protected _arrivals(route: string, w: number | null): Hit[] {
     if (w === null || Math.abs(w) < MIN_FLOW_W) return [];
     const { radii, begins, travel, period } = this._trainOf(route, w);
-    const epoch = this._epochOf(route, period, travel);
+    const epoch = this._lineEpoch(route, w > 0, period, travel);
     return begins.map((b, i) => ({ at: epoch + b + travel, period, big: radii[i] === BALL_BIG }));
   }
 
@@ -706,7 +971,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   // the house power runs into a blob in the house box; the load trains leave it
   protected _houseJunction(watts: number | null): SVGTemplateResult {
-    return this._blob(HOUSE_MID, this._c.home, watts, this._arrivals(this._houseIn()!, watts));
+    return this._blob(this._houseMid, this._c.home, watts, this._arrivals(this._houseIn()!, watts));
   }
 
   /** Glowing glass ball: soft halo, coloured body, white core and a sheen. */
@@ -790,7 +1055,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   /** The glass inverter picture, placed by its connectors. */
   protected _inverter(): SVGTemplateResult {
-    const [x, y] = invAt([0, 0]);
+    const [x, y] = this._invAt([0, 0]);
     return svg`<image href=${INV_URL} x=${x.toFixed(1)} y=${y.toFixed(1)}
       width=${(INVERTER_IMAGE.width * INV_SCALE).toFixed(1)} height=${(INVERTER_IMAGE.height * INV_SCALE).toFixed(1)} />`;
   }
@@ -959,7 +1224,8 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   /** A battery's own line: from the blob in the storage box to the battery's cap. */
   protected _route(cx: number, top: number): string {
-    return `M ${this._invBottom[0].toFixed(1)} ${STORE_MID} V ${STORE_MID + STORE_H / 2} H ${cx} V ${top}`;
+    const sy = this._storeY;
+    return `M ${this._storeFeed().x.toFixed(1)} ${sy} V ${sy + STORE_H / 2} H ${cx} V ${top}`;
   }
 
   protected _batteryRoute(cx: number, top: number): string | null {
@@ -971,17 +1237,49 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   // the middle of the house box, the load trains from there; backup trains
   // start at the bottom of their battery and leave through its shell.
   protected _stringRoute(x: number, y: number): string | null {
-    return `M ${x + LABEL_W / 2} ${y + LABEL_H / 2} V ${PV_BOX_Y + 13} H ${PV_MID[0]} V ${PV_MID[1]}`;
+    const mx = x + LABEL_W / 2;
+    const p = (q: Pt2) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+    const [tl, tr, br, bl] = PV_QUAD;
+    // where the string's line meets the box's top edge
+    const u = Math.min(Math.max((mx - tl[0]) / (tr[0] - tl[0]), 0.04), 0.96);
+    const top = onPvGlass(u * PV_W, 0);
+    // the strings on the left half of the panel go round the bottom of the box,
+    // the others over its top, so the trains share the way into its junction
+    const left = mx < (FACE[0][0] + FACE[1][0]) / 2 - 1;
+    return left
+      ? `M ${mx} ${y + LABEL_H / 2} L ${p(top)} L ${p(tl)} L ${p(bl)} L ${p(br)} L ${p(PV_MID)}`
+      : `M ${mx} ${y + LABEL_H / 2} L ${p(top)} L ${p(tr)} L ${p(PV_MID)}`;
   }
 
   protected _houseIn(): string | null {
+    const [bx, by] = this._houseMid;
+    const f = (n: number) => n.toFixed(1);
+    if (SIDE_HOUSE) {
+      // a house higher than the inverter: up out of its top connector, then right
+      const [tx, ty] = this._invTop;
+      if (by < ty - 4 && bx > tx + 10) return `M ${f(tx)} ${f(ty)} V ${f(by)} H ${f(bx)}`;
+      const [rx, ry] = this._invAt(INV_RIGHT);
+      if (Math.abs(ry - by) < 0.5) return `M ${f(rx)} ${f(ry)} H ${f(bx)}`;
+      const mid = (rx + bx) / 2;
+      return `M ${f(rx)} ${f(ry)} H ${f(mid)} V ${f(by)} H ${f(bx)}`;
+    }
     const [tx, ty] = this._invTop;
-    return `M ${tx} ${ty} V ${HOUSE_MID[1]}`;
+    if (Math.abs(tx - bx) < 0.5) return `M ${f(tx)} ${f(ty)} V ${f(by)}`;
+    const mid = (ty + by) / 2;
+    return `M ${f(tx)} ${f(ty)} V ${f(mid)} H ${f(bx)} V ${f(by)}`;
   }
 
   protected _houseLead(y: number): string | null {
-    // along the box's bottom edge, then up its right side to the list's trunk
-    return `M ${HOUSE_MID[0]} ${HOUSE_MID[1]} H 281 V ${y} H 285`;
+    // along an edge of the box, then along its right side to the list's trunk:
+    // beside the inverter the trains for the upper half leave along the top
+    // edge, the others along the bottom edge
+    const [mx, my] = this._houseMid;
+    const x = this._houseX;
+    const top = this._houseY;
+    const bottom = top + 26;
+    const edge = SIDE_HOUSE && y < top + 13 ? top : bottom;
+    const turn = my === edge ? "" : ` V ${edge}`;
+    return `M ${mx} ${my}${turn} H ${x + 66} V ${y} H ${x + 70}`;
   }
 
   protected _batteryLead(cx: number, top: number, w: number, y: number): string | null {
@@ -995,13 +1293,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
    */
   protected _riseIntoLine(cx: number, yb: number, top: number, c: string, p: number): SVGTemplateResult {
     const capY = top + 3;
-    const { radii, begins, period } = this._trainOf(this._route(cx, top), p);
+    const route = this._route(cx, top);
+    const { radii, begins, period, travel } = this._trainOf(route, p);
+    // the outgoing train runs backwards on the battery's line (see _trainDots)
+    const epoch = this._lineEpoch(route, false, period, travel);
     return svg`${begins.map((b, i) => {
       const r = radii[i];
       const rise = Math.min(period * 0.8, (yb - capY) / TRAIN_SPEED);
       const k = (rise / period).toFixed(4);
       const dur = `${period.toFixed(2)}s`;
-      const begin = `${(b - rise).toFixed(2)}s`;
+      const begin = `${(epoch + b - rise).toFixed(2)}s`;
       return svg`<circle cx=${cx} cy=${yb} r=${r} fill=${c} stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.5"
         opacity="0">
         <animate attributeName="cy" dur=${dur} begin=${begin} repeatCount="indefinite" values=${`${yb};${capY};${capY}`}
@@ -1020,10 +1321,13 @@ export class EnergieflussGlassCard extends EnergieflussCard {
    * timing, so it stays in step with the arriving balls.
    */
   protected _splash(cx: number, yt: number, lvl: number, rx: number, c: string, p: number, top: number): SVGTemplateResult {
-    const { travel, period, begins } = this._trainOf(this._route(cx, top), p);
+    const route = this._route(cx, top);
+    const { travel, period, begins } = this._trainOf(route, p);
+    // in step with the charging train on the battery's line
+    const epoch = this._lineEpoch(route, true, period, travel);
     // each drop has the colour of the ball it comes from
     const tints = this._tints(trainBalls(p));
-    return svg`${begins.map((b, i) => this._splashOnce(cx, yt, lvl, rx, tints[i] ?? c, period, b + travel))}`;
+    return svg`${begins.map((b, i) => this._splashOnce(cx, yt, lvl, rx, tints[i] ?? c, period, epoch + b + travel))}`;
   }
 
   /** One drop with ripple, repeating every `period` s from `start` s on. */
@@ -1063,7 +1367,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   protected _houseIcon(c: string): SVGTemplateResult {
     const warm = this._c.solar;
     // bigger glass house, its bottom just above the house value box
-    return svg`<g transform=${`translate(225 ${HOUSE_Y - 51}) scale(0.9)`}>
+    return svg`<g transform=${`translate(${this._houseX + 10} ${this._houseY - 51}) scale(0.9)`}>
       <ellipse cx="28" cy="50" rx="30" ry="5" fill="url(#ef-shadow)" />
       <polygon points="4,28 14,18 42,6 32,16" fill=${c} fill-opacity="0.08" stroke=${RIM} stroke-opacity="0.3" stroke-width="0.7" />
       <polygon points="24,52 52,40 52,24 24,36" fill=${c} fill-opacity="0.12" stroke=${RIM} stroke-opacity="0.6" stroke-width="0.8" />
@@ -1096,14 +1400,17 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const c = this._c.grid;
     const inv = this._invX;
     const { grid, exporting, cents, label, power, imp, exp } = this._gridData();
-    // one cable from the lowest right insulator (pylon coordinates) into the inverter
-    const [ix, iy] = PYLON_INSULATORS[PYLON_INSULATORS.length - 1];
-    const sx = PYLON_X + ix * PYLON_S;
-    const sy = PYLON_Y + (iy + 6) * PYLON_S;
-    const gridPortY = INV_LEFT[1][1];
-    // a hanging cable: one shallow sag between pylon and inverter
-    const sag = Math.max(sy, gridPortY) + 12;
-    const cable = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${((sx + inv) / 2).toFixed(1)} ${sag.toFixed(1)} ${inv} ${gridPortY}`;
+    // one hanging cable from the top right insulator (pylon coordinates) into the inverter
+    const [sx, sy] = this._gridStart;
+    // the grid block may be moved: the cable's end is in its own units
+    const [gx, gy] = this._off.grid;
+    const [px0, py0] = this._invAt(INVERTER_IMAGE.left[2]);
+    const ex = px0 - gx;
+    const ey = py0 - gy;
+    // a hanging cable: it sags a little below the lower of its two ends
+    const f = (n: number) => n.toFixed(1);
+    const sag = Math.max(sy, ey) + GRID_SAG;
+    const cable = `M ${f(sx)} ${f(sy)} Q ${f((sx + ex) / 2)} ${f(sag)} ${f(ex)} ${f(ey)}`;
     const price = cents !== null ? fmtCents(cents, this._loc) : "";
     // today's import / export inside the tile; the current direction is highlighted
     const rows = [
@@ -1114,7 +1421,9 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     // power, then the price in its own line, then today's import / export (compact)
     const sep = y + (cents !== null ? 23 : 15);
     const h = this._gridTileH();
-    return svg`
+    void inv;
+    this._ctx = [gx, gy];
+    const block = svg`<g transform=${`translate(${gx} ${gy})`}>
       ${this._pylon(c)}
       ${this._flow(cable, c, grid, !exporting)}
       ${this._tap(this._layout!.entities.grid_power, this._panel(TILE_X, y, TILE_W, h, c))}
@@ -1132,8 +1441,12 @@ export class EnergieflussGlassCard extends EnergieflussCard {
           ><tspan fill=${r.active ? c : nothing}>${r.arrow}</tspan> ${fmtEnergy(r.kwh, this._loc)}<tspan
           class=${r.active ? "" : "tiny"} style=${`font-size:${this._fs(7.5)}px`} fill=${r.active ? c : nothing}> ${r.name}</tspan></text>`,
       )}
-      ${this._wallbox(this._carTop())}
-    `;
+    </g>`;
+    const [cx0, cy0] = this._off.car;
+    this._ctx = [cx0, cy0];
+    const car = svg`<g transform=${`translate(${cx0} ${cy0})`}>${this._wallbox(this._carTop())}</g>`;
+    this._ctx = [0, 0];
+    return svg`${block}${car}`;
   }
 
   /** Height of the grid tile: power, the price if there is one, today's import / export. */
@@ -1151,9 +1464,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   // the car hangs below the grid tile: without batteries (or with few lists)
   // it may reach further down than anything else, the card grows with it
   protected get _viewH(): number {
-    const base = super._viewH;
-    if (!this._layout?.wallbox) return base;
-    return Math.max(base, this._carTop() + this._carH + 4);
+    let h = super._viewH;
+    if (this._layout?.wallbox) h = Math.max(h, this._carTop() + this._carH + this._off.car[1] + 4);
+    // moved blocks: the card reaches down to the lowest of them
+    return Math.max(
+      h,
+      PV_BOX_Y + 30 + this._off.pv[1],
+      GRID_TILE_Y + this._gridTileH() + this._off.grid[1] + 4,
+      this._invAt([0, INVERTER_IMAGE.height])[1] + 2,
+      this._houseY + 42,
+    );
   }
 
   /** Top of the car picture: its plate ends flush with the lowest battery, but
@@ -1177,7 +1497,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const c = wb.flexible ? this._c.flexible : this._c.home;
     const w = this._w(wb.power);
     const soc = num(this._s(wb.soc ?? undefined));
-    const today = num(this._s(wb.today ?? undefined));
+    const today = this._today(wb.today);
     const idle = w === null || Math.abs(w) < MIN_FLOW_W;
     const charging = !idle && (w ?? 0) > 0;
 
@@ -1209,12 +1529,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const toCard = `translate(${CAR_X} ${top}) scale(${k.toFixed(5)})`;
 
     // feed: out of the inverter, then straight down into the wallbox
-    const inv = this._invX;
-    const wallboxPortY = INV_LEFT[2][1];
+    // in the car's own units: it may be moved
+    const [ox, oy] = this._off.car;
+    const [px0, py0] = this._invAt(INV_WALLBOX);
     const [wx, wy] = at(CAR_IMAGE.wallboxTop);
-    // down right at the inverter, then left below the grid cable, then down to the wallbox
-    const under = GRID_TILE_Y - 12;
-    const feed = `M ${inv} ${wallboxPortY} H ${inv - 10} V ${under} H ${wx.toFixed(1)} V ${wy.toFixed(1)}`;
+    // straight down out of the inverter's bottom, left above the storage box
+    // (below the grid cable), then down into the wallbox
+    const cableLow = this._gridStart[1] + this._off.grid[1] + GRID_SAG;
+    const across = (Math.max(cableLow, py0 + 8) + this._storeY) / 2 - oy;
+    const f = (n: number) => n.toFixed(1);
+    const feed = `M ${f(px0 - ox)} ${f(py0 - oy)} V ${f(across)} H ${f(wx)} V ${f(wy)}`;
 
     const [px, py] = at(CAR_IMAGE.powerText);
     const [ex, ey] = at(CAR_IMAGE.energyText);
@@ -1281,28 +1605,28 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   /** Each group sits on its own tinted glass slab. */
   // a small "Gesamt" box above all load groups: every consumer incl. backup loads
   protected get _groupsTop(): number {
-    return 22 + TOTAL_H + PANEL_GAP;
+    return 22 + TOTAL_H + PANEL_GAP + this._off.lists[1];
   }
 
   protected _listsHeader(total: number | null): SVGTemplateResult {
-    const x = LOAD_X0 - 12;
-    const y = 4;
+    const x = (LOAD_X0 + this._lx) - 12;
+    const y = 4 + this._off.lists[1];
     const c = this._c.home;
     const today = this._totalToday;
     return this._tap(this._layout?.entities.home_power, svg`
-      ${this._panel(x, y, LOAD_X1 + 3 - x, TOTAL_H, c)}
-      <text x=${LOAD_X0 - 6} y=${y + TOTAL_H * 0.68} class="small grp" fill=${c}>Gesamt</text>
-      <text x=${LOAD_XP - 1} y=${y + TOTAL_H * 0.68} text-anchor="end" class="val" style=${`font-size:${this._fs(10)}px`}
+      ${this._panel(x, y, (LOAD_X1 + this._lx) + 3 - x, TOTAL_H, c)}
+      <text x=${(LOAD_X0 + this._lx) - 6} y=${y + TOTAL_H * 0.68} class="small grp" fill=${c}>Gesamt</text>
+      <text x=${(LOAD_XP + this._lx) - 1} y=${y + TOTAL_H * 0.68} text-anchor="end" class="val" style=${`font-size:${this._fs(10)}px`}
         font-weight="600">${fmtPower(total, this._loc)}</text>
-      <text x=${LOAD_X1 - 1} y=${y + TOTAL_H * 0.68} text-anchor="end" class="dim" style=${`font-size:${this._fs(9)}px`}
+      <text x=${(LOAD_X1 + this._lx) - 1} y=${y + TOTAL_H * 0.68} text-anchor="end" class="dim" style=${`font-size:${this._fs(9)}px`}
         >${fmtEnergy(today, this._loc)}</text>`);
   }
 
   protected _groupPanel(g: LoadGroup): SVGTemplateResult {
-    const x = LOAD_X0 - 12;
+    const x = (LOAD_X0 + this._lx) - 12;
     const top = g.titleY - 13;
     const bottom = g.y0 + g.rows * this._rowH + 3;
-    return this._panel(x, top, LOAD_X1 + 3 - x, bottom - top, g.colour);
+    return this._panel(x, top, (LOAD_X1 + this._lx) + 3 - x, bottom - top, g.colour);
   }
 
   protected _groupIcon(): SVGTemplateResult {
@@ -1317,23 +1641,23 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     loads: { today: string | null }[],
   ): SVGTemplateResult {
     const today = loads.reduce<number | null>((sum, l) => {
-      const v = num(this._s(l.today));
+      const v = this._today(l.today);
       return v === null ? sum : (sum ?? 0) + v;
     }, null);
     return svg`
-      <text x=${LOAD_X0 - 6} y=${y} class="small grp" fill=${colour}>${title}</text>
-      <text x=${LOAD_XP - 1} y=${y} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${colour}>${fmtPower(power, this._loc)}</text>
-      <text x=${LOAD_X1 - 1} y=${y} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${colour}>${fmtEnergy(today, this._loc)}</text>`;
+      <text x=${(LOAD_X0 + this._lx) - 6} y=${y} class="small grp" fill=${colour}>${title}</text>
+      <text x=${(LOAD_XP + this._lx) - 1} y=${y} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${colour}>${fmtPower(power, this._loc)}</text>
+      <text x=${(LOAD_X1 + this._lx) - 1} y=${y} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${colour}>${fmtEnergy(today, this._loc)}</text>`;
   }
 
   /** Line icon chosen from the name, then the name (wrapped if long). */
   protected _nameBox(name: string, y: number, colour: string, tooltip = name, indent = 0): SVGTemplateResult {
     const R = this._rowH;
     const ICON = 9;
-    const ix = LOAD_X0 + indent;
+    const ix = (LOAD_X0 + this._lx) + indent;
     const nx = ix + ICON + 3;
     // the numbers are plain right-aligned text: the name may run up to them
-    const avail = LOAD_XP - POWER_TEXT_W - nx;
+    const avail = (LOAD_XP + this._lx) - POWER_TEXT_W - nx;
     const { lines, small } = fitLabel(name, Math.floor(avail / NAME_CHAR_W), Math.floor(avail / NAME_CHAR_W_SMALL));
     return svg`<g>
       <title>${tooltip}</title>

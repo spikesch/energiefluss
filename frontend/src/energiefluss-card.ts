@@ -128,7 +128,7 @@ const DEFAULT_COLOURS = {
 
 // Layout: left = PV (top) + grid (bottom); centre column = house, inverter,
 // batteries; right = all loads as lists.
-const VIEW_W = 554;
+export const VIEW_W = 554;
 // Inverter box: left edge flush with the first battery's power box.
 export const INV_X = 148;
 const VIEW_H = 400;
@@ -149,6 +149,8 @@ const LANE_WALLBOX = 358; // wallbox feed from the inverter
 const WALLBOX_LINE_DY = 37; // height of the wallbox feed below the inverter's top
 const LANE_BATTERY_1 = 364; // rightmost battery's output
 const LANE_BATTERY_2 = 370; // second battery's output // vertical lane of the backup feed, right of the batteries
+/** Batteries end left of this (the feed lanes start at 358). */
+export const BATTERY_RIGHT = 354;
 export const MIN_FLOW_W = 5;
 const DOT_SPEED = 40; // px per second in the "size" style
 const TRAIN_GAP = 14; // px between the wagons of a load train
@@ -267,6 +269,18 @@ export class EnergieflussCard extends LitElement {
   protected _s(id: string | null | undefined): StateLike | undefined {
     return id ? this.hass?.states[id] : undefined;
   }
+  /** Today's energy of a sensor in kWh: since midnight, or over the last 24 hours
+   *  when the instance is set to it. Wattrio's own energy sensors always count
+   *  since midnight and carry the 24 h value as the attribute last_24h. */
+  protected _today(id: string | null | undefined): number | null {
+    const s = this._s(id);
+    if (!s) return null;
+    if (this._layout?.energy_period === "rolling24") {
+      const v = Number(s.attributes.last_24h);
+      if (s.attributes.last_24h !== undefined && s.attributes.last_24h !== null && Number.isFinite(v)) return v;
+    }
+    return kwh(s);
+  }
   protected _w(id: string | null | undefined): number | null {
     return watts(this._s(id));
   }
@@ -350,6 +364,55 @@ export class EnergieflussCard extends LitElement {
   }
 
   // -- layout knobs that alternative looks may move ----------------------------
+  /** Extra width between the centre and the load lists: the lists, their
+   *  bracket and the feed lanes move right by it, the card gets this much wider. */
+  protected get _dx(): number {
+    return 0;
+  }
+  /** How far the load lists (and the feed lanes before them) move right. */
+  protected get _lx(): number {
+    return this._dx;
+  }
+  /** Width of the card's drawing. */
+  protected get _viewW(): number {
+    return VIEW_W + this._dx;
+  }
+  /** How far the centre column (house, inverter) moves right: part of _dx, so
+   *  it stays about in the middle of a wider card. */
+  protected get _cx(): number {
+    return 0;
+  }
+  /** Left edge of the house value box (70 x 26 at _houseY). */
+  protected get _houseX(): number {
+    return 215 + this._cx;
+  }
+  /** The line from the PV total box to the inverter. */
+  protected _pvLine(): string {
+    return `M ${this._solarX} ${this._pvBoxY + 26} V ${this._solarY} H ${this._invX}`;
+  }
+  /** Where the storage feed reaches the storage box (x) and its path from the
+   *  inverter: straight down if the inverter is above the box, else with a knee. */
+  protected _storeFeed(): { x: number; path: string } {
+    const shown = this._displayBatteries();
+    const [invCx, invB] = this._invBottom;
+    const sy = this._storeY;
+    if (!shown.length) return { x: invCx, path: `M ${invCx} ${invB} V ${sy}` };
+    const left = Math.min(...shown.map((b) => b.cx - b.w / 2));
+    const right = Math.max(...shown.map((b) => b.cx + b.w / 2));
+    const x = Math.min(Math.max(invCx, left + 10), right - 10);
+    const path = x === invCx ? `M ${invCx} ${invB} V ${sy}` : `M ${invCx} ${invB} V ${sy - 5} H ${x} V ${sy}`;
+    return { x, path };
+  }
+  /** The house line from the inverter into the house box. */
+  protected _houseLine(): string {
+    return `M ${this._invTop[0]} ${this._invTop[1]} V ${Math.min(152, this._invTop[1] - 8)} H ${this._houseX + 35} V ${this._houseY + 26}`;
+  }
+  /** "Haus" and today's energy, left of the house box. */
+  protected _houseLabels(today: string): SVGTemplateResult {
+    const x = this._houseX - 4;
+    return svg`<text x=${x} y=${this._houseY + 13} text-anchor="end" class="lbl">Haus</text>
+      <text x=${x} y=${this._houseY + 25} text-anchor="end" class="tiny val">${today}</text>`;
+  }
   /** Left edge of the inverter box (60 x 60). */
   protected get _invX(): number {
     return INV_X;
@@ -475,12 +538,12 @@ export class EnergieflussCard extends LitElement {
   protected get _backupToday(): number {
     return (this._layout?.batteries ?? [])
       .flatMap((b) => b.backup ?? [])
-      .reduce((s, l) => s + (num(this._s(l.today)) ?? 0), 0);
+      .reduce((s, l) => s + (this._today(l.today) ?? 0), 0);
   }
 
   /** Whole consumption today: the house net plus the backup loads. */
   protected get _totalToday(): number | null {
-    const home = num(this._s(this._layout?.home_today));
+    const home = this._today(this._layout?.home_today);
     return home === null ? null : home + this._backupToday;
   }
 
@@ -531,7 +594,7 @@ export class EnergieflussCard extends LitElement {
     power: number | null,
     forward = true,
     r = 3.2,
-    train?: { period: number; begin: number; travel: number; radius?: number; group?: string },
+    train?: { period: number; begin: number; travel: number; radius?: number; group?: { id: string; sig: string } },
   ): SVGTemplateResult {
     if (power === null || Math.abs(power) < MIN_FLOW_W) return svg``;
     const bySize = this._bySize;
@@ -605,12 +668,11 @@ export class EnergieflussCard extends LitElement {
     const pos = this._stringPos;
     const by = this._pvBoxY;
     const [bx, bw] = this._pvBox;
-    const lx = bx + bw + 6; // labels right of the box
-    const today = kwh(this._s(L.solar.today));
+    const today = this._today(L.solar.today);
     const rest = kwh(this._s(L.solar.forecast_remaining));
     const routes = strings.map((_s, i) => this._stringRoute(pos[i][0], pos[i][1]));
     const through = strings.length > 0 && routes.every((r) => r !== null);
-    const line = `M ${this._solarX} ${by + 26} V ${this._solarY} H ${this._invX}`;
+    const line = this._pvLine();
     return svg`
       ${this._solarBack()}
       ${through
@@ -623,12 +685,21 @@ export class EnergieflussCard extends LitElement {
         return this._tap(s.entity, this._stringTile(x, y, s.entity, c));
       })}
       ${this._solarIcon(c)}
+      ${this._pvTotal(bx, by, bw, total, today, rest)}
+      ${through ? nothing : this._flow(line, c, total, true)}
+    `;
+  }
+
+  /** The "PV gesamt" box (26 high) with today's yield and the forecast rest beside it. */
+  protected _pvTotal(bx: number, by: number, bw: number, total: number | null, today: number | null, rest: number | null): SVGTemplateResult {
+    const L = this._layout!;
+    const c = this._c.solar;
+    const lx = bx + bw + 6; // labels right of the box
+    return svg`
       ${this._tap(L.entities.solar_power, this._box(bx, by, bw, 26, c, fmtPower(total, this._loc), 13))}
       <text x=${lx} y=${by + 9} class="lbl">PV gesamt</text>
       ${today !== null ? svg`<text x=${lx} y=${by + 22} class="small" fill=${c}>${fmtEnergy(today, this._loc)} heute</text>` : nothing}
-      ${rest !== null ? svg`<text x=${lx} y=${by + 34} class="small">Rest ${fmtEnergy(rest, this._loc)}</text>` : nothing}
-      ${through ? nothing : this._flow(line, c, total, true)}
-    `;
+      ${rest !== null ? svg`<text x=${lx} y=${by + 34} class="small">Rest ${fmtEnergy(rest, this._loc)}</text>` : nothing}`;
   }
 
   /** Drawn first in the PV section, below the string tiles (nothing in the classic look). */
@@ -677,11 +748,8 @@ export class EnergieflussCard extends LitElement {
     const storeX = Math.min(...shown.map((b) => b.cx - b.w / 2));
     const storeW = Math.max(...shown.map((b) => b.cx + b.w / 2)) - storeX;
     // feed from the inverter: straight down if it is above the box, else with a knee
-    const [invCx, invB] = this._invBottom;
     const sy = this._storeY;
-    const feedX = Math.min(Math.max(invCx, storeX + 10), storeX + storeW - 10);
-    const feed =
-      feedX === invCx ? `M ${invCx} ${invB} V ${sy}` : `M ${invCx} ${invB} V ${sy - 5} H ${feedX} V ${sy}`;
+    const feed = this._storeFeed().path;
     // looks may let each battery's dots run the whole way from the inverter
     // through the storage box (see _batteryRoute) instead of stopping at the box
     const routes = shown.map((b) => this._batteryRoute(b.cx, b.top));
@@ -776,7 +844,7 @@ export class EnergieflussCard extends LitElement {
     const L = this._layout;
     if (!L) return [];
     const c = this._c;
-    const bracket = BRACKET_X;
+    const bracket = (BRACKET_X + this._lx);
     const groups: LoadGroup[] = [];
     const R = this._rowH;
     const mid = R / 2 - 1; // middle of a row (10 at the classic 22)
@@ -803,11 +871,11 @@ export class EnergieflussCard extends LitElement {
       const expanded = this._expanded.has(title);
       let shown = loads;
       if (foldable) {
-        const today = (l: Load) => num(this._s(l.today)) ?? 0;
+        const today = (l: Load) => this._today(l.today) ?? 0;
         const keep = new Set([...loads].sort((a, b) => today(b) - today(a)).slice(0, limit));
         const hidden = loads.filter((l) => !keep.has(l));
         const sumToday = hidden.reduce<number | null>((sum, l) => {
-          const v = num(this._s(l.today));
+          const v = this._today(l.today);
           return v === null ? sum : (sum ?? 0) + v;
         }, null);
         // the folded loads as one row with their sums; unfolded only "− weniger"
@@ -857,7 +925,7 @@ export class EnergieflussCard extends LitElement {
       c.home,
       fixed,
       this._sumW(fixed),
-      (t) => `M 285 ${hy + 9} H ${lane(300, hy + 9, t)} V ${t} H ${bracket}`,
+      (t) => `M ${this._houseX + 70} ${hy + 9} H ${lane(this._houseX + 85, hy + 9, t)} V ${t} H ${bracket}`,
       undefined,
       undefined,
       () => this._houseLead(hy + 9),
@@ -867,7 +935,7 @@ export class EnergieflussCard extends LitElement {
       c.flexible,
       L.loads.flexible,
       this._sumW(L.loads.flexible),
-      (t) => `M 285 ${hy + 19} H ${lane(306, hy + 19, t)} V ${t} H ${bracket}`,
+      (t) => `M ${this._houseX + 70} ${hy + 19} H ${lane(this._houseX + 91, hy + 19, t)} V ${t} H ${bracket}`,
       undefined,
       undefined,
       () => this._houseLead(hy + 19),
@@ -882,7 +950,7 @@ export class EnergieflussCard extends LitElement {
         wb.flexible ? c.flexible : c.home,
         [{ entity: wb.power, today: wb.today, label, tip: `${wb.name} · ${wb.flexible ? "Zusatzverbraucher" : "Grundlast"}` }],
         this._w(wb.power),
-        (t, ly) => `M ${this._invX + 60} ${ly} H ${LANE_WALLBOX} V ${t} H ${bracket}`,
+        (t, ly) => `M ${this._invX + 60} ${ly} H ${(LANE_WALLBOX + this._lx)} V ${t} H ${bracket}`,
         undefined,
         { pref: this._invY + WALLBOX_LINE_DY, lo: this._invY + 6, hi: this._invY + 56 }, // anywhere on the inverter's right edge
       );
@@ -892,7 +960,7 @@ export class EnergieflussCard extends LitElement {
       .filter((b) => (b.backup ?? []).length)
       .reverse();
     feeds.forEach((b, k) => {
-      const lane = k === 0 ? LANE_BATTERY_1 : LANE_BATTERY_2;
+      const lane = k === 0 ? (LANE_BATTERY_1 + this._lx) : (LANE_BATTERY_2 + this._lx);
       // sideways out of the battery symbol; the lowered battery's line passes
       // just below the raised one on its right
       // out of the battery symbol (top+42 .. top+74); the lowered battery stays
@@ -939,7 +1007,7 @@ export class EnergieflussCard extends LitElement {
 
   /** Where a load list's branch line ends at its row. */
   protected get _rowEntryX(): number {
-    return LOAD_X0 - 3;
+    return (LOAD_X0 + this._lx) - 3;
   }
 
   /** Lines inside a load list: the bracket with the rows' branches (one path),
@@ -987,7 +1055,7 @@ export class EnergieflussCard extends LitElement {
       const x1 = Math.max(...bats.map((b) => b.cx + b.w / 2)) + 3;
       boxes.push({ x0, x1, y0: this._storeY - 3, y1: this._storeY + STORE_H + 3 });
     }
-    const reserved = [LANE_BATTERY_1, LANE_BATTERY_2, ...(this._layout?.wallbox && this._wallboxInList ? [LANE_WALLBOX] : [])];
+    const reserved = [(LANE_BATTERY_1 + this._lx), (LANE_BATTERY_2 + this._lx), ...(this._layout?.wallbox && this._wallboxInList ? [(LANE_WALLBOX + this._lx)] : [])];
     const used: number[] = [];
     const free = (x: number, y1: number, y2: number) => {
       const [lo, hi] = y1 < y2 ? [y1, y2] : [y2, y1];
@@ -999,8 +1067,8 @@ export class EnergieflussCard extends LitElement {
     };
     return (pref, y1, y2) => {
       let x = pref;
-      while (!free(x, y1, y2) && x < BRACKET_X - 8) x += 3;
-      if (x >= BRACKET_X - 8) x = pref; // no free lane: keep the usual one
+      while (!free(x, y1, y2) && x < (BRACKET_X + this._lx) - 8) x += 3;
+      if (x >= (BRACKET_X + this._lx) - 8) x = pref; // no free lane: keep the usual one
       used.push(x);
       return x;
     };
@@ -1027,7 +1095,7 @@ export class EnergieflussCard extends LitElement {
     // classic: by power, then by name; looks may put running loads first (by
     // power) and the idle ones after them by today's energy
     const isOn = (x: { w: number | null }) => x.w !== null && Math.abs(x.w) >= MIN_FLOW_W;
-    const energy = (x: { today: string | null }) => num(this._s(x.today)) ?? 0;
+    const energy = (x: { today: string | null }) => this._today(x.today) ?? 0;
     const byPower = <T extends { w: number | null; name: string; today: string | null }>(a: T, b: T) =>
       this._rowsByEnergy
         ? energy(b) - energy(a) || a.name.localeCompare(b.name)
@@ -1059,11 +1127,11 @@ export class EnergieflussCard extends LitElement {
     const tinted = feedProbe !== null;
     const split = tinted && this._feedAsOne;
     const path = (l: ListLoad, i: number) =>
-      split ? `M ${BRACKET_X} ${y0 + mid} V ${y0 + i * R + mid} H ${entry}` : `${l.route ?? l.trunk} V ${y0 + i * R + mid} H ${entry}`;
+      split ? `M ${(BRACKET_X + this._lx)} ${y0 + mid} V ${y0 + i * R + mid} H ${entry}` : `${l.route ?? l.trunk} V ${y0 + i * R + mid} H ${entry}`;
     // a contained load's wagon rides into its parent's station and on along
     // the dashed connector to its own row
     const childPath = (l: Row, i: number) =>
-      `${path(l, l.parentRow ?? 0)} H ${LOAD_X0 + 4} V ${y0 + i * R + mid} H ${LOAD_X0 + 10}`;
+      `${path(l, l.parentRow ?? 0)} H ${(LOAD_X0 + this._lx) + 4} V ${y0 + i * R + mid} H ${(LOAD_X0 + this._lx) + 10}`;
     // power that stays at a parent: its value minus what its contained loads take
     const own = (i: number): number | null => {
       const w = rows[i].w;
@@ -1101,11 +1169,15 @@ export class EnergieflussCard extends LitElement {
       return { i, radius, tint, begin: pos / speed, travel: pathLength(l.child ? childPath(l, i) : path(l, i)) / speed };
     });
     const period = Math.max(1, ...wagons.map((w) => w.begin + w.travel)) + TRAIN_PAUSE;
-    // the whole group starts anew whenever its trains change (see the looks' epochs)
-    const group = `${colour}|${y0}|${parts.map((p) => `${p.i}:${p.radius ?? "w"}`).join(",")}|${period.toFixed(3)}`;
+    // the list's trains share one timetable (looks with epochs): `id` names the
+    // list, `sig` the trains that run now; a changed one leaves at the next round
+    const group = {
+      id: `${colour}|${y0}`,
+      sig: `${parts.map((p) => `${p.i}:${p.radius ?? "w"}`).join(",")}|${period.toFixed(3)}`,
+    };
     const train = new Map<
       number,
-      { period: number; begin: number; travel: number; radius?: number; tint?: string; group: string }[]
+      { period: number; begin: number; travel: number; radius?: number; tint?: string; group: { id: string; sig: string } }[]
     >();
     for (const w of wagons) {
       train.set(w.i, [...(train.get(w.i) ?? []), { period, begin: w.begin, travel: w.travel, radius: w.radius, tint: w.tint, group }]);
@@ -1121,8 +1193,8 @@ export class EnergieflussCard extends LitElement {
     const feed = this._pipeTrunk ? loads[0]?.trunk : undefined;
     const pipes = [
       ...(feed ? [feed] : []),
-      `M ${BRACKET_X} ${feed ? y0 + mid : y0 + 4} V ${y0 + lastMain * R + mid}`,
-      ...rows.flatMap((r, i) => (r.child ? [] : [`M ${BRACKET_X} ${y0 + i * R + mid} H ${entry}`])),
+      `M ${(BRACKET_X + this._lx)} ${feed ? y0 + mid : y0 + 4} V ${y0 + lastMain * R + mid}`,
+      ...rows.flatMap((r, i) => (r.child ? [] : [`M ${(BRACKET_X + this._lx)} ${y0 + i * R + mid} H ${entry}`])),
     ].join(" ");
     return svg`
       ${this._branch(pipes, colour, "row")}
@@ -1134,13 +1206,13 @@ export class EnergieflussCard extends LitElement {
           const top = y0 + (l.parentRow ?? 0) * R + R - 3;
           const tip = `${l.name} · enthalten in ${rows[l.parentRow ?? 0].name}`;
           return svg`
-            ${this._branch(`M ${LOAD_X0 + 4} ${top} V ${y + mid} H ${LOAD_X0 + 10}`, colour, "child")}
+            ${this._branch(`M ${(LOAD_X0 + this._lx) + 4} ${top} V ${y + mid} H ${(LOAD_X0 + this._lx) + 10}`, colour, "child")}
             ${this._wagonLists ? wagonDots(childPath(l, i), l.w, i) : tinted ? this._feedTrain(childPath(l, i), l.w ?? 0, colour, l.source) : nothing}
             <g opacity=${idle ? 0.45 : 0.85} class="tap" data-entity=${l.entity}>
               ${this._nameBox(l.name, y, colour, tip, 12)}
-              ${this._valueCell(LOAD_XP - LOAD_PW, y + 1, LOAD_PW, R - 4, colour, fmtPower(l.w, this._loc), 9, "power")}
+              ${this._valueCell((LOAD_XP + this._lx) - LOAD_PW, y + 1, LOAD_PW, R - 4, colour, fmtPower(l.w, this._loc), 9, "power")}
             </g>
-            ${this._tap(l.today, this._valueCell(LOAD_X1 - LOAD_EW, y + 1, LOAD_EW, R - 4, colour, fmtEnergy(num(this._s(l.today)), this._loc), 8.5, "energy"))}`;
+            ${this._tap(l.today, this._valueCell((LOAD_X1 + this._lx) - LOAD_EW, y + 1, LOAD_EW, R - 4, colour, fmtEnergy(this._today(l.today), this._loc), 8.5, "energy"))}`;
         }
         // a look that splits the feed colours each load's train by where its power comes from
         const dots = this._wagonLists
@@ -1153,13 +1225,13 @@ export class EnergieflussCard extends LitElement {
           return svg`
             ${dots}
             <g class="more" opacity=${l.more.power !== null && idle ? 0.55 : 1} @click=${() => this._toggleList(group)}>
-              <rect x=${LOAD_X0 - 8} y=${y} width=${LOAD_X1 - LOAD_X0 + 8} height=${R} fill="transparent" />
-              <text x=${LOAD_X0 + 2} y=${y + R * 0.62} class="small" fill=${colour}>${l.name}</text>
+              <rect x=${(LOAD_X0 + this._lx) - 8} y=${y} width=${(LOAD_X1 + this._lx) - (LOAD_X0 + this._lx) + 8} height=${R} fill="transparent" />
+              <text x=${(LOAD_X0 + this._lx) + 2} y=${y + R * 0.62} class="small" fill=${colour}>${l.name}</text>
               ${l.more.power !== null
-                ? this._valueCell(LOAD_XP - LOAD_PW, y + 1, LOAD_PW, R - 4, colour, fmtPower(l.w, this._loc), 9, "power")
+                ? this._valueCell((LOAD_XP + this._lx) - LOAD_PW, y + 1, LOAD_PW, R - 4, colour, fmtPower(l.w, this._loc), 9, "power")
                 : nothing}
               ${l.more.today !== null
-                ? this._valueCell(LOAD_X1 - LOAD_EW, y + 1, LOAD_EW, R - 4, colour, fmtEnergy(l.more.today, this._loc), 8.5, "energy")
+                ? this._valueCell((LOAD_X1 + this._lx) - LOAD_EW, y + 1, LOAD_EW, R - 4, colour, fmtEnergy(l.more.today, this._loc), 8.5, "energy")
                 : nothing}
             </g>`;
         }
@@ -1168,9 +1240,9 @@ export class EnergieflussCard extends LitElement {
           ${dots}
           <g opacity=${idle ? 0.45 : 1} class="tap" data-entity=${l.entity}>
             ${this._nameBox(l.name, y, colour, tip)}
-            ${this._valueCell(LOAD_XP - LOAD_PW, y + 1, LOAD_PW, R - 4, colour, fmtPower(l.w, this._loc), 9, "power")}
+            ${this._valueCell((LOAD_XP + this._lx) - LOAD_PW, y + 1, LOAD_PW, R - 4, colour, fmtPower(l.w, this._loc), 9, "power")}
           </g>
-          ${this._tap(l.today, this._valueCell(LOAD_X1 - LOAD_EW, y + 1, LOAD_EW, R - 4, colour, fmtEnergy(num(this._s(l.today)), this._loc), 8.5, "energy"))}`;
+          ${this._tap(l.today, this._valueCell((LOAD_X1 + this._lx) - LOAD_EW, y + 1, LOAD_EW, R - 4, colour, fmtEnergy(this._today(l.today), this._loc), 8.5, "energy"))}`;
       })}
     `;
   }
@@ -1191,8 +1263,8 @@ export class EnergieflussCard extends LitElement {
 
   /** Name of a load in a rounded box; long names wrap to two smaller lines. */
   protected _nameBox(name: string, y: number, colour: string, tooltip = name, indent = 0): SVGTemplateResult {
-    const x = LOAD_X0 - 2 + indent;
-    const w = LOAD_XP - LOAD_PW - 4 - x;
+    const x = (LOAD_X0 + this._lx) - 2 + indent;
+    const w = (LOAD_XP + this._lx) - LOAD_PW - 4 - x;
     const { lines, small } = indent ? fitLabel(name, 9, 12) : fitLabel(name, 11, 15);
     return svg`<g>
       <title>${tooltip}</title>
@@ -1206,14 +1278,14 @@ export class EnergieflussCard extends LitElement {
 
   protected _groupTitle(y: number, colour: string, title: string, power: number | null, loads: Load[]): SVGTemplateResult {
     const today = loads.reduce<number | null>((sum, l) => {
-      const v = num(this._s(l.today));
+      const v = this._today(l.today);
       return v === null ? sum : (sum ?? 0) + v;
     }, null);
     return svg`
-      <text x=${BRACKET_X} y=${y} class="small grp" fill=${colour}
+      <text x=${(BRACKET_X + this._lx)} y=${y} class="small grp" fill=${colour}
         >${shortName(title, 15)}${title.length > 15 ? svg`<title>${title}</title>` : nothing}</text>
-      <text x=${LOAD_XP - LOAD_PW / 2} y=${y} text-anchor="middle" class="small grp" fill=${colour}>${fmtPower(power, this._loc)}</text>
-      <text x=${LOAD_X1 - LOAD_EW / 2} y=${y} text-anchor="middle" class="small grp" fill=${colour}>${fmtEnergy(today, this._loc)}</text>`;
+      <text x=${(LOAD_XP + this._lx) - LOAD_PW / 2} y=${y} text-anchor="middle" class="small grp" fill=${colour}>${fmtPower(power, this._loc)}</text>
+      <text x=${(LOAD_X1 + this._lx) - LOAD_EW / 2} y=${y} text-anchor="middle" class="small grp" fill=${colour}>${fmtEnergy(today, this._loc)}</text>`;
   }
 
   /** Total svg height needed for the load lists and the batteries. */
@@ -1229,7 +1301,7 @@ export class EnergieflussCard extends LitElement {
 
   /** House symbol above the house value (area 226..274 x 16..64). */
   protected _houseIcon(c: string): SVGTemplateResult {
-    return this._icon(ICON_HOME, 226, 16, 48, c);
+    return this._icon(ICON_HOME, this._houseX + 11, 16, 48, c);
   }
 
   /** Background behind a load group (none in the classic look). */
@@ -1239,7 +1311,7 @@ export class EnergieflussCard extends LitElement {
 
   /** Small symbol next to a group title. */
   protected _groupIcon(g: LoadGroup): SVGTemplateResult {
-    return g.title === "Wallbox" ? this._icon(ICON_CAR, BRACKET_X + 46, g.titleY - 11, 14, g.colour) : svg``;
+    return g.title === "Wallbox" ? this._icon(ICON_CAR, (BRACKET_X + this._lx) + 46, g.titleY - 11, 14, g.colour) : svg``;
   }
 
   protected _home(): SVGTemplateResult {
@@ -1248,7 +1320,7 @@ export class EnergieflussCard extends LitElement {
     const home = this._own("home_power");
     const rest = this._own("unmeasured_power");
     const groups = this._groups();
-    const houseLine = `M ${this._invTop[0]} ${this._invTop[1]} V ${Math.min(152, this._invTop[1] - 8)} H 250 V ${this._houseY + 26}`;
+    const houseLine = this._houseLine();
     // house value and line: the house net, as the integration computes it
     // (without the backup loads the batteries feed directly)
     const houseNet = home;
@@ -1258,15 +1330,15 @@ export class EnergieflussCard extends LitElement {
     return svg`
       ${this._houseIcon(c)}
       ${rest !== null && !this._unmeasuredInList
-        ? svg`<text x="256" y=${this._houseY + 42} class="tiny">nicht erfasst</text>
-              <text x="256" y=${this._houseY + 52} class="tiny val">${fmtPower(rest, this._loc)}</text>`
+        ? svg`<text x=${this._houseX + 41} y=${this._houseY + 42} class="tiny">nicht erfasst</text>
+              <text x=${this._houseX + 41} y=${this._houseY + 52} class="tiny val">${fmtPower(rest, this._loc)}</text>`
         : nothing}
       ${this._flow(houseLine, c, houseNet, true, false)}
       ${this._houseDots(this._houseIn() ?? houseLine, c, houseNet)}
       ${this._houseJunction(houseNet)}
       ${groups.length ? this._listsHeader(total) : nothing}
       ${groups.length && this._periodLabel
-        ? svg`<text x=${LOAD_X1 - LOAD_EW / 2} y="9" text-anchor="middle" class="tiny">${L.energy_period === "rolling24" ? "24 h" : "heute"}</text>`
+        ? svg`<text x=${(LOAD_X1 + this._lx) - LOAD_EW / 2} y="9" text-anchor="middle" class="tiny">${L.energy_period === "rolling24" ? "24 h" : "heute"}</text>`
         : nothing}
       ${groups.map(
         (g) => svg`
@@ -1277,9 +1349,8 @@ export class EnergieflussCard extends LitElement {
           ${this._loadList(g.loads, g.y0, g.colour)}
         `,
       )}
-      ${this._tap(L.entities.home_power, this._box(215, this._houseY, 70, 26, c, fmtPower(houseNet, this._loc), 13))}
-      <text x="211" y=${this._houseY + 13} text-anchor="end" class="lbl">Haus</text>
-      <text x="211" y=${this._houseY + 25} text-anchor="end" class="tiny val">${fmtEnergy(num(this._s(L.home_today)), this._loc)}</text>
+      ${this._tap(L.entities.home_power, this._box(this._houseX, this._houseY, 70, 26, c, fmtPower(houseNet, this._loc), 13))}
+      ${this._houseLabels(fmtEnergy(this._today(L.home_today), this._loc))}
     `;
   }
 
@@ -1305,8 +1376,8 @@ export class EnergieflussCard extends LitElement {
       cents,
       label: grid === null ? "" : grid > MIN_FLOW_W ? "Bezug" : exporting ? "Einspeisung" : "",
       power: fmtPower(grid === null ? null : Math.abs(grid), this._loc),
-      imp: kwh(this._s(L.grid.import_today)),
-      exp: kwh(this._s(L.grid.export_today)),
+      imp: this._today(L.grid.import_today),
+      exp: this._today(L.grid.export_today),
     };
   }
 
@@ -1342,7 +1413,7 @@ export class EnergieflussCard extends LitElement {
     const title = this._config?.title;
     return html`
       <ha-card .header=${title ?? nothing}>
-        <svg viewBox=${`0 0 ${VIEW_W} ${this._viewH}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wattrio – Energiefluss"
+        <svg viewBox=${`0 0 ${this._viewW} ${this._viewH}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wattrio – Energiefluss"
           @click=${this._onTap}>
           ${this._defs()} ${this._solar()} ${this._batteries()} ${this._inverter()} ${this._home()} ${this._grid()}
           ${this._overlay()}

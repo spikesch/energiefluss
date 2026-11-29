@@ -157,7 +157,7 @@ flow_style: size                     # optional, klassische Karte: "speed" oder 
 
 Beide Karten haben im Dialog „Karte bearbeiten“ einen visuellen Editor, der auch die Sensoren der Integration bearbeitet.
 
-**Tipp:** Die Glas-Karte ist breit (etwa 3 : 2). In einem *Abschnitte*-Dashboard den Abschnitt über 2–4 Spalten ziehen.
+**Tipp:** Die Glas-Karte ist breit (16 : 9). In einem *Abschnitte*-Dashboard den Abschnitt über 2–4 Spalten ziehen.
 
 ## Haftungsausschluss
 
@@ -307,7 +307,7 @@ flow_style: size                     # optional, classic look: "speed" or "size"
 
 Both cards have a visual editor in the "edit card" dialog that also edits the integration's sensor setup.
 
-**Tip:** the glass card is wide (about 3 : 2). In a *sections* dashboard let its section span 2–4 columns.
+**Tip:** the glass card is wide (16 : 9). In a *sections* dashboard let its section span 2–4 columns.
 
 ## Disclaimer
 

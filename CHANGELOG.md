@@ -2,6 +2,28 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.4
+
+**Deutsch**
+
+- Tageswerte: Die „heute“-Sensoren zählen immer seit Mitternacht und behalten ihre Zustandsklasse, also gibt es genau eine Langzeitstatistik. Die letzten 24 Stunden – sie enthalten „heute“ immer – hängen als Attribut `last_24h` am selben Sensor; die Karte zeigt je nach Einstellung das eine oder das andere. Damit entstehen beim Umstellen auf „rollierend 24 h“ keine Reparatur-Meldungen „Zustandsklasse entfernt“ mehr; bestehende verschwinden nach dem Update von selbst.
+- Glas-Karte im 16:9-Format: Haus und Wechselrichter stehen nebeneinander, Speicher, Auto und Listen sind neu angeordnet. Wird der Inhalt höher, wird die Karte breiter statt höher; Akkus und Auto bekommen dabei mehr Platz.
+- Die „PV gesamt“-Box liegt in der Ebene des Solarmoduls und ist so breit wie das Panel: links die gelieferten kWh, in der Mitte die Leistung, rechts der erwartete Rest.
+- Leitungen neu geführt: Das Netzkabel hängt vom Mast in den untersten Anschluss des Wechselrichters, die Wallbox wird unten aus dem Wechselrichter versorgt, PV kommt seitlich aus der Box, ein höher stehendes Haus wird von oben angefahren. Keine Leitung kreuzt eine andere.
+- Ruhigere Animation: Jeder Zug fährt seine Runde zu Ende; ändert sich die Leistung, fährt der neue Zug erst zur nächsten Runde los. Keine springenden Kugeln mehr, Tropfen und Blasen in den Akkus bleiben im Takt.
+- Die Kugelzüge verteilen sich: Die linken PV-Stränge fahren unten um die PV-Box herum, die rechten oben; am Haus verlassen die Züge zu den oberen Listen den Kasten oben, die anderen unten.
+- Neue Screenshots.
+
+**English**
+
+- Daily values: the "today" sensors always count since midnight and keep their state class, so there is exactly one set of long-term statistics. The last 24 hours – which always contain "today" – come along as the attribute `last_24h` on the same sensor; the card shows one or the other depending on the setting. Switching to "rolling 24 h" no longer raises "state class removed" repair issues; existing ones disappear by themselves after the update.
+- Glass card in 16:9: house and inverter side by side, storage, car and lists rearranged. When the content gets taller, the card gets wider instead; batteries and car get more room.
+- The "PV gesamt" box lies in the plane of the solar panel and is as wide as the panel: delivered kWh on the left, the power in the middle, the expected rest on the right.
+- Lines rerouted: the grid cable hangs from the pylon into the inverter's lowest connector, the wallbox is fed from the inverter's bottom, PV leaves the box sideways, a house placed higher is fed from the top. No line crosses another.
+- Calmer animation: every train finishes its round; when the power changes, the new train leaves at the next round. No more jumping balls; drops and bubbles in the batteries stay in step.
+- The ball trains spread out: the left PV strings go round the bottom of the PV box, the right ones over its top; at the house, the trains for the upper lists leave the box at the top, the others at the bottom.
+- New screenshots.
+
 ## 0.7.3
 
 **Deutsch**

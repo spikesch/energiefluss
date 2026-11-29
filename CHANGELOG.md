@@ -2,6 +2,16 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.10
+
+**Deutsch**
+
+- Die Suche, wo ein Sensor sonst verwendet wird (Dashboards, Energie-Dashboard, Helfer, Automationen …), dürfen nur Administratoren aufrufen – sie liest die Konfiguration anderer Integrationen. Genutzt wird sie ohnehin nur im Einstellungs-Editor, der Administratoren vorbehalten ist.
+
+**English**
+
+- The search for where else a sensor is used (dashboards, energy dashboard, helpers, automations …) is for administrators only – it reads other integrations' configuration. Only the settings editor uses it, and that is for administrators anyway.
+
 ## 0.7.9
 
 **Deutsch**

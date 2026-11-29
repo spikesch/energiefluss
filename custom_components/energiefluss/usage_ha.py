@@ -32,7 +32,7 @@ HELPER_KINDS = {
 SOURCE_KEYS = ("source", "entity_id", "entity_ids", "entities")
 
 
-async def _dashboards(hass: HomeAssistant, admin: bool) -> list[tuple[str, Any]]:
+async def _dashboards(hass: HomeAssistant) -> list[tuple[str, Any]]:
     from homeassistant.components.lovelace.const import LOVELACE_DATA
 
     if (data := hass.data.get(LOVELACE_DATA)) is None:
@@ -40,8 +40,6 @@ async def _dashboards(hass: HomeAssistant, admin: bool) -> list[tuple[str, Any]]
     found = []
     for url_path, dashboard in data.dashboards.items():
         meta = dashboard.config or {}
-        if meta.get("require_admin") and not admin:
-            continue
         try:
             config = await dashboard.async_load(False)
         except Exception:  # noqa: BLE001 - auto generated dashboards have no configuration
@@ -102,7 +100,7 @@ def _consumers(hass: HomeAssistant, entity_ids: list[str]) -> dict[str, list[str
     return found
 
 
-async def async_usage(hass: HomeAssistant, entity_ids: list[str], admin: bool) -> dict[str, dict[str, Any]]:
+async def async_usage(hass: HomeAssistant, entity_ids: list[str]) -> dict[str, dict[str, Any]]:
     """Other names, places of use, area and device of the sensors."""
     ent_reg = er.async_get(hass)
     dev_reg = dr.async_get(hass)
@@ -127,7 +125,7 @@ async def async_usage(hass: HomeAssistant, entity_ids: list[str], admin: bool) -
                 ctx.power_sensors.add(entry.entity_id)
 
     try:
-        ctx.dashboards = await _dashboards(hass, admin)
+        ctx.dashboards = await _dashboards(hass)
     except Exception:  # noqa: BLE001 - optional hint
         _LOGGER.warning("Cannot search the dashboards", exc_info=True)
     try:

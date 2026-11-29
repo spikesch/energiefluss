@@ -357,6 +357,7 @@ def ws_suggest(
     connection.send_result(msg["id"], suggestions(hass))
 
 
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/usage", vol.Required("entity_ids"): [cv.entity_id]}
 )
@@ -364,5 +365,6 @@ def ws_suggest(
 async def ws_usage(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Where else the sensors are used and what they are called there."""
-    connection.send_result(msg["id"], await async_usage(hass, msg["entity_ids"], connection.user.is_admin))
+    """Where else the sensors are used and what they are called there (administrators only:
+    it reads other integrations' configuration)."""
+    connection.send_result(msg["id"], await async_usage(hass, msg["entity_ids"]))

@@ -56,7 +56,7 @@ from .const import (
 )
 from .discovery import suggestions
 from .features import wanted_power_sensors
-from .first_setup import async_sidebar_on_top, notify
+from .first_setup import notify
 from .hub import EnergieflussHub
 from .schema import normalize_options
 from .usage_ha import async_usage
@@ -108,7 +108,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnergieflussConfigEntry)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if first:
-        await async_sidebar_on_top(hass)
         notify(hass, entry, configured=bool(wanted_power_sensors(hub.config)))
     return True
 
@@ -301,6 +300,7 @@ def ws_get_options(
     )
 
 
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/save_options",
@@ -328,6 +328,7 @@ def ws_save_options(
     connection.send_result(msg["id"], {"title": title, "options": options})
 
 
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/set_look",

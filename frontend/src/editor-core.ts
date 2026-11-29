@@ -25,6 +25,7 @@ import {
 export interface Hass {
   states: Record<string, StateLike>;
   locale?: { language: string };
+  user?: { is_admin: boolean };
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
 }
 

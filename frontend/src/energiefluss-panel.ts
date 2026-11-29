@@ -153,7 +153,7 @@ export class EnergieflussPanel extends LitElement {
     // no header bar: the controls float in the card's top left corner
     const controls = html`<div class="controls">
       ${this.narrow ? html`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : nothing}
-      ${this._entryId && !settings
+      ${this._entryId && !settings && this.hass?.user?.is_admin !== false
         ? html`<button class="gear" data-tip="Einstellungen" aria-label="Einstellungen" @click=${() => void this._toggleView()}>
             <svg viewBox="0 0 24 24"><path d=${ICON_COG} /></svg>
           </button>`

@@ -1,5 +1,5 @@
-import { i as u, U as g, E as _, C as v, g as y, A as c, b as n, a as w, n as f, r as d } from "./energiefluss-shared-sXu27clE.js";
-var m = Object.defineProperty, a = (l, e, t, i) => {
+import { i as u, U as g, E as _, C as v, g as y, A as c, b as a, a as w, n as f, r as d } from "./energiefluss-shared-sXu27clE.js";
+var m = Object.defineProperty, n = (l, e, t, i) => {
   for (var s = void 0, o = l.length - 1, p; o >= 0; o--)
     (p = l[o]) && (s = p(e, t, s) || s);
   return s && m(e, t, s), s;
@@ -53,18 +53,18 @@ const h = class h extends u {
     o.setConfig({ type: `custom:${s}`, entry_id: t }), o.hass = this.hass, o.editMode = this._view === "settings", o.heading = this._view === "settings" ? void 0 : "Wattrio", e.replaceChildren(o), this._card = o;
   }
   render() {
-    const e = this._view === "settings", t = n`<div class="controls">
-      ${this.narrow ? n`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : c}
-      ${this._entryId && !e ? n`<button class="gear" data-tip="Einstellungen" aria-label="Einstellungen" @click=${() => void this._toggleView()}>
+    const e = this._view === "settings", t = a`<div class="controls">
+      ${this.narrow ? a`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : c}
+      ${this._entryId && !e && this.hass?.user?.is_admin !== !1 ? a`<button class="gear" data-tip="Einstellungen" aria-label="Einstellungen" @click=${() => void this._toggleView()}>
             <svg viewBox="0 0 24 24"><path d=${b} /></svg>
           </button>` : c}
-      ${this._instances.length > 1 ? n`<select @change=${(i) => void this._select(i.target.value, !0)}>
+      ${this._instances.length > 1 ? a`<select @change=${(i) => void this._select(i.target.value, !0)}>
             ${this._instances.map(
-      (i) => n`<option value=${i.entry_id} ?selected=${i.entry_id === this._entryId}>${i.title}</option>`
+      (i) => a`<option value=${i.entry_id} ?selected=${i.entry_id === this._entryId}>${i.title}</option>`
     )}
           </select>` : c}
     </div>`;
-    return this._loaded ? this._entryId ? e ? n`
+    return this._loaded ? this._entryId ? e ? a`
       <div class="content ${this.narrow ? "narrow" : ""}">
         <div class="preview-col">
           ${t}
@@ -73,10 +73,10 @@ const h = class h extends u {
         </div>
         <energiefluss-editor .hass=${this.hass} .entryId=${this._entryId} closable></energiefluss-editor>
       </div>
-    ` : n`<div class="view">${t}<div id="card"></div></div>` : n`<div class="view">${t}<div class="empty">
+    ` : a`<div class="view">${t}<div id="card"></div></div>` : a`<div class="view">${t}<div class="empty">
         Noch keine Anlage angelegt. Unter Einstellungen → Geräte &amp; Dienste → Integration hinzufügen →
         „Wattrio“ eine Anlage anlegen.
-      </div></div>` : n`<div class="view">${t}<div class="empty">Lade Wattrio …</div></div>`;
+      </div></div>` : a`<div class="view">${t}<div class="empty">Lade Wattrio …</div></div>`;
   }
 };
 h.styles = w`
@@ -205,25 +205,25 @@ h.styles = w`
     }
   `;
 let r = h;
-a([
+n([
   f({ attribute: !1 })
 ], r.prototype, "hass");
-a([
+n([
   f({ type: Boolean })
 ], r.prototype, "narrow");
-a([
+n([
   d()
 ], r.prototype, "_instances");
-a([
+n([
   d()
 ], r.prototype, "_entryId");
-a([
+n([
   d()
 ], r.prototype, "_loaded");
-a([
+n([
   d()
 ], r.prototype, "_look");
-a([
+n([
   d()
 ], r.prototype, "_view");
 customElements.get("energiefluss-panel") || customElements.define("energiefluss-panel", r);

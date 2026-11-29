@@ -2,6 +2,18 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.9
+
+**Deutsch**
+
+- Die Seitenleiste bleibt, wie du sie eingerichtet hast: Wattrio schiebt seinen Eintrag bei der Einrichtung nicht mehr nach oben und holt ihn nicht zurück, wenn er ausgeblendet ist. Die Meldung nach der Einrichtung verlinkt die Wattrio-Seite.
+- Einstellungen speichern und den Look umschalten dürfen nur Administratoren; anderen Benutzern zeigt die Wattrio-Seite kein Zahnrad.
+
+**English**
+
+- The sidebar stays as you arranged it: Wattrio no longer moves its entry to the top during setup, nor brings it back when it is hidden. The notification after the setup links to the Wattrio page.
+- Only administrators can save the settings and switch the look; for other users the Wattrio page shows no gear.
+
 ## 0.7.8
 
 **Deutsch**

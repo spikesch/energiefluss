@@ -95,13 +95,13 @@ Der Einrichtungsdialog hat nur eine Seite: **Name** der Anlage und vier Schalter
 
 ## Nach der Installation
 
-**Wattrio** steht ganz oben in der Seitenleiste und öffnet zuerst die Einstellungen, links die Grafik:
+**Wattrio** steht in der Seitenleiste (wo, bestimmst du selbst) und öffnet zuerst die Einstellungen, links die Grafik:
 
 - Abschnitt für Abschnitt – *Netz, Batteriespeicher, Photovoltaik, Dynamischer Stromtarif, E-Auto / Wallbox, Verbraucher*: prüfen, unten **Speichern**. Der Abschnitt bekommt ein ✓, klappt zu, der nächste geht auf.
 - Jeder Abschnitt fragt *Ja / Nein* und hat sein eigenes **Sensoren erkennen**, das nur dazu passende Sensoren vorschlägt. Notstrom stellst du direkt bei der jeweiligen Batterie ein, bei Solar höchstens 4 Stränge.
 - **Klick auf ein Feld der Grafik** öffnet rechts seine Einstellung: der Abschnitt klappt auf, das Feld leuchtet kurz auf. Bei Verbrauchern steht der Cursor gleich im Namensfeld.
 - Unter **Allgemein** schaltest du den Look zwischen **Glas** (Standard) und **Klassik** um.
-- Sind alle Abschnitte durch, zeigt die Wattrio-Seite gleich den Energiefluss; *Einstellungen* oben rechts.
+- Sind alle Abschnitte durch, zeigt die Wattrio-Seite gleich den Energiefluss. Die Einstellungen öffnet das ⚙️ Zahnrad oben links in der Karte, *Speichern & schließen* führt zurück. Einstellungen ändern dürfen nur Administratoren.
 - **Karte auf einem eigenen Dashboard:** Dashboard bearbeiten → *Karte hinzufügen* → nach **Wattrio** suchen → *Wattrio Energiefluss Glas* oder *Klassik*. Erscheint sie nicht in der Liste, die Seite einmal neu laden.
 - Die Integration legt nur Sensoren für das an, was eingerichtet ist.
 
@@ -244,14 +244,14 @@ The setup dialog has a single page: the system's **name** and four switches – 
 
 ## After installation
 
-**Wattrio** sits at the top of the sidebar and opens the settings first, the graphic on the left:
+**Wattrio** sits in the sidebar (you decide where) and opens the settings first, the graphic on the left:
 
 - Section by section – *Netz, Batteriespeicher, Photovoltaik, Dynamischer Stromtarif, E-Auto / Wallbox, Verbraucher*: check, then **Speichern** (save) at the bottom. The section gets a ✓, closes, and the next one opens.
 - Every section asks *Ja / Nein* (yes / no) and has its own **Sensoren erkennen** (detect sensors) suggesting only matching sensors. Backup power is set right at each battery; solar takes at most 4 strings.
 - Cryptic sensor names: the search shows where a sensor is already used (energy dashboard, dashboards, helpers, automations …) and what it is called there. Loads can take that name or one of your own, without renaming the sensor.
 - **Click a field of the graphic** to open its setting on the right: the section opens and the field lights up briefly. For loads the cursor is already in the name field.
 - Under **Allgemein** (general) switch the look between **Glas** (default) and **Klassik**.
-- Once all sections are done, the Wattrio page shows the energy flow straight away; *Einstellungen* (settings) top right.
+- Once all sections are done, the Wattrio page shows the energy flow straight away. The ⚙️ gear in the card's top left corner opens the settings, *Speichern & schließen* (save and close) goes back. Only administrators can change the settings.
 - **Card on your own dashboard:** edit the dashboard → *Add card* → search for **Wattrio** → *Wattrio Energiefluss Glas* or *Klassik*. If it is not in the list, reload the page once.
 - The integration only creates sensors for what is set up.
 

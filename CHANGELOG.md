@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.7.3
+
+**Deutsch**
+
+- Haus-Wert korrigiert: Seit 0.7.0 rechnet die Integration die Notstrom-Verbraucher schon aus dem Hausverbrauch heraus, die Karten zogen sie aber ein zweites Mal ab. Dadurch war „Haus“ zu niedrig und zeigte bei viel Notstrom-Last sogar 0. Jetzt zeigt „Haus“ den Wert der Integration, „Gesamt“ Haus plus Notstrom – auch bei den Tageswerten.
+- Glas-Karte: Das Haus stellt für jeden Verbraucher einen eigenen Zug zusammen (große Kugeln vorn) und schickt die Züge nacheinander los, mit Platz für zwei Kugeln zwischen dem letzten Wagen und der nächsten Lok. Jeder Zug biegt als Ganzes zu seinem Verbraucher ab; die Kugeln verschiedener Verbraucher laufen nicht mehr durcheinander.
+- Ändert sich ein Verbraucher, startet der ganze Zugverband der Liste neu am Haus; Kugeln, die schon unterwegs sind, fahren zu Ende.
+
+**English**
+
+- House value fixed: since 0.7.0 the integration already leaves the backup loads out of the house consumption, but the cards took them off a second time. "Haus" was too low and even showed 0 with a high backup load. Now "Haus" shows the integration's value and "Gesamt" the house plus backup loads – for today's energy as well.
+- Glass card: the house makes up a train of its own for every load (big balls in front) and sends the trains one after another, with room for two balls between the last wagon and the next loco. Each train turns off to its load as a whole; the balls of different loads no longer run mixed up.
+- When a load changes, the list's trains start anew at the house; balls already on their way ride on to the end.
+
 ## 0.7.2
 
 **Deutsch**

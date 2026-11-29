@@ -102,6 +102,9 @@ const BALL_BIG = 5.2;
 const BALL_MEDIUM = 3.3;
 const BALL_SMALL = 1.6;
 const BALL_R: Record<BallKind, number> = { big: BALL_BIG, medium: BALL_MEDIUM, small: BALL_SMALL };
+// a load list's trains run one after another: between the last wagon of one
+// and the loco of the next there is room for two medium balls (with their air)
+const LOAD_TRAIN_GAP = 2 * (2 * BALL_MEDIUM) + 3 * TRAIN_GAP;
 
 // where trains end and new ones start: a mercury blob on the edge of each
 // glass box, where its line to the inverter attaches (clear of the numbers)
@@ -571,11 +574,15 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     power: number | null,
     forward = true,
     r = 3.2,
-    train?: { period: number; begin: number; travel: number; radius?: number },
+    train?: { period: number; begin: number; travel: number; radius?: number; group?: string },
   ): SVGTemplateResult {
     if (train) {
       if (power === null || Math.abs(power) < MIN_FLOW_W) return svg``;
-      return this._ball(colour, { route: d, forward, r: train.radius ?? r, begin: train.begin, travel: train.travel, period: train.period });
+      return this._ball(
+        colour,
+        { route: d, forward, r: train.radius ?? r, begin: train.begin, travel: train.travel, period: train.period },
+        train.group,
+      );
     }
     if (power === null || Math.abs(power) < MIN_FLOW_W) return svg``;
     const { radii, travel, period, begins } = this._trainOf(d, power);
@@ -585,8 +592,13 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   }
 
   /** One ball riding its route once per period. */
-  protected _ball(colour: string, ball: Ball): SVGTemplateResult {
-    const b = { ...ball, begin: ball.begin + this._epoch(ball.route, ball.forward, ball.period, ball.travel) };
+  // `group`: balls of several routes that start together (a list's trains) share one epoch
+  protected _ball(colour: string, ball: Ball, group?: string): SVGTemplateResult {
+    const epoch =
+      group !== undefined
+        ? this._epoch(group, true, ball.period, 0)
+        : this._epoch(ball.route, ball.forward, ball.period, ball.travel);
+    const b = { ...ball, begin: ball.begin + epoch };
     // remember it: if it is gone (or runs differently) after the next update, it rides its way to the end
     const n = this._routeIdx.get(b.route) ?? 0;
     this._routeIdx.set(b.route, n + 1);
@@ -880,6 +892,11 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   protected get _feedAsOne(): boolean {
     return false;
+  }
+
+  // between two loads' trains there is room for two (medium) balls
+  protected get _loadTrainGap(): number {
+    return LOAD_TRAIN_GAP;
   }
 
   // on the shared feed of a list the balls are consolidated (big ones per
@@ -1267,16 +1284,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return 22 + TOTAL_H + PANEL_GAP;
   }
 
-  protected _listsHeader(home: number | null): SVGTemplateResult {
+  protected _listsHeader(total: number | null): SVGTemplateResult {
     const x = LOAD_X0 - 12;
     const y = 4;
     const c = this._c.home;
-    const today = num(this._s(this._layout?.home_today));
+    const today = this._totalToday;
     return this._tap(this._layout?.entities.home_power, svg`
       ${this._panel(x, y, LOAD_X1 + 3 - x, TOTAL_H, c)}
       <text x=${LOAD_X0 - 6} y=${y + TOTAL_H * 0.68} class="small grp" fill=${c}>Gesamt</text>
       <text x=${LOAD_XP - 1} y=${y + TOTAL_H * 0.68} text-anchor="end" class="val" style=${`font-size:${this._fs(10)}px`}
-        font-weight="600">${fmtPower(home, this._loc)}</text>
+        font-weight="600">${fmtPower(total, this._loc)}</text>
       <text x=${LOAD_X1 - 1} y=${y + TOTAL_H * 0.68} text-anchor="end" class="dim" style=${`font-size:${this._fs(9)}px`}
         >${fmtEnergy(today, this._loc)}</text>`);
   }

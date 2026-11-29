@@ -152,6 +152,7 @@ const LANE_BATTERY_2 = 370; // second battery's output // vertical lane of the b
 export const MIN_FLOW_W = 5;
 const DOT_SPEED = 40; // px per second in the "size" style
 const TRAIN_GAP = 14; // px between the wagons of a load train
+const BALL_GAP = 2.5; // px of air between two balls of one load's train
 const TRAIN_PAUSE = 0.8; // s between two trains
 
 // mdi icon paths (Material Design Icons, Apache 2.0)
@@ -437,6 +438,11 @@ export class EnergieflussCard extends LitElement {
   protected _houseDots(d: string, colour: string, watts: number | null): SVGTemplateResult {
     return this._dot(d, colour, watts, true);
   }
+  /** Air between the last ball of one load's train and the first ball of the
+   *  next load's train, for looks that count the power in balls. */
+  protected get _loadTrainGap(): number {
+    return BALL_GAP;
+  }
   /** Speed of the load list trains in px per second. */
   protected get _wagonSpeed(): number {
     return DOT_SPEED;
@@ -461,15 +467,21 @@ export class EnergieflussCard extends LitElement {
     return p + Math.max(this._sumW(bat.backup) ?? 0, 0);
   }
 
-  /** Today's energy of the house net: the house's daily energy minus that of all
-   *  backup loads (each has its own daily counter). */
-  protected get _houseNetToday(): number | null {
-    const home = num(this._s(this._layout?.home_today));
-    if (home === null) return null;
-    const backup = (this._layout?.batteries ?? [])
+  // The integration's house power and its daily energy are the house net: the
+  // backup loads hang on a battery's own output and are not part of it (since
+  // 0.7.0). The "Gesamt" (total) values add them.
+
+  /** Today's energy of all backup loads (each has its own daily counter). */
+  protected get _backupToday(): number {
+    return (this._layout?.batteries ?? [])
       .flatMap((b) => b.backup ?? [])
       .reduce((s, l) => s + (num(this._s(l.today)) ?? 0), 0);
-    return Math.max(home - backup, 0);
+  }
+
+  /** Whole consumption today: the house net plus the backup loads. */
+  protected get _totalToday(): number | null {
+    const home = num(this._s(this._layout?.home_today));
+    return home === null ? null : home + this._backupToday;
   }
 
   /** Active power of all backup loads: batteries feed them straight from their own
@@ -519,7 +531,7 @@ export class EnergieflussCard extends LitElement {
     power: number | null,
     forward = true,
     r = 3.2,
-    train?: { period: number; begin: number; travel: number; radius?: number },
+    train?: { period: number; begin: number; travel: number; radius?: number; group?: string },
   ): SVGTemplateResult {
     if (power === null || Math.abs(power) < MIN_FLOW_W) return svg``;
     const bySize = this._bySize;
@@ -911,7 +923,7 @@ export class EnergieflussCard extends LitElement {
   }
 
   /** Drawn above all load groups (nothing in the classic look); `home` = total consumption. */
-  protected _listsHeader(_home: number | null): SVGTemplateResult {
+  protected _listsHeader(_total: number | null): SVGTemplateResult {
     return svg``;
   }
 
@@ -1069,23 +1081,34 @@ export class EnergieflussCard extends LitElement {
     const running = rows
       .map((l, i) => ({ l, i, w: wagonPower(l, i) }))
       .filter(({ w }) => w !== null && Math.abs(w) >= MIN_FLOW_W);
-    // A look may split a load's wagon into balls that count its power; then
-    // the whole train runs big balls first (stable in row order), so the
-    // power can be read off the train.
+    // A look may split a load's wagon into balls that count its power. The
+    // source makes up one train per load (big balls in front, the loco) and
+    // sends them one after another in row order, with room between two trains
+    // (_loadTrainGap); each train turns off at its own row as a whole.
     const speed = this._wagonSpeed;
     const parts = running.flatMap(({ l, i, w }) =>
       (this._wagonBalls(w!, colour, l.source) ?? [undefined]).map((ball) => ({ l, i, radius: ball?.r, tint: ball?.colour })),
     );
-    if (parts.some((p) => p.radius !== undefined)) parts.sort((a, b) => (b.radius ?? 0) - (a.radius ?? 0));
     let pos = 0;
     const wagons = parts.map(({ l, i, radius, tint }, k) => {
-      if (k) pos += radius === undefined ? TRAIN_GAP : (parts[k - 1].radius ?? 0) + radius + 2.5;
+      if (k) {
+        const prev = parts[k - 1];
+        pos +=
+          radius === undefined
+            ? TRAIN_GAP
+            : (prev.radius ?? 0) + radius + (prev.i === i ? BALL_GAP : this._loadTrainGap);
+      }
       return { i, radius, tint, begin: pos / speed, travel: pathLength(l.child ? childPath(l, i) : path(l, i)) / speed };
     });
     const period = Math.max(1, ...wagons.map((w) => w.begin + w.travel)) + TRAIN_PAUSE;
-    const train = new Map<number, { period: number; begin: number; travel: number; radius?: number; tint?: string }[]>();
+    // the whole group starts anew whenever its trains change (see the looks' epochs)
+    const group = `${colour}|${y0}|${parts.map((p) => `${p.i}:${p.radius ?? "w"}`).join(",")}|${period.toFixed(3)}`;
+    const train = new Map<
+      number,
+      { period: number; begin: number; travel: number; radius?: number; tint?: string; group: string }[]
+    >();
     for (const w of wagons) {
-      train.set(w.i, [...(train.get(w.i) ?? []), { period, begin: w.begin, travel: w.travel, radius: w.radius, tint: w.tint }]);
+      train.set(w.i, [...(train.get(w.i) ?? []), { period, begin: w.begin, travel: w.travel, radius: w.radius, tint: w.tint, group }]);
     }
     const wagonDots = (d: string, w: number | null, i: number) =>
       (train.get(i) ?? []).map((t) => this._dot(d, t.tint ?? colour, w, true, 2.4, t));
@@ -1226,9 +1249,11 @@ export class EnergieflussCard extends LitElement {
     const rest = this._own("unmeasured_power");
     const groups = this._groups();
     const houseLine = `M ${this._invTop[0]} ${this._invTop[1]} V ${Math.min(152, this._invTop[1] - 8)} H 250 V ${this._houseY + 26}`;
-    // house value and line: what the house net supplies, without the backup loads
-    // the batteries feed directly
-    const houseNet = home === null ? null : Math.max(home - this._offGridLoads, 0);
+    // house value and line: the house net, as the integration computes it
+    // (without the backup loads the batteries feed directly)
+    const houseNet = home;
+    // the total above the lists: the house net plus the backup loads
+    const total = home === null ? null : home + this._offGridLoads;
 
     return svg`
       ${this._houseIcon(c)}
@@ -1239,7 +1264,7 @@ export class EnergieflussCard extends LitElement {
       ${this._flow(houseLine, c, houseNet, true, false)}
       ${this._houseDots(this._houseIn() ?? houseLine, c, houseNet)}
       ${this._houseJunction(houseNet)}
-      ${groups.length ? this._listsHeader(home) : nothing}
+      ${groups.length ? this._listsHeader(total) : nothing}
       ${groups.length && this._periodLabel
         ? svg`<text x=${LOAD_X1 - LOAD_EW / 2} y="9" text-anchor="middle" class="tiny">${L.energy_period === "rolling24" ? "24 h" : "heute"}</text>`
         : nothing}
@@ -1254,7 +1279,7 @@ export class EnergieflussCard extends LitElement {
       )}
       ${this._tap(L.entities.home_power, this._box(215, this._houseY, 70, 26, c, fmtPower(houseNet, this._loc), 13))}
       <text x="211" y=${this._houseY + 13} text-anchor="end" class="lbl">Haus</text>
-      <text x="211" y=${this._houseY + 25} text-anchor="end" class="tiny val">${fmtEnergy(this._houseNetToday, this._loc)}</text>
+      <text x="211" y=${this._houseY + 25} text-anchor="end" class="tiny val">${fmtEnergy(num(this._s(L.home_today)), this._loc)}</text>
     `;
   }
 

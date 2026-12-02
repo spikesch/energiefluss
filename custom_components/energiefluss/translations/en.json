@@ -3,9 +3,10 @@
     "step": {
       "user": {
         "title": "Set up Wattrio Energiefluss",
-        "description": "Give your system a name and say briefly what it has. Wattrio finds the matching sensors itself – you check them right afterwards, section by section.",
+        "description": "Give your system a name and say briefly what it has. Wattrio finds the matching sensors itself – you check them right afterwards, section by section. If your energy dashboard is set up, Wattrio can start with its sensors.",
         "data": {
           "name": "System name",
+          "energy_dashboard": "Take over the sensors of the energy dashboard",
           "battery": "Battery storage",
           "solar": "Solar panels",
           "tariff": "Dynamic electricity tariff (e.g. Tibber)",

@@ -478,7 +478,7 @@ class kn {
 }
 const Mn = { I: zt }, An = We.litHtmlPolyfillSupport;
 An?.(Ut, zt), (We.litHtmlVersions ??= []).push("3.3.3");
-const Ln = (r, t, e) => {
+const Sn = (r, t, e) => {
   const s = e?.renderBefore ?? t;
   let n = s._$litPart$;
   if (n === void 0) {
@@ -503,7 +503,7 @@ let yt = class extends At {
   }
   update(t) {
     const e = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Ln(e, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Sn(e, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -516,8 +516,8 @@ let yt = class extends At {
   }
 };
 yt._$litElement$ = !0, yt.finalized = !0, De.litElementHydrateSupport?.({ LitElement: yt });
-const Sn = De.litElementPolyfillSupport;
-Sn?.({ LitElement: yt });
+const Ln = De.litElementPolyfillSupport;
+Ln?.({ LitElement: yt });
 (De.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
@@ -577,7 +577,7 @@ function ls(r) {
   const e = r.attributes.unit_of_measurement ?? "kWh";
   return t * (zn[e] ?? 1);
 }
-function L(r, t = "de") {
+function S(r, t = "de") {
   return r === null ? "–" : Math.abs(r) < 1e3 ? `${Math.round(r).toLocaleString(t)} W` : `${(r / 1e3).toLocaleString(t, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kW`;
 }
 function I(r, t = "de") {
@@ -592,12 +592,12 @@ function Tn(r, t) {
 function Pn(r, t) {
   return r === null ? 1 : +(1 + 3 * Math.min(Math.abs(r) / Math.max(t, 1), 1)).toFixed(2);
 }
-function St(r, t = 9) {
+function Lt(r, t = 9) {
   if (r.length <= t) return r;
   const e = /\s*\d+$/.exec(r)?.[0] ?? "";
   return e && e.length <= t - 3 ? r.slice(0, t - e.length - 1).trimEnd() + "…" + e : r.slice(0, t - 1) + "…";
 }
-function Le(r) {
+function Se(r) {
   const t = Q(r);
   if (t === null) return null;
   const e = String(r.attributes.unit_of_measurement ?? "").toLowerCase();
@@ -631,7 +631,7 @@ function In(r) {
     return { cx: s, top: Nn + (i % 2 === 1 ? On : 0), w: e };
   });
 }
-function Se(r, t = 15, e = 19) {
+function Le(r, t = 15, e = 19) {
   const s = r.trim();
   if (s.length <= t) return { lines: [s], small: !1 };
   const n = (l) => l.length > e ? l.slice(0, e - 1) + "…" : l, i = [...s.matchAll(/ /g)].map((l) => l.index), o = i.filter((l) => l <= e && s.length - l - 1 <= e), c = o.length ? o : i.filter((l) => l <= e);
@@ -1183,7 +1183,7 @@ const je = class je extends yt {
   /** "sensor.xyz · 45 W · Büro · Steckdose 3 · shelly": helps to recognise a cryptic sensor. */
   _facts(t, e) {
     const s = this._usage[t], n = q(this._s(t));
-    return [t, n === null ? "" : L(n, this._loc), s?.area, s?.device, e].filter(Boolean).join(" · ");
+    return [t, n === null ? "" : S(n, this._loc), s?.area, s?.device, e].filter(Boolean).join(" · ");
   }
   _namesEditor() {
     const t = this._linkableLoads();
@@ -1213,7 +1213,7 @@ const je = class je extends yt {
     const n = this._s(e), i = cs(n);
     return y`<div class="row">
         <span>${t}</span>
-        <span>${L(q(n), this._loc)}${s ? y` → <b>${s}</b>` : $}</span>
+        <span>${S(q(n), this._loc)}${s ? y` → <b>${s}</b>` : $}</span>
       </div>
       ${i ? y`<div class="warn">⚠ ${i}</div>` : $}`;
   }
@@ -1228,8 +1228,8 @@ const je = class je extends yt {
     const s = t.reduce((n, i) => n + (q(this._s(i)) ?? 0), 0);
     return y`<div class="live">
       ${t.map((n) => this._powerLine(this._name(n), n))}
-      ${t.length ? y`<div class="row total"><span>Summe</span><span>${L(s, this._loc)}</span></div>` : $}
-      ${e ? y`<div class="row total"><span>PV gesamt (Sensor)</span><span>${L(q(this._s(e)), this._loc)}</span></div>` : $}
+      ${t.length ? y`<div class="row total"><span>Summe</span><span>${S(s, this._loc)}</span></div>` : $}
+      ${e ? y`<div class="row total"><span>PV gesamt (Sensor)</span><span>${S(q(this._s(e)), this._loc)}</span></div>` : $}
       ${this._draft.solar_today ? $ : this._calcNote("PV-Ertrag heute zählt die Integration selbst.")}
     </div>`;
   }
@@ -1243,7 +1243,7 @@ const je = class je extends yt {
       const a = q(this._s(t.charge_power)), l = q(this._s(t.discharge_power)), h = a === null && l === null ? null : Math.abs(a ?? 0) - Math.abs(l ?? 0);
       o = y`${this._powerLine("Laden", t.charge_power)}${this._powerLine("Entladen", t.discharge_power)}
         <div class="row total"><span>Ergebnis</span>
-          <span>${L(h === null ? null : Math.abs(h), this._loc)} → <b>${hs(h, !1)}</b></span>
+          <span>${S(h === null ? null : Math.abs(h), this._loc)} → <b>${hs(h, !1)}</b></span>
         </div>`;
     } else n && (o = this._powerLine("Leistung", t.power, hs(q(this._s(t.power)), !!t.invert)));
     const c = this._computed.includes(`battery_${e + 1}`);
@@ -1255,7 +1255,7 @@ const je = class je extends yt {
       ${t.soc ? y`<div class="row"><span>Ladestand</span><span>${i === null ? "–" : `${Math.round(i)} %`}</span></div>` : $}
       ${(t.backup_loads ?? []).length ? y`<div class="row">
             <span>Notstrom-Abgang: ${t.backup_loads.length} Geräte</span>
-            <span>${L(t.backup_loads.reduce((a, l) => a + (q(this._s(l)) ?? 0), 0), this._loc)}</span>
+            <span>${S(t.backup_loads.reduce((a, l) => a + (q(this._s(l)) ?? 0), 0), this._loc)}</span>
           </div>` : $}
     </div>`;
   }
@@ -1266,7 +1266,7 @@ const je = class je extends yt {
       const c = q(this._s(t.grid_import_power)), a = q(this._s(t.grid_export_power)), l = c === null && a === null ? null : Math.abs(c ?? 0) - Math.abs(a ?? 0);
       n = y`${this._powerLine("Bezug", t.grid_import_power)}${this._powerLine("Einspeisung", t.grid_export_power)}
         <div class="row total"><span>Ergebnis</span>
-          <span>${L(l === null ? null : Math.abs(l), this._loc)} → <b>${ds(l, !1)}</b></span>
+          <span>${S(l === null ? null : Math.abs(l), this._loc)} → <b>${ds(l, !1)}</b></span>
         </div>`;
     } else s && (n = this._powerLine("Netz", t.grid_power, ds(q(this._s(t.grid_power)), !!t.grid_invert)));
     let i = $;
@@ -1277,7 +1277,7 @@ const je = class je extends yt {
     return y`<div class="live">
       ${n}${i}
       ${t.grid_price ? y`<div class="row">
-            <span>Preis Bezug</span><span>${Ue(Le(this._s(t.grid_price)), this._loc) || "–"}</span>
+            <span>Preis Bezug</span><span>${Ue(Se(this._s(t.grid_price)), this._loc) || "–"}</span>
           </div>` : $}
       ${o}
     </div>`;
@@ -1351,7 +1351,7 @@ const je = class je extends yt {
     return y`<div class="live">
       ${t.map(([n, i]) => {
       const o = this._draft.load_parents ?? {}, c = i.filter((l) => !(l in o)).reduce((l, h) => l + (q(this._s(h)) ?? 0), 0), a = i.map((l) => [l, cs(this._s(l))]).filter(([, l]) => l);
-      return y`<div class="row"><span>${n}: ${i.length} Geräte</span><span>${L(c, this._loc)}</span></div>
+      return y`<div class="row"><span>${n}: ${i.length} Geräte</span><span>${S(c, this._loc)}</span></div>
           ${a.map(([l, h]) => y`<div class="warn">⚠ ${this._name(l)}: ${h}</div>`)}`;
     })}
       ${s.length ? y`<div class="warn">⚠ In mehreren Gruppen: ${s.map((n) => this._name(n)).join(", ")}</div>` : $}
@@ -2598,7 +2598,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
   _pvTotal(t, e, s, n, i, o) {
     const c = this._layout, a = this._c.solar, l = t + s + 6;
     return g`
-      ${this._tap(c.entities.solar_power, this._box(t, e, s, 26, a, L(n, this._loc), 13))}
+      ${this._tap(c.entities.solar_power, this._box(t, e, s, 26, a, S(n, this._loc), 13))}
       <text x=${l} y=${e + 9} class="lbl">PV gesamt</text>
       ${i !== null ? g`<text x=${l} y=${e + 22} class="small" fill=${a}>${I(i, this._loc)} heute</text>` : $}
       ${o !== null ? g`<text x=${l} y=${e + 34} class="small">Rest ${I(o, this._loc)}</text>` : $}`;
@@ -2613,8 +2613,8 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
   }
   /** One PV string: value box with its name below (tile at x, y; 60 x 38 available). */
   _stringTile(t, e, s, n) {
-    return g`${this._box(t, e, 60, 24, n, L(this._w(s), this._loc), 11)}
-      <text x=${t} y=${e + 35} class="lbl">${St(this._name(s), 14)}</text>`;
+    return g`${this._box(t, e, 60, 24, n, S(this._w(s), this._loc), 11)}
+      <text x=${t} y=${e + 35} class="lbl">${Lt(this._name(s), 14)}</text>`;
   }
   /** Batteries in display order: those with a backup output go to the right. */
   _displayBatteries() {
@@ -2629,10 +2629,10 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
     const o = i.map((u) => this._lineFlow(u.name, Q(this._s(u.power)))), a = i.some((u) => u.backup_only || (u.backup ?? []).length) ? o.reduce((u, w) => w === null ? u : (u ?? 0) + w, null) : this._own("battery_power"), l = Math.min(...i.map((u) => u.cx - u.w / 2)), h = Math.max(...i.map((u) => u.cx + u.w / 2)) - l, d = this._storeY, _ = this._storeFeed().path, p = i.map((u, w) => this._batteryRoute(u.cx, u.top, (o[w] ?? 0) > 0)), m = p.every((u) => u !== null);
     return g`
       ${i.map((u, w) => {
-      const { cx: x, top: v, w: k } = u, O = Q(this._s(u.power)), S = Q(this._s(u.soc)), N = `M ${x} ${d + ee} V ${v}`, V = O === null ? "" : O > P ? "lädt" : O < -P ? "entlädt" : "ruht", D = o[w];
+      const { cx: x, top: v, w: k } = u, O = Q(this._s(u.power)), L = Q(this._s(u.soc)), N = `M ${x} ${d + ee} V ${v}`, V = O === null ? "" : O > P ? "lädt" : O < -P ? "entlädt" : "ruht", D = o[w];
       return g`
           ${this._flow(N, e, D, (D ?? 0) > 0, !m)}
-          ${this._tap(u.power, this._batteryWidget(u.name, x, v, k, O, S, V, e, u.capacity_kwh))}
+          ${this._tap(u.power, this._batteryWidget(u.name, x, v, k, O, L, V, e, u.capacity_kwh))}
         `;
     })}
       ${this._flow(_, e, a, (a ?? 0) > 0, !m)}
@@ -2651,7 +2651,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
         `${h >= 120 ? "Speicher " : ""}${Wt(s, this._loc)}`,
         n !== null && h >= 80 ? I(n, this._loc) : "",
         // what all batteries together take in or give out right now
-        a !== null && Math.abs(a) >= P && h >= 110 ? `${h >= 200 ? a > 0 ? "lädt " : "entlädt " : a > 0 ? "+" : "−"}${L(Math.abs(a), this._loc)}` : ""
+        a !== null && Math.abs(a) >= P && h >= 110 ? `${h >= 200 ? a > 0 ? "lädt " : "entlädt " : a > 0 ? "+" : "−"}${S(Math.abs(a), this._loc)}` : ""
       ].filter(Boolean).join(" · "),
       h >= 150 ? 11 : 10
     ))}
@@ -2661,13 +2661,13 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
   _batteryWidget(t, e, s, n, i, o, c, a, l = null) {
     const h = n < 54, d = Math.max(0, Math.min(100, o ?? 0));
     return g`
-      ${this._box(e - n / 2, s, n, 22, a, L(i === null ? null : Math.abs(i), this._loc), h ? 10 : 11)}
+      ${this._box(e - n / 2, s, n, 22, a, S(i === null ? null : Math.abs(i), this._loc), h ? 10 : 11)}
       <text x=${e} y=${s + 32} text-anchor="middle" class="tiny">${c}</text>
       <rect x=${e - 9} y=${s + 42} width="18" height="32" rx="3" fill="none" stroke=${a} />
       <rect x=${e - 4} y=${s + 39} width="8" height="3" fill=${a} />
       <rect x=${e - 7} y=${s + 72 - 28 * d / 100} width="14" height=${28 * d / 100} rx="1" fill=${a} fill-opacity="0.7" />
       <text x=${e} y=${s + 91} text-anchor="middle" class="soc">${Wt(o, this._loc)}</text>
-      <text x=${e} y=${s + 104} text-anchor="middle" class="tiny">${St(t, h ? 10 : 14)}</text>
+      <text x=${e} y=${s + 104} text-anchor="middle" class="tiny">${Lt(t, h ? 10 : 14)}</text>
     `;
   }
   _inverter() {
@@ -2688,7 +2688,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
     if (!t) return [];
     const e = this._c, s = ht + this._lx, n = [], i = this._rowH, o = i / 2 - 1;
     let c = this._groupsTop;
-    const a = (u, w, x, v, k, O, S, N) => {
+    const a = (u, w, x, v, k, O, L, N) => {
       if (!x.length) return;
       const V = this._listLimit(u), D = V !== null && x.length > V, W = this._expanded.has(u);
       let K = x;
@@ -2704,7 +2704,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
         };
         K = [...W ? x : x.filter((T) => f.has(T)), A];
       }
-      const U = ui(K), G = Math.max(c + 6, S ? S.pref - 10 : 0), ot = S ? Math.min(Math.max(G + o, S.lo), S.hi) : G + o, st = k(G + o, ot), rt = N?.(ot), j = rt ? `${rt} ${st.replace(/^M\s+\S+\s+\S+\s*/, "")}` : void 0;
+      const U = ui(K), G = Math.max(c + 6, L ? L.pref - 10 : 0), ot = L ? Math.min(Math.max(G + o, L.lo), L.hi) : G + o, st = k(G + o, ot), rt = N?.(ot), j = rt ? `${rt} ${st.replace(/^M\s+\S+\s+\S+\s*/, "")}` : void 0;
       n.push({
         title: u,
         colour: w,
@@ -2764,7 +2764,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
       a(
         // red colour + feed line from the battery mark it as backup; with two
         // backup batteries the name tells them apart
-        m.length > 1 ? `Notstrom – ${St(u.name, 10)}` : "Notstrom",
+        m.length > 1 ? `Notstrom – ${Lt(u.name, 10)}` : "Notstrom",
         e.backup,
         u.backup ?? [],
         this._sumW(u.backup ?? []),
@@ -2867,7 +2867,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
       if (b === null) return null;
       const M = h.filter((A) => A.child && A.parentRow === f).reduce((A, T) => A + Math.max(T.w ?? 0, 0), 0);
       return Math.max(b - M, 0);
-    }, k = (f, b) => f.child ? f.w : v(b), O = h.map((f, b) => ({ l: f, i: b, w: k(f, b) })).filter(({ w: f }) => f !== null && Math.abs(f) >= P), S = this._wagonSpeed, N = O.flatMap(
+    }, k = (f, b) => f.child ? f.w : v(b), O = h.map((f, b) => ({ l: f, i: b, w: k(f, b) })).filter(({ w: f }) => f !== null && Math.abs(f) >= P), L = this._wagonSpeed, N = O.flatMap(
       ({ l: f, i: b, w: M }) => (this._wagonBalls(M, s, f.source) ?? [void 0]).map((A) => ({ l: f, i: b, radius: A?.r, tint: A?.colour }))
     );
     let V = 0;
@@ -2876,7 +2876,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
         const nt = N[T - 1];
         V += M === void 0 ? xi : (nt.radius ?? 0) + M + (nt.i === b ? bs : this._loadTrainGap);
       }
-      return { i: b, radius: M, tint: A, begin: V / S, travel: Ee(f.child ? x(f, b) : w(f, b)) / S };
+      return { i: b, radius: M, tint: A, begin: V / L, travel: Ee(f.child ? x(f, b) : w(f, b)) / L };
     }), W = Math.max(1, ...D.map((f) => f.begin + f.travel)) + yi, K = {
       id: `${s}|${e}`,
       sig: `${N.map((f) => `${f.i}:${f.radius ?? "w"}`).join(",")}|${W.toFixed(3)}`
@@ -2900,7 +2900,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
             ${this._wagonLists ? G(x(f, b), f.w, b) : m ? this._feedTrain(x(f, b), f.w ?? 0, s, f.source) : $}
             <g opacity=${A ? 0.45 : 0.85} class="tap" data-entity=${f.entity}>
               ${this._nameBox(f.name, M, s, Y, 12)}
-              ${this._valueCell(_t + this._lx - dt, M + 1, dt, n - 4, s, L(f.w, this._loc), 9, "power")}
+              ${this._valueCell(_t + this._lx - dt, M + 1, dt, n - 4, s, S(f.w, this._loc), 9, "power")}
             </g>
             ${this._tap(f.today, this._valueCell(it + this._lx - pt, M + 1, pt, n - 4, s, I(this._today(f.today), this._loc), 8.5, "energy"))}`;
       }
@@ -2912,7 +2912,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
             <g class="more" opacity=${f.more.power !== null && A ? 0.55 : 1} @click=${() => this._toggleList(ct)}>
               <rect x=${F + this._lx - 8} y=${M} width=${it + this._lx - (F + this._lx) + 8} height=${n} fill="transparent" />
               <text x=${F + this._lx + 2} y=${M + n * 0.62} class="small" fill=${s}>${f.name}</text>
-              ${f.more.power !== null ? this._valueCell(_t + this._lx - dt, M + 1, dt, n - 4, s, L(f.w, this._loc), 9, "power") : $}
+              ${f.more.power !== null ? this._valueCell(_t + this._lx - dt, M + 1, dt, n - 4, s, S(f.w, this._loc), 9, "power") : $}
               ${f.more.today !== null ? this._valueCell(it + this._lx - pt, M + 1, pt, n - 4, s, I(f.more.today, this._loc), 8.5, "energy") : $}
             </g>`;
       }
@@ -2921,7 +2921,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
           ${T}
           <g opacity=${A ? 0.45 : 1} class="tap" data-entity=${f.entity}>
             ${this._nameBox(f.name, M, s, nt)}
-            ${this._valueCell(_t + this._lx - dt, M + 1, dt, n - 4, s, L(f.w, this._loc), 9, "power")}
+            ${this._valueCell(_t + this._lx - dt, M + 1, dt, n - 4, s, S(f.w, this._loc), 9, "power")}
           </g>
           ${this._tap(f.today, this._valueCell(it + this._lx - pt, M + 1, pt, n - 4, s, I(this._today(f.today), this._loc), 8.5, "energy"))}`;
     })}
@@ -2933,7 +2933,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
   }
   /** Name of a load in a rounded box; long names wrap to two smaller lines. */
   _nameBox(t, e, s, n = t, i = 0) {
-    const o = F + this._lx - 2 + i, c = _t + this._lx - dt - 4 - o, { lines: a, small: l } = i ? Se(t, 9, 12) : Se(t, 11, 15);
+    const o = F + this._lx - 2 + i, c = _t + this._lx - dt - 4 - o, { lines: a, small: l } = i ? Le(t, 9, 12) : Le(t, 11, 15);
     return g`<g>
       <title>${n}</title>
       <rect x=${o} y=${e + 1} width=${c} height="18" rx="4" fill="none" stroke=${s} stroke-width="1" />
@@ -2948,8 +2948,8 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
     }, null);
     return g`
       <text x=${ht + this._lx} y=${t} class="small grp" fill=${e}
-        >${St(s, 15)}${s.length > 15 ? g`<title>${s}</title>` : $}</text>
-      <text x=${_t + this._lx - dt / 2} y=${t} text-anchor="middle" class="small grp" fill=${e}>${L(n, this._loc)}</text>
+        >${Lt(s, 15)}${s.length > 15 ? g`<title>${s}</title>` : $}</text>
+      <text x=${_t + this._lx - dt / 2} y=${t} text-anchor="middle" class="small grp" fill=${e}>${S(n, this._loc)}</text>
       <text x=${it + this._lx - pt / 2} y=${t} text-anchor="middle" class="small grp" fill=${e}>${I(o, this._loc)}</text>`;
   }
   /** Total svg height needed for the load lists and the batteries. */
@@ -2975,7 +2975,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
     return g`
       ${this._houseIcon(e)}
       ${n !== null && !this._unmeasuredInList ? g`<text x=${this._houseX + 41} y=${this._houseY + 42} class="tiny">nicht erfasst</text>
-              <text x=${this._houseX + 41} y=${this._houseY + 52} class="tiny val">${L(n, this._loc)}</text>` : $}
+              <text x=${this._houseX + 41} y=${this._houseY + 52} class="tiny val">${S(n, this._loc)}</text>` : $}
       ${this._flow(o, e, c, !0, !1)}
       ${this._houseDots(this._houseIn() ?? o, e, c)}
       ${this._houseJunction(c)}
@@ -2990,7 +2990,7 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
           ${this._loadList(l.loads, l.y0, l.colour)}
         `
     )}
-      ${this._tap(t.entities.home_power, this._box(this._houseX, this._houseY, 70, 26, e, L(c, this._loc), 13))}
+      ${this._tap(t.entities.home_power, this._box(this._houseX, this._houseY, 70, 26, e, S(c, this._loc), 13))}
       ${this._houseLabels(I(this._today(t.home_today), this._loc))}
     `;
   }
@@ -3000,21 +3000,33 @@ const ui = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), _i =
   }
   /** Current grid values: power, direction, price and today's import / export. */
   _gridData() {
-    const t = this._layout, e = this._own("grid_power"), s = (e ?? 0) < -P, n = t.grid.export_price && t.grid.export_price !== t.grid.price ? t.grid.export_price : null, i = s ? n ? Le(this._s(n)) : t.grid.export_price_fixed ?? null : Le(this._s(t.grid.price));
+    const t = this._layout, e = this._own("grid_power"), s = (e ?? 0) < -P, n = t.grid.export_price && t.grid.export_price !== t.grid.price ? t.grid.export_price : null, i = s ? n ? Se(this._s(n)) : t.grid.export_price_fixed ?? null : Se(this._s(t.grid.price));
     return {
       grid: e,
       exporting: s,
       cents: i,
       label: e === null ? "" : e > P ? "Bezug" : s ? "Einspeisung" : "",
-      power: L(e === null ? null : Math.abs(e), this._loc),
+      power: S(e === null ? null : Math.abs(e), this._loc),
       imp: this._today(t.grid.import_today),
       exp: this._today(t.grid.export_today)
     };
   }
+  /** Shares of PV, batteries and grid in what the house net gets right now. */
+  _houseShares() {
+    const t = (this._layout?.batteries ?? []).filter((e) => !e.backup_only).reduce((e, s) => e + Math.max(0, -(Q(this._s(s.power)) ?? 0)), 0);
+    return Wn(this._own("solar_power"), t, this._own("grid_power"));
+  }
+  /** Colour of what goes into the grid: power fed in comes from PV or the batteries,
+   *  never from the grid itself – the larger of the two shares wins. */
+  _exportColour() {
+    const [t, e] = this._houseShares();
+    return e > t ? this._c.battery : this._c.solar;
+  }
   _grid() {
-    const t = this._c.grid, { grid: e, exporting: s, cents: n, label: i, power: o, imp: c, exp: a } = this._gridData();
+    const t = this._c.grid, { grid: e, exporting: s, cents: n, label: i, power: o, imp: c, exp: a } = this._gridData(), l = `M ${this._invX} ${this._invY + 42} H 84`;
     return g`
-      ${this._flow(`M ${this._invX} ${this._invY + 42} H 84`, t, e, s)}
+      ${this._flow(l, t, e, s, !1)}
+      ${this._dot(l, s ? this._exportColour() : t, e, s)}
       ${this._tap(this._layout.entities.grid_power, g`${this._panel(10, 192, 74, 40, t)}
         <text x="47" y=${n === null ? 217 : 209} text-anchor="middle" class="val" font-size=${this._fs(13)}>${o}</text>`)}
       ${n !== null ? g`<text x="47" y="225" text-anchor="middle" class="tiny" style=${`fill:${this._priceColour(s)}`}>${Ue(n, this._loc)}</text>` : $}
@@ -3173,7 +3185,7 @@ const { I: Ai } = Mn, vs = (r) => r, ks = () => document.createComment(""), Pt =
     }
   }
   return e;
-}, gt = (r, t, e = r) => (r._$AI(t, e), r), Li = {}, Qs = (r, t = Li) => r._$AH = t, Si = (r) => r._$AH, xe = (r) => {
+}, gt = (r, t, e = r) => (r._$AI(t, e), r), Si = {}, Qs = (r, t = Si) => r._$AH = t, Li = (r) => r._$AH, xe = (r) => {
   r._$AR(), r._$AA.remove();
 };
 /**
@@ -3217,7 +3229,7 @@ const Ms = (r, t, e) => {
     return this.dt(r, t, e).values;
   }
   update(r, [t, e, s]) {
-    const n = Si(r), { values: i, keys: o } = this.dt(t, e, s);
+    const n = Li(r), { values: i, keys: o } = this.dt(t, e, s);
     if (!Array.isArray(n)) return this.ut = o, i;
     const c = this.ut ??= [], a = [];
     let l, h, d = 0, _ = n.length - 1, p = 0, m = i.length - 1;
@@ -3742,22 +3754,22 @@ const ro = [
   [1.6, 2.4, -1.8, -1.2],
   [-1.2, -1, 2, 1.4],
   [0.8, 2.2, -2.4, 0.4]
-], Kt = 26, tn = 2.5, ao = 0.7, Bt = 72, lo = 0.6, co = 0.7, en = 5.2, sn = 3.3, ho = 1.6, Ls = { big: en, medium: sn, small: ho }, po = 2 * (2 * sn) + 3 * tn, Ce = 6, nn = 0, ze = 130, Te = ze / Ht.width, uo = import.meta.url.replace(/[^/]*$/, "") + Ht.file, Ss = 0, Jt = 3.5, ye = 44, Qt = 18, re = Ht.face.map(([r, t]) => [Ce + r * Te, nn + t * Te]), Lt = (r, t) => {
+], Kt = 26, tn = 2.5, ao = 0.7, Bt = 72, lo = 0.6, co = 0.7, en = 5.2, sn = 3.3, ho = 1.6, Ss = { big: en, medium: sn, small: ho }, po = 2 * (2 * sn) + 3 * tn, Ce = 6, nn = 0, ze = 130, Te = ze / Ht.width, uo = import.meta.url.replace(/[^/]*$/, "") + Ht.file, Ls = 0, Jt = 3.5, ye = 44, Qt = 18, re = Ht.face.map(([r, t]) => [Ce + r * Te, nn + t * Te]), St = (r, t) => {
   const [e, s, n, i] = re, o = [e[0] + (s[0] - e[0]) * r, e[1] + (s[1] - e[1]) * r], c = [i[0] + (n[0] - i[0]) * r, i[1] + (n[1] - i[1]) * r];
   return [o[0] + (c[0] - o[0]) * t, o[1] + (c[1] - o[1]) * t];
 }, _o = (r) => {
-  const [t, e, , s] = re, n = Math.hypot(e[0] - t[0], e[1] - t[1]), i = Math.hypot(s[0] - t[0], s[1] - t[1]), o = (Ss + Jt) / n, c = (Ss + Jt) / i, a = Jt / n, l = Jt / i, h = (p, m) => [
+  const [t, e, , s] = re, n = Math.hypot(e[0] - t[0], e[1] - t[1]), i = Math.hypot(s[0] - t[0], s[1] - t[1]), o = (Ls + Jt) / n, c = (Ls + Jt) / i, a = Jt / n, l = Jt / i, h = (p, m) => [
     [p, 0.5 - m / 2],
     [0.5 + m / 2, 1 - p]
   ], d = r === 1 ? [[o, 1 - o]] : h(o, a);
   return (r <= 2 ? [[c, 1 - c]] : h(c, l)).flatMap(
     ([p, m]) => d.map(([u, w]) => ({
-      corners: [Lt(u, p), Lt(w, p), Lt(w, m), Lt(u, m)],
-      middle: Lt((u + w) / 2, (p + m) / 2),
+      corners: [St(u, p), St(w, p), St(w, m), St(u, m)],
+      middle: St((u + w) / 2, (p + m) / 2),
       size: [(w - u) * n, (m - p) * i]
     }))
   );
-}, Es = 82, we = [-0.06, 1.06], be = [1.17, 1.62], Ge = (r, t) => Lt(we[0] + (we[1] - we[0]) * r, be[0] + (be[1] - be[0]) * t), on = ([r, t]) => {
+}, Es = 82, we = [-0.06, 1.06], be = [1.17, 1.62], Ge = (r, t) => St(we[0] + (we[1] - we[0]) * r, be[0] + (be[1] - be[0]) * t), on = ([r, t]) => {
   const e = Math.hypot(r, t);
   return [r / e, t / e];
 }, et = Ge(0, 0), ae = Ge(1, 0), le = Ge(0, 1), jt = Math.hypot(ae[0] - et[0], ae[1] - et[1]), ce = Math.hypot(le[0] - et[0], le[1] - et[1]), Pe = on([ae[0] - et[0], ae[1] - et[1]]), Be = on([le[0] - et[0], le[1] - et[1]]), Et = (r, t) => [
@@ -3812,7 +3824,7 @@ const ro = [
   [50, 24],
   [2, 36],
   [54, 36]
-], vo = 10, ko = 122, Mo = 0.7, Ao = 1.084, Os = -2.5, Me = 68, Ns = -4, Is = 104, Rs = 4, mt = 8, Mt = 48, Fs = 1.25, Lo = 30, So = 4, Eo = 3.2, Nt = 15, Ae = 196, he = 0.24, Oe = [250, 116], Ho = import.meta.url.replace(/[^/]*$/, "") + Z.file, se = ([r, t]) => [
+], vo = 10, ko = 122, Mo = 0.7, Ao = 1.084, Os = -2.5, Me = 68, Ns = -4, Is = 104, Rs = 4, mt = 8, Mt = 48, Fs = 1.25, So = 30, Lo = 4, Eo = 3.2, Nt = 15, Ae = 196, he = 0.24, Oe = [250, 116], Ho = import.meta.url.replace(/[^/]*$/, "") + Z.file, se = ([r, t]) => [
   Oe[0] + (r - Z.top[0]) * he,
   Oe[1] + (t - Z.top[1]) * he
 ];
@@ -4000,7 +4012,7 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
     return g`<g transform=${`matrix(${d.toFixed(4)} ${_.toFixed(4)} ${p.toFixed(4)} ${m.toFixed(4)} ${u.toFixed(2)} ${w.toFixed(2)})`}>
       ${this._tap(c.entities.solar_power, g`${this._panel(0, 0, l, h, a)}
         <text x=${l / 2} y=${h / 2 + 4.6} text-anchor="middle" class="val" font-size=${this._fs(13)} font-weight="600"
-          >${L(n, this._loc)}</text>`)}
+          >${S(n, this._loc)}</text>`)}
       ${i !== null ? this._tap(c.solar.today, g`<text x="8" y=${h / 2 + 3} class="small" fill=${a} style=${x}
             >${I(i, this._loc)}</text>`) : $}
       ${o !== null ? this._tap(c.solar.forecast_remaining, g`<text x=${l - 8} y=${h / 2 + 3} text-anchor="end" class="dim" style=${x}
@@ -4175,7 +4187,7 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
   }
   /** The train on path `d`: radius and start time of each ball, travel time and period. */
   _trainOf(t, e) {
-    const s = Xt(e).map((a) => Ls[a]), n = [];
+    const s = Xt(e).map((a) => Ss[a]), n = [];
     let i = 0;
     s.forEach((a, l) => {
       l && (i += s[l - 1] + a + tn), n.push(i / Kt);
@@ -4341,9 +4353,9 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
       <g transform=${`matrix(${d} ${_} ${p} ${m} ${i.toFixed(1)} ${o.toFixed(1)})`}
         style=${a ? "filter: drop-shadow(0 1px 1.5px rgba(0, 6, 15, 0.8))" : $}>
         <text x="0" y=${x} text-anchor="middle" class="val" font-size=${this._fs(u)} font-weight="600"
-          >${L(this._w(s), this._loc)}</text>
+          >${S(this._w(s), this._loc)}</text>
         <text x="0" y=${x + w + 3} text-anchor="middle" class="tiny" style=${`font-size:${this._fs(w)}px`}
-          >${St(this._name(s), c.length === 4 || c.length === 3 ? 16 : 22)}</text>
+          >${Lt(this._name(s), c.length === 4 || c.length === 3 ? 16 : 22)}</text>
       </g>`;
   }
   /** The glass inverter picture, placed by its connectors. */
@@ -4354,7 +4366,7 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
   }
   /** Glass cylinder with a moving liquid level; name, SoC, kWh, power, status inside. */
   _batteryWidget(t, e, s, n, i, o, c, a, l = null) {
-    const h = e - n / 2 + 2, d = e + n / 2 - 2, _ = (d - h) / 2, p = 3.5, m = s + 8, u = s + Bt, w = Math.max(0, Math.min(100, o ?? 0)), x = u + p - (u + p - m) * (w / 100), v = `ef-bat-${Math.round(e)}-${Math.round(s)}`, k = `M ${h} ${m} V ${u} A ${_} ${p} 0 0 0 ${d} ${u} V ${m} A ${_} ${p} 0 0 0 ${h} ${m} Z`, O = i !== null && Math.abs(i) >= P, S = this._lineFlow(t, i), N = S !== null && S > P, V = O ? 3.4 : 5.5, D = S !== null && S < -P, W = n < 54, K = l && o !== null ? I(l * o / 100, this._loc) : "";
+    const h = e - n / 2 + 2, d = e + n / 2 - 2, _ = (d - h) / 2, p = 3.5, m = s + 8, u = s + Bt, w = Math.max(0, Math.min(100, o ?? 0)), x = u + p - (u + p - m) * (w / 100), v = `ef-bat-${Math.round(e)}-${Math.round(s)}`, k = `M ${h} ${m} V ${u} A ${_} ${p} 0 0 0 ${d} ${u} V ${m} A ${_} ${p} 0 0 0 ${h} ${m} Z`, O = i !== null && Math.abs(i) >= P, L = this._lineFlow(t, i), N = L !== null && L > P, V = O ? 3.4 : 5.5, D = L !== null && L < -P, W = n < 54, K = l && o !== null ? I(l * o / 100, this._loc) : "";
     return g`<g>
       <ellipse cx=${e} cy=${u + 4} rx=${_ + 8} ry="6" fill="url(#ef-shadow)" />
       <clipPath id=${v}><path d=${k} /></clipPath>
@@ -4362,18 +4374,18 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
       ${w > 0 ? g`<g clip-path=${`url(#${v})`}>
             ${this._liquid(h, d, x, u + p + 2, a, V)}
           </g>` : $}
-      ${N ? g`<g clip-path=${`url(#${v})`}>${this._splash(e, m, x, _, a, S, s)}</g>` : $}
+      ${N ? g`<g clip-path=${`url(#${v})`}>${this._splash(e, m, x, _, a, L, s)}</g>` : $}
       <path d=${k} fill="url(#ef-tube)" stroke=${X} stroke-opacity="0.55" stroke-width="0.9" />
-      ${D ? this._riseIntoLine(e, u, s, this._c.battery, S) : $}
+      ${D ? this._riseIntoLine(e, u, s, this._c.battery, L) : $}
       <ellipse cx=${e} cy=${m} rx=${_} ry=${p} fill=${a} fill-opacity="0.12" stroke="#e6f6ff" stroke-opacity="0.7"
         stroke-width="0.8" />
       <rect x=${e - 6} y=${s + 3} width="12" height=${m - s - 3} fill=${a} fill-opacity="0.28" stroke=${X}
         stroke-opacity="0.6" stroke-width="0.7" />
       <ellipse cx=${e} cy=${s + 3} rx="6" ry="1.8" fill="#e6f6ff" fill-opacity="0.45" />
-      <text x=${e} y=${s + 20} text-anchor="middle" class="bt" font-size=${this._fs(7.5)}>${St(t, W ? 9 : 11)}</text>
+      <text x=${e} y=${s + 20} text-anchor="middle" class="bt" font-size=${this._fs(7.5)}>${Lt(t, W ? 9 : 11)}</text>
       <text x=${e} y=${s + 33} text-anchor="middle" class="bt" font-size=${this._fs(13)} font-weight="600">${Wt(o, this._loc)}</text>
       <text x=${e} y=${s + 43} text-anchor="middle" class="bt" font-size=${this._fs(8)}>${K}</text>
-      <text x=${e} y=${s + 53} text-anchor="middle" class="bt" font-size=${this._fs(8.5)}>${L(i === null ? null : Math.abs(i), this._loc)}</text>
+      <text x=${e} y=${s + 53} text-anchor="middle" class="bt" font-size=${this._fs(8.5)}>${S(i === null ? null : Math.abs(i), this._loc)}</text>
       <text x=${e} y=${s + 62} text-anchor="middle" class="bt" font-size=${this._fs(7.5)}>${c}</text>
     </g>`;
   }
@@ -4397,7 +4409,7 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
   // load list trains count the power in balls as well, big ones in front
   _wagonBalls(t, e, s) {
     const n = Xt(t), i = e === this._c.backup ? this._tints(n, this._backupShares(s)) : this._tints(n);
-    return n.map((o, c) => ({ r: Ls[o], colour: i[c] }));
+    return n.map((o, c) => ({ r: Ss[o], colour: i[c] }));
   }
   // the house makes up one train for a list: every ball already belongs to
   // one load and turns off at its station (wagons, in the colours of their source)
@@ -4430,11 +4442,6 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
     if (!e?.backup_only) return [0, 1, 0];
     const s = Math.max(this._w(e.charge) ?? 0, 0), n = Math.max(this._w(e.discharge) ?? 0, 0), i = n > 0 ? Math.min(s, n) / n : 0, o = this._houseShares();
     return [o[0] * i, o[1] * i + (1 - i), o[2] * i];
-  }
-  /** Shares of PV, batteries and grid in what the house net gets right now. */
-  _houseShares() {
-    const t = (this._layout?.batteries ?? []).filter((e) => !e.backup_only).reduce((e, s) => e + Math.max(0, -(Q(this._s(s.power)) ?? 0)), 0);
-    return Wn(this._own("solar_power"), t, this._own("grid_power"));
   }
   /** Colours for a train's balls by source shares (PV, battery, grid); default: the house's mix. */
   _tints(t, e = this._houseShares()) {
@@ -4573,7 +4580,7 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
   _grid() {
     const t = this._c.grid;
     this._invX;
-    const { grid: e, exporting: s, cents: n, label: i, power: o, imp: c, exp: a } = this._gridData(), [l, h] = this._gridStart, [d, _] = this._off.grid, [p, m] = this._invAt(Z.left[2]), u = p - d, w = m - _, x = (z) => z.toFixed(1), v = Math.max(h, w) + Cs, k = `M ${x(l)} ${x(h)} Q ${x((l + u) / 2)} ${x(v)} ${x(u)} ${x(w)}`, O = n !== null ? Ue(n, this._loc) : "", S = [
+    const { grid: e, exporting: s, cents: n, label: i, power: o, imp: c, exp: a } = this._gridData(), [l, h] = this._gridStart, [d, _] = this._off.grid, [p, m] = this._invAt(Z.left[2]), u = p - d, w = m - _, x = (z) => z.toFixed(1), v = Math.max(h, w) + Cs, k = `M ${x(l)} ${x(h)} Q ${x((l + u) / 2)} ${x(v)} ${x(u)} ${x(w)}`, O = n !== null ? Ue(n, this._loc) : "", L = [
       // the grid is on the left: import flows right into the house, feed-in left
       { arrow: "→", kwh: c, name: "Bez.", active: i === "Bezug" },
       { arrow: "←", kwh: a, name: "Einsp.", active: i === "Einspeisung" }
@@ -4581,15 +4588,18 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
     this._ctx = [d, _];
     const ot = g`<g transform=${`translate(${d} ${_})`}>
       ${this._pylon(t)}
-      ${this._flow(k, t, e, !s)}
+      ${s ? (
+      // fed-in power comes from PV and the batteries: their colours, never the grid's blue
+      g`${this._flow(k, t, e, !1, !1)}${this._mixedTrain(k, e, !1)}`
+    ) : this._flow(k, t, e, !0)}
       <g transform=${K}>
       ${this._tap(this._layout.entities.grid_power, this._panel(mt, N, Mt, G, t))}
       <text x=${mt + Mt / 2} y=${N + 11} text-anchor="middle" class="val" font-size=${this._fs(11.5)} font-weight="600"
         >${o}</text>
       ${n !== null ? g`<text x=${mt + Mt / 2} y=${N + 19.5} text-anchor="middle" class="price" fill=${this._priceColour(s)}
             style=${`font-size:${this._fs(8.5)}px`}>${O}</text>` : $}
-      ${S.length ? g`<line x1=${mt + 3} x2=${mt + Mt - 3} y1=${U} y2=${U} class="sep" stroke=${t} />` : $}
-      ${S.map(
+      ${L.length ? g`<line x1=${mt + 3} x2=${mt + Mt - 3} y1=${U} y2=${U} class="sep" stroke=${t} />` : $}
+      ${L.map(
       (z, f) => g`<text x=${mt + 3} y=${U + 8 + f * 8.5} class=${z.active ? "val" : "dim"} style=${`font-size:${this._fs(7.8)}px`}
           ><tspan fill=${z.active ? t : $}>${z.arrow}</tspan> ${I(z.kwh, this._loc)}<tspan
           class=${z.active ? "" : "tiny"} style=${`font-size:${this._fs(7.5)}px`} fill=${z.active ? t : $}> ${z.name}</tspan></text>`
@@ -4669,7 +4679,7 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
         surface: [x(p, at), x(m, Yt), x(u, fe), x(w, Ze)].join(" "),
         edge: [x(p, at), x(m, Yt), x(u, fe)].join(" ")
       };
-    }, k = zo.map((Y) => v(Y)), O = a ? 3.4 : 5.5, S = (Y) => g`<animate attributeName="points" dur=${`${O}s`}
+    }, k = zo.map((Y) => v(Y)), O = a ? 3.4 : 5.5, L = (Y) => g`<animate attributeName="points" dur=${`${O}s`}
       repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=${zs}
       values=${[...k, k[0]].map((at) => at[Y]).join(";")} />`, N = `ef-car-${Math.round(t)}`, V = `translate(${It} ${t}) scale(${l.toFixed(5)})`, [D, W] = this._off.car, [K, U] = this._invAt(mo), [G, ot] = h(J.wallboxTop), st = this._gridStart[1] + this._off.grid[1] + Cs, rt = (Math.max(st, U + 8) + this._storeY) / 2 - W, j = (Y) => Y.toFixed(1), z = `M ${j(K - D)} ${j(U - W)} V ${j(rt)} H ${j(G)} V ${j(ot)}`, [f, b] = h(J.powerText), [M, A] = h(J.energyText), T = J.edgeAngle, [nt, ct] = h([(m[0] + u[0]) / 2, (m[1] + u[1]) / 2 - Math.max(_ / 2, 14)]);
     return g`
@@ -4681,16 +4691,16 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
         ${d ? g`<g transform=${V}>
               <clipPath id=${N}><polygon points=${J.tank} /></clipPath>
               <g clip-path=${`url(#${N})`} opacity="0.7">
-                <polygon points=${k[0].body} fill="url(#ef-liquid)">${S("body")}</polygon>
-                <polygon points=${k[0].surface} fill="#c8ffe0" fill-opacity="0.45">${S("surface")}</polygon>
+                <polygon points=${k[0].body} fill="url(#ef-liquid)">${L("body")}</polygon>
+                <polygon points=${k[0].surface} fill="#c8ffe0" fill-opacity="0.45">${L("surface")}</polygon>
                 <polyline points=${k[0].edge} fill="none" stroke="#e9fff3" stroke-opacity="0.85" stroke-width="2.4"
-                  stroke-linejoin="round">${S("edge")}</polyline>
+                  stroke-linejoin="round">${L("edge")}</polyline>
               </g>
             </g>` : $}
         ${i !== null ? g`<text x=${nt.toFixed(1)} y=${ct.toFixed(1)} text-anchor="middle" class="bt" font-size=${this._fs(9)}
               font-weight="600">${Wt(i, this._loc)}</text>` : $}
         <text transform=${`translate(${f.toFixed(1)} ${b.toFixed(1)}) rotate(${T})`} class=${c ? "dim" : "val"}
-          style=${`font-size:${this._fs(11)}px`} font-weight="600">${L(n, this._loc)}</text>
+          style=${`font-size:${this._fs(11)}px`} font-weight="600">${S(n, this._loc)}</text>
         <text transform=${`translate(${M.toFixed(1)} ${A.toFixed(1)}) rotate(${-T})`} class="dim"
           style=${`font-size:${this._fs(11)}px`}>${I(o, this._loc)}</text>
       </g>`;
@@ -4729,7 +4739,7 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
       ${this._panel(e, s, it + this._lx + 3 - e, Nt, n)}
       <text x=${F + this._lx - 6} y=${s + Nt * 0.68} class="small grp" fill=${n}>Gesamt</text>
       <text x=${_t + this._lx - 1} y=${s + Nt * 0.68} text-anchor="end" class="val" style=${`font-size:${this._fs(10)}px`}
-        font-weight="600">${L(t, this._loc)}</text>
+        font-weight="600">${S(t, this._loc)}</text>
       <text x=${it + this._lx - 1} y=${s + Nt * 0.68} text-anchor="end" class="dim" style=${`font-size:${this._fs(9)}px`}
         >${I(i, this._loc)}</text>`);
   }
@@ -4747,12 +4757,12 @@ const It = 6, Rt = 132, Co = import.meta.url.replace(/[^/]*$/, "") + J.file, zo 
     }, null);
     return g`
       <text x=${F + this._lx - 6} y=${t} class="small grp" fill=${e}>${s}</text>
-      <text x=${_t + this._lx - 1} y=${t} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${e}>${L(n, this._loc)}</text>
+      <text x=${_t + this._lx - 1} y=${t} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${e}>${S(n, this._loc)}</text>
       <text x=${it + this._lx - 1} y=${t} text-anchor="end" class="small" style=${`font-size:${this._fs(8)}px`} fill=${e}>${I(o, this._loc)}</text>`;
   }
   /** Line icon chosen from the name, then the name (wrapped if long). */
   _nameBox(t, e, s, n = t, i = 0) {
-    const o = this._rowH, c = 9, a = F + this._lx + i, l = a + c + 3, h = _t + this._lx - Lo - l, { lines: d, small: _ } = Se(t, Math.floor(h / So), Math.floor(h / Eo));
+    const o = this._rowH, c = 9, a = F + this._lx + i, l = a + c + 3, h = _t + this._lx - So - l, { lines: d, small: _ } = Le(t, Math.floor(h / Lo), Math.floor(h / Eo));
     return g`<g>
       <title>${n}</title>
       ${this._line(so(t), a, e + (o - c) / 2, c, s)}

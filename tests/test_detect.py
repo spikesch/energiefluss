@@ -195,3 +195,136 @@ def test_crowded_choices_tick_no_duplicates():
     bats = [c for c in found if c["key"].startswith("battery_")]
     assert [c["default"] for c in bats] == [True, True, True, False]
     assert "vermutlich" in bats[3]["label"]
+
+
+# -- energy dashboard -----------------------------------------------------------------------
+L = detect.EnergyLookup
+
+
+def test_energy_dashboard_with_power_sensors():
+    prefs = {
+        "energy_sources": [
+            {
+                "type": "grid",
+                "stat_energy_from": "sensor.grid_in_kwh",
+                "stat_energy_to": "sensor.grid_out_kwh",
+                "entity_energy_price": "sensor.tibber_price",
+                "number_energy_price_export": 0.082,
+                "power_config": {"stat_rate_inverted": "sensor.grid_w"},
+                "cost_adjustment_day": 0,
+            },
+            {"type": "solar", "stat_energy_from": "sensor.pv1_kwh", "stat_rate": "sensor.pv1_w"},
+            {"type": "solar", "stat_energy_from": "sensor.pv2_kwh", "stat_rate": "sensor.pv2_w"},
+            {
+                "type": "battery",
+                "stat_energy_from": "sensor.bat_out_kwh",
+                "stat_energy_to": "sensor.bat_in_kwh",
+                "stat_rate": "sensor.bat_w",
+                "stat_soc": "sensor.bat_soc",
+                "capacity": 10.0,
+                "name": "Keller",
+            },
+            {
+                "type": "battery",
+                "stat_energy_from": "sensor.z_out_kwh",
+                "stat_energy_to": "sensor.z_in_kwh",
+                "power_config": {"stat_rate_from": "sensor.z_out_w", "stat_rate_to": "sensor.z_in_w"},
+            },
+            {"type": "home", "stat_energy_to": "sensor.home_kwh", "stat_rate": "sensor.home_w"},
+            {"type": "gas", "stat_energy_from": "sensor.gas"},
+        ],
+        "device_consumption": [
+            {"stat_consumption": "sensor.kitchen_kwh", "stat_rate": "sensor.kitchen_w", "name": "Küche"},
+            {"stat_consumption": "sensor.kettle_kwh", "stat_rate": "sensor.kettle_w", "included_in_stat": "sensor.kitchen_kwh"},
+            {"stat_consumption": "sensor.wm_kwh", "stat_rate": "sensor.waschmaschine_w"},
+            {"stat_consumption": "sensor.wb_kwh", "stat_rate": "sensor.easee_w", "name": "Garage"},
+            {"stat_consumption": "sensor.unknown_kwh"},  # no power sensor to be found
+        ],
+    }
+    opts, topics = detect.options_from_energy(prefs, L())
+    assert opts["grid_mode"] == "combined"
+    assert opts["grid_power"] == "sensor.grid_w"
+    assert opts["grid_invert"] is True
+    assert opts["grid_price"] == "sensor.tibber_price"
+    assert opts["grid_export_price_fixed"] == 8.2
+    assert opts["solar_strings"] == ["sensor.pv1_w", "sensor.pv2_w"]
+    # Home Assistant: discharging positive -> Wattrio inverts it
+    assert opts["batteries"] == [
+        {"mode": "combined", "power": "sensor.bat_w", "invert": True, "soc": "sensor.bat_soc", "capacity_kwh": 10.0, "name": "Keller"},
+        {"mode": "split", "discharge_power": "sensor.z_out_w", "charge_power": "sensor.z_in_w"},
+    ]
+    assert opts["home_power"] == "sensor.home_w"
+    assert opts["wallbox_power"] == "sensor.easee_w"
+    assert opts["wallbox_name"] == "Garage"
+    assert opts["fixed_loads"] == ["sensor.kitchen_w", "sensor.kettle_w"]
+    assert opts["flexible_loads"] == ["sensor.waschmaschine_w"]
+    assert opts["load_names"] == {"sensor.kitchen_w": "Küche"}
+    assert opts["load_parents"] == {"sensor.kettle_w": "sensor.kitchen_w"}
+    assert topics == ["battery", "solar", "tariff", "wallbox"]
+
+
+def test_energy_dashboard_counters_only_follow_helpers_and_devices():
+    """Older setups: only kWh counters – the power sensor is found behind them."""
+    prefs = {
+        "energy_sources": [
+            {
+                "type": "grid",
+                "flow_from": [{"stat_energy_from": "sensor.meter_in", "entity_energy_price": None}],
+                "flow_to": [{"stat_energy_to": "sensor.meter_out", "entity_energy_price": "sensor.feed_in"}],
+                "cost_adjustment_day": 0,
+            },
+            # Riemann sum + utility meter on a power sensor
+            {"type": "solar", "stat_energy_from": "sensor.pv_daily"},
+            # an inverter with several power sensors: ambiguous, left out
+            {"type": "solar", "stat_energy_from": "sensor.inverter_total"},
+        ],
+        "device_consumption": [
+            {"stat_consumption": "sensor.plug_energy", "name": "Kühlschrank"},
+            {"stat_consumption": "sensor.sub_energy"},
+            {"stat_consumption": "sensor.lamp_energy", "included_in_stat": "sensor.room_energy"},
+            {"stat_consumption": "sensor.room_energy", "included_in_stat": "sensor.sub_energy"},
+        ],
+    }
+    look = L(
+        device_of={
+            "sensor.meter_in": "meter",
+            "sensor.meter_out": "meter",
+            "sensor.meter_w": "meter",
+            "sensor.inverter_total": "inv",
+            "sensor.inverter_pv_w": "inv",
+            "sensor.inverter_grid_w": "inv",
+            "sensor.plug_energy": "plug",
+            "sensor.plug_w": "plug",
+        },
+        power_sensors={
+            "sensor.meter_w", "sensor.inverter_pv_w", "sensor.inverter_grid_w", "sensor.plug_w",
+            "sensor.pv_w", "sensor.sub_w", "sensor.room_w", "sensor.lamp_w",
+        },
+        source_of={
+            "sensor.pv_daily": "sensor.pv_kwh",
+            "sensor.pv_kwh": "sensor.pv_w",
+            "sensor.sub_energy": "sensor.sub_w",
+            "sensor.room_energy": "sensor.room_w",
+            "sensor.lamp_energy": "sensor.lamp_w",
+        },
+    )
+    opts, topics = detect.options_from_energy(prefs, look)
+    # both counters of one meter with one power sensor: one signed sensor
+    assert opts["grid_mode"] == "combined"
+    assert opts["grid_power"] == "sensor.meter_w"
+    assert opts["grid_export_price"] == "sensor.feed_in"
+    assert "grid_price" not in opts
+    assert opts["solar_strings"] == ["sensor.pv_w"]
+    assert opts["fixed_loads"] == ["sensor.plug_w", "sensor.sub_w", "sensor.lamp_w", "sensor.room_w"]
+    assert opts["load_names"] == {"sensor.plug_w": "Kühlschrank"}
+    # Wattrio knows one level: the lamp goes into the topmost load that measures it
+    assert opts["load_parents"] == {"sensor.lamp_w": "sensor.sub_w", "sensor.room_w": "sensor.sub_w"}
+    assert topics == ["solar"]
+
+
+def test_energy_dashboard_empty():
+    assert not detect.has_energy_config(None)
+    assert not detect.has_energy_config({"energy_sources": [], "device_consumption": []})
+    assert not detect.has_energy_config({"energy_sources": [{"type": "gas", "stat_energy_from": "sensor.gas"}]})
+    assert detect.has_energy_config({"energy_sources": [{"type": "solar", "stat_energy_from": "sensor.pv"}]})
+    assert detect.options_from_energy({"energy_sources": [], "device_consumption": []}, L()) == ({}, [])

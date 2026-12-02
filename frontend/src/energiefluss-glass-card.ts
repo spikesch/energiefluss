@@ -29,7 +29,6 @@ import {
   num,
   pathLength,
   shortName,
-  sourceShares,
   trainBalls,
   type BallKind,
 } from "./format";
@@ -1223,16 +1222,6 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return [house[0] * through, house[1] * through + (1 - through), house[2] * through];
   }
 
-  /** Shares of PV, batteries and grid in what the house net gets right now. */
-  protected _houseShares(): number[] {
-    // every battery that feeds the house counts, even while others charge;
-    // backup-only batteries never feed the house
-    const discharge = (this._layout?.batteries ?? [])
-      .filter((b) => !b.backup_only)
-      .reduce((sum, b) => sum + Math.max(0, -(num(this._s(b.power)) ?? 0)), 0);
-    return sourceShares(this._own("solar_power"), discharge, this._own("grid_power"));
-  }
-
   /** Colours for a train's balls by source shares (PV, battery, grid); default: the house's mix. */
   protected _tints(kinds: BallKind[], shares = this._houseShares()): string[] {
     const palette = [this._c.solar, this._c.battery, this._c.grid];
@@ -1472,7 +1461,10 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     this._ctx = [gx, gy];
     const block = svg`<g transform=${`translate(${gx} ${gy})`}>
       ${this._pylon(c)}
-      ${this._flow(cable, c, grid, !exporting)}
+      ${exporting
+        ? // fed-in power comes from PV and the batteries: their colours, never the grid's blue
+          svg`${this._flow(cable, c, grid, false, false)}${this._mixedTrain(cable, grid, false)}`
+        : this._flow(cable, c, grid, true)}
       <g transform=${tileAt}>
       ${this._tap(this._layout!.entities.grid_power, this._panel(TILE_X, y, TILE_W, h, c))}
       <text x=${TILE_X + TILE_W / 2} y=${y + 11} text-anchor="middle" class="val" font-size=${this._fs(11.5)} font-weight="600"

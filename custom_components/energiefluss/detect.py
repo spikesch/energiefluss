@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 POWER_UNITS = {"W", "kW", "MW"}
@@ -377,3 +377,242 @@ def options_from_choices(found: list[dict[str, Any]], selected: list[str]) -> di
             else:
                 opts[k] = v
     return opts
+
+
+# -- the energy dashboard of Home Assistant ------------------------------------------------
+# Loads whose time of use one can choose (see "Zusatzverbraucher" in the README).
+KW_FLEXIBLE = (
+    r"wasch\w*|washer|washing|trockner|dryer|spül\w*|spuel\w*|geschirr\w*|dishwasher|pool|"
+    r"warmwasser|boiler|heizstab|klima\w*|air.?con\w*"
+)
+ENERGY_MAX_STRINGS = 4  # the glass card's panel has four fields (const.MAX_STRINGS)
+ENERGY_MAX_CHAIN = 3  # power -> Riemann sum -> utility meter
+ENERGY_TOPICS = ("battery", "solar", "tariff", "wallbox")  # same order as const.TOPICS
+
+
+@dataclass
+class EnergyLookup:
+    """What is needed to find the power sensor behind an energy counter."""
+
+    device_of: dict[str, str] = field(default_factory=dict)  # entity -> device id
+    power_sensors: set[str] = field(default_factory=set)
+    source_of: dict[str, str] = field(default_factory=dict)  # helper output -> its only source
+    names: dict[str, str] = field(default_factory=dict)  # entity -> its current name
+    device_names: dict[str, str] = field(default_factory=dict)  # device id -> name
+
+    def power_of(self, energy: Any) -> str | None:
+        """The power sensor an energy counter is built on or sits next to – only if unambiguous."""
+        if not isinstance(energy, str) or not energy:
+            return None
+        chain = [energy]
+        while len(chain) <= ENERGY_MAX_CHAIN and (src := self.source_of.get(chain[-1])) and src not in chain:
+            chain.append(src)
+        for entity in chain:
+            if entity in self.power_sensors:
+                return entity
+        for entity in chain:
+            if device := self.device_of.get(entity):
+                power = [e for e, d in self.device_of.items() if d == device and e in self.power_sensors]
+                # a device with several power sensors (channels, phases, PV + grid) is ambiguous
+                if len(power) == 1:
+                    return power[0]
+        return None
+
+    def device_name(self, entity: str | None) -> str | None:
+        device = self.device_of.get(entity or "")
+        return self.device_names.get(device) if device else None
+
+
+def _text(value: Any) -> str | None:
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _power_config(item: dict[str, Any]) -> dict[str, Any] | None:
+    """A source's own power sensors: {"rate", "inverted"} (one signed) or {"from", "to"} (two)."""
+    cfg = item.get("power_config") if isinstance(item.get("power_config"), dict) else {}
+    if (rate_from := _text(cfg.get("stat_rate_from"))) and (rate_to := _text(cfg.get("stat_rate_to"))):
+        return {"from": rate_from, "to": rate_to}
+    if rate := _text(cfg.get("stat_rate_inverted")):
+        return {"rate": rate, "inverted": True}
+    if rate := _text(cfg.get("stat_rate")) or _text(item.get("stat_rate")):
+        return {"rate": rate, "inverted": False}
+    return None
+
+
+def _grids(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Grid sources in the current format (one entry with import and export)."""
+    out = []
+    for src in sources:
+        if src.get("type") != "grid":
+            continue
+        if "flow_from" not in src and "flow_to" not in src:
+            out.append(src)
+            continue
+        # older format: lists of import and export counters (tariffs), power separately
+        flow_from = [f for f in src.get("flow_from") or [] if isinstance(f, dict)][:1] or [{}]
+        flow_to = [f for f in src.get("flow_to") or [] if isinstance(f, dict)][:1] or [{}]
+        power = [p for p in src.get("power") or [] if isinstance(p, dict)][:1] or [{}]
+        out.append(
+            {
+                "stat_energy_from": flow_from[0].get("stat_energy_from"),
+                "entity_energy_price": flow_from[0].get("entity_energy_price"),
+                "stat_energy_to": flow_to[0].get("stat_energy_to"),
+                "entity_energy_price_export": flow_to[0].get("entity_energy_price"),
+                "number_energy_price_export": flow_to[0].get("number_energy_price"),
+                **{k: power[0][k] for k in ("stat_rate", "power_config") if k in power[0]},
+            }
+        )
+    return out
+
+
+def has_energy_config(prefs: dict[str, Any] | None) -> bool:
+    """Whether the energy dashboard has anything about electricity (not only gas or water)."""
+    prefs = prefs or {}
+    electric = ("grid", "solar", "battery", "home")
+    sources = [s for s in prefs.get("energy_sources") or [] if isinstance(s, dict) and s.get("type") in electric]
+    return bool(sources or prefs.get("device_consumption"))
+
+
+def options_from_energy(prefs: dict[str, Any] | None, look: EnergyLookup) -> tuple[dict[str, Any], list[str]]:
+    """Raw options and the topics (battery, solar, ...) taken from the energy dashboard.
+
+    The energy dashboard counts energy (kWh), Wattrio shows power (W). The power
+    sensors it knows (newer Home Assistant) are taken as they are; otherwise the
+    power sensor behind each counter (helper chain, or the only one of its device).
+    """
+    prefs = prefs or {}
+    sources = [s for s in prefs.get("energy_sources") or [] if isinstance(s, dict)]
+    opts: dict[str, Any] = {}
+    topics: set[str] = set()
+    used: set[str] = set()
+
+    # -- grid: Home Assistant counts import as positive, like Wattrio --------------------
+    for grid in _grids(sources)[:1]:
+        power = _power_config(grid)
+        if power is None:
+            imp = look.power_of(grid.get("stat_energy_from"))
+            exp = look.power_of(grid.get("stat_energy_to"))
+            if imp and exp and imp != exp:
+                power = {"from": imp, "to": exp}
+            elif imp:  # one sensor for both directions (or only the import known)
+                power = {"rate": imp, "inverted": False}
+        if power and "from" in power:
+            opts.update(grid_mode="split", grid_import_power=power["from"], grid_export_power=power["to"])
+            used.update((power["from"], power["to"]))
+        elif power:
+            opts.update(grid_mode="combined", grid_power=power["rate"], grid_invert=power["inverted"])
+            used.add(power["rate"])
+        if price := _text(grid.get("entity_energy_price")):
+            opts["grid_price"] = price
+            topics.add("tariff")
+        if feed_in := _text(grid.get("entity_energy_price_export")):
+            opts["grid_export_price"] = feed_in
+        elif isinstance(fixed := grid.get("number_energy_price_export"), (int, float)) and fixed > 0:
+            opts["grid_export_price_fixed"] = round(fixed * 100, 2)  # EUR/kWh -> ct/kWh
+
+    # -- PV: every solar entry is a string -------------------------------------------
+    strings: list[str] = []
+    for src in sources:
+        if src.get("type") == "solar":
+            power = _power_config(src)
+            entity = power["rate"] if power and "rate" in power else look.power_of(src.get("stat_energy_from"))
+            if entity and entity not in strings and entity not in used:
+                strings.append(entity)
+    if strings:
+        opts["solar_strings"] = strings[:ENERGY_MAX_STRINGS]
+        used.update(strings)
+        topics.add("solar")
+
+    # -- batteries: Home Assistant counts discharging as positive, Wattrio charging ------
+    batteries: list[dict[str, Any]] = []
+    for src in sources:
+        if src.get("type") != "battery" or len(batteries) >= MAX_BATTERIES:
+            continue
+        power = _power_config(src)
+        bat: dict[str, Any] = {}
+        if power and "from" in power:
+            bat.update(mode="split", discharge_power=power["from"], charge_power=power["to"])
+        elif power:
+            bat.update(mode="combined", power=power["rate"], invert=not power["inverted"])
+        else:
+            out = look.power_of(src.get("stat_energy_from"))
+            into = look.power_of(src.get("stat_energy_to"))
+            if out and into and out != into:
+                bat.update(mode="split", discharge_power=out, charge_power=into)
+            elif out or into:
+                # a sensor next to the counters: its sign is unknown, as with the detection
+                bat.update(mode="combined", power=out or into)
+        if soc := _text(src.get("stat_soc")):
+            bat["soc"] = soc
+        if not bat:
+            continue
+        if isinstance(capacity := src.get("capacity"), (int, float)) and capacity > 0:
+            bat["capacity_kwh"] = capacity
+        first = bat.get("power") or bat.get("charge_power") or bat.get("soc")
+        if name := _text(src.get("name")) or look.device_name(first):
+            bat["name"] = name
+        used.update(bat[k] for k in ("power", "charge_power", "discharge_power") if k in bat)
+        batteries.append(bat)
+    if batteries:
+        opts["batteries"] = batteries
+        topics.add("battery")
+
+    # -- measured house consumption ------------------------------------------------
+    for src in sources:
+        if src.get("type") == "home" and (rate := _text(src.get("stat_rate"))):
+            opts["home_power"] = rate
+            used.add(rate)
+            break
+
+    # -- single devices: loads (base load or shiftable), a wallbox ---------------------
+    items = [d for d in prefs.get("device_consumption") or [] if isinstance(d, dict) and _text(d.get("stat_consumption"))]
+    power_of_stat: dict[str, str] = {}
+    for d in items:
+        if entity := _text(d.get("stat_rate")) or look.power_of(d["stat_consumption"]):
+            power_of_stat[d["stat_consumption"]] = entity
+    fixed_loads: list[str] = []
+    flexible_loads: list[str] = []
+    names: dict[str, str] = {}
+    for d in items:
+        entity = power_of_stat.get(d["stat_consumption"])
+        if not entity or entity in used:
+            continue
+        used.add(entity)
+        name = _text(d.get("name"))
+        text = f"{entity} {name or ''} {look.names.get(entity, '')}".lower().replace("_", " ")
+        if "wallbox_power" not in opts and not d.get("included_in_stat") and re.search(KW_WALLBOX, text):
+            opts["wallbox_power"] = entity
+            if name:
+                opts["wallbox_name"] = name
+            topics.add("wallbox")
+            continue
+        (flexible_loads if re.search(KW_FLEXIBLE, text) else fixed_loads).append(entity)
+        if name:
+            names[entity] = name
+    loads = {*fixed_loads, *flexible_loads}
+    # "measured by" in the energy dashboard: Wattrio must not count it twice. Wattrio
+    # knows one level only, so a load goes into its topmost measured ancestor.
+    parent_stat = {
+        d["stat_consumption"]: d["included_in_stat"] for d in items if _text(d.get("included_in_stat"))
+    }
+    parents: dict[str, str] = {}
+    for d in items:
+        child = power_of_stat.get(d["stat_consumption"])
+        if child not in loads:
+            continue
+        stat, seen, top = d["stat_consumption"], set(), None
+        while (stat := parent_stat.get(stat)) and stat not in seen:
+            seen.add(stat)
+            if (parent := power_of_stat.get(stat)) in loads and parent != child:
+                top = parent
+        if top:
+            parents[child] = top
+    if fixed_loads:
+        opts["fixed_loads"] = fixed_loads
+    if flexible_loads:
+        opts["flexible_loads"] = flexible_loads
+    if names:
+        opts["load_names"] = names
+    if parents:
+        opts["load_parents"] = parents
+    return opts, [t for t in ENERGY_TOPICS if t in topics]

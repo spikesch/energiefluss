@@ -2,6 +2,62 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.8.0
+
+**Deutsch**
+
+### ⚡ Start mit den Sensoren des Energie-Dashboards
+
+Wer das Energie-Dashboard von Home Assistant schon eingerichtet hat, fängt mit Wattrio nicht mehr leer an. Der Einrichtungsdialog fragt jetzt zusätzlich: **„Sensoren aus dem Energie-Dashboard übernehmen“** (vorausgewählt). Die Frage erscheint nur, wenn das Energie-Dashboard etwas zum Strom enthält.
+
+Übernommen werden:
+
+- **Netz** – ein Sensor mit Vorzeichen oder getrennte Sensoren für Bezug und Einspeisung, inklusive umgekehrtem Vorzeichen.
+- **Photovoltaik** – jeder Solar-Eintrag wird ein String (höchstens 4).
+- **Akkus** – Leistung (ein Sensor oder getrennt Laden / Entladen), Ladestand, Kapazität und Name. Das Vorzeichen wird auf Wattrios Konvention umgestellt.
+- **Hausverbrauch**, **Strompreis** (z. B. Tibber) und **Einspeisevergütung** – ein fester Betrag wird von €/kWh in ct/kWh umgerechnet.
+- **Einzelne Geräte** – als Verbraucher mit dem Namen aus dem Energie-Dashboard. Die **Wallbox** wird erkannt, verschiebbare Geräte (Waschmaschine, Trockner, Spülmaschine, Pool, Warmwasser, Klima …) landen bei den **Zusatzverbrauchern**, der Rest in der **Grundlast**. „Gemessen von“ wird zu „enthalten in“, damit nichts doppelt zählt.
+
+Das Energie-Dashboard rechnet in Energie (kWh), Wattrio zeigt Leistung (W). Kennt das Energie-Dashboard eigene Leistungssensoren (neuere Home-Assistant-Versionen), nimmt Wattrio diese direkt. Sonst sucht es den Leistungssensor hinter dem Zähler – über Helfer (Riemann-Summe, Verbrauchszähler) oder als einzigen Leistungssensor desselben Geräts. Ist das nicht eindeutig, lässt Wattrio den Eintrag lieber weg, als zu raten. Was das Energie-Dashboard nicht kennt (z. B. die PV-Prognose), ergänzt die bisherige Erkennung. Die Schalter *Batteriespeicher*, *Solarpanele*, *Dynamischer Stromtarif* und *E-Auto / Wallbox* werden passend gesetzt.
+
+Wie gewohnt prüfst du danach Abschnitt für Abschnitt und speicherst.
+
+### 🟡🟢 Einspeisung in den richtigen Farben
+
+Bei Einspeisung flossen bisher blaue Kugeln zum Netz – blau steht aber für Strom *aus* dem Netz. Jetzt zeigen die Kugeln, was tatsächlich eingespeist wird:
+
+- **Glas-Karte:** der Mix aus PV (gelb) und Akku (grün), genauso aufgeteilt wie die Kugeln zum Haus.
+- **Klassische Karte:** die Farbe der größeren Quelle.
+
+Beim Netzbezug bleibt alles blau wie bisher.
+
+**English**
+
+### ⚡ Start with the energy dashboard's sensors
+
+If Home Assistant's energy dashboard is already set up, Wattrio no longer starts empty. The setup dialog now also asks: **"Take over the sensors of the energy dashboard"** (ticked by default). The question only appears if the energy dashboard has something about electricity.
+
+Taken over:
+
+- **Grid** – one signed sensor or separate sensors for import and export, including an inverted sign.
+- **Solar** – every solar entry becomes a string (at most 4).
+- **Batteries** – power (one sensor or separate charge / discharge), state of charge, capacity and name. The sign is converted to Wattrio's convention.
+- **House consumption**, **electricity price** (e.g. Tibber) and **feed-in tariff** – a fixed amount is converted from €/kWh to ct/kWh.
+- **Single devices** – as loads, with the name from the energy dashboard. The **wallbox** is recognised, shiftable devices (washing machine, dryer, dishwasher, pool, hot water, air conditioning …) go to the **controllable loads**, the rest to the **base load**. "Measured by" becomes "contained in", so nothing counts twice.
+
+The energy dashboard works with energy (kWh), Wattrio shows power (W). If the energy dashboard knows its own power sensors (newer Home Assistant versions), Wattrio takes them directly. Otherwise it looks for the power sensor behind the counter – via helpers (Riemann sum, utility meter) or as the only power sensor of the same device. If that is ambiguous, Wattrio leaves the entry out rather than guess. What the energy dashboard does not know (e.g. the PV forecast) is filled in by the existing detection. The switches *battery*, *solar*, *dynamic tariff* and *electric car / wallbox* are set to match.
+
+As usual, you then check and save section by section.
+
+### 🟡🟢 Feed-in in the right colours
+
+When feeding in, blue balls used to flow into the grid – but blue stands for power *from* the grid. Now the balls show what is actually fed in:
+
+- **Glass card:** the mix of PV (yellow) and battery (green), split the same way as the balls to the house.
+- **Classic card:** the colour of the larger source.
+
+When importing from the grid everything stays blue as before.
+
 ## 0.7.10
 
 **Deutsch**

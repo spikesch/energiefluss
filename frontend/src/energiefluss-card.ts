@@ -28,6 +28,7 @@ import {
   lineWidth,
   num,
   shortName,
+  sourceShares,
   watts,
   withoutPowerWord,
   type StateLike,
@@ -1394,11 +1395,30 @@ export class EnergieflussCard extends LitElement {
     };
   }
 
+  /** Shares of PV, batteries and grid in what the house net gets right now. */
+  protected _houseShares(): number[] {
+    // every battery that feeds the house counts, even while others charge;
+    // backup-only batteries never feed the house
+    const discharge = (this._layout?.batteries ?? [])
+      .filter((b) => !b.backup_only)
+      .reduce((sum, b) => sum + Math.max(0, -(num(this._s(b.power)) ?? 0)), 0);
+    return sourceShares(this._own("solar_power"), discharge, this._own("grid_power"));
+  }
+
+  /** Colour of what goes into the grid: power fed in comes from PV or the batteries,
+   *  never from the grid itself – the larger of the two shares wins. */
+  protected _exportColour(): string {
+    const [solar, battery] = this._houseShares();
+    return battery > solar ? this._c.battery : this._c.solar;
+  }
+
   protected _grid(): SVGTemplateResult {
     const c = this._c.grid;
     const { grid, exporting, cents, label, power, imp, exp } = this._gridData();
+    const line = `M ${this._invX} ${this._invY + 42} H 84`;
     return svg`
-      ${this._flow(`M ${this._invX} ${this._invY + 42} H 84`, c, grid, exporting)}
+      ${this._flow(line, c, grid, exporting, false)}
+      ${this._dot(line, exporting ? this._exportColour() : c, grid, exporting)}
       ${this._tap(this._layout!.entities.grid_power, svg`${this._panel(10, 192, 74, 40, c)}
         <text x="47" y=${cents === null ? 217 : 209} text-anchor="middle" class="val" font-size=${this._fs(13)}>${power}</text>`)}
       ${cents !== null

@@ -93,6 +93,8 @@ Die Karten registriert die Integration selbst – eine eigene Lovelace-Ressource
 
 Der Einrichtungsdialog hat nur eine Seite: **Name** der Anlage und vier Schalter – *Batteriespeicher*, *Solarpanele*, *Dynamischer Stromtarif*, *E-Auto / Wallbox*. Für Netz und jedes „Ja“ übernimmt Wattrio die passenden Sensoren, die es selbst findet. Die Grafik läuft damit sofort.
 
+Ist das **Energie-Dashboard** von Home Assistant eingerichtet, fragt der Dialog zusätzlich, ob Wattrio dessen Sensoren übernehmen soll (vorausgewählt). Dann startest du nicht leer: Netz, PV, Akkus (mit Ladestand und Kapazität), Hausverbrauch, Strompreis, Einspeisevergütung und die einzelnen Geräte kommen von dort – bei neueren Home-Assistant-Versionen direkt dessen Leistungssensoren, sonst der Leistungssensor hinter dem jeweiligen Zähler (über Helfer oder das Gerät). „Gemessen von“ wird zu „enthalten in“, Wallbox und verschiebbare Geräte (Waschmaschine, Trockner …) landen gleich an ihrem Platz. Was das Energie-Dashboard nicht kennt, ergänzt die eigene Erkennung.
+
 ## Nach der Installation
 
 **Wattrio** steht in der Seitenleiste (wo, bestimmst du selbst) und öffnet zuerst die Einstellungen, links die Grafik:
@@ -241,6 +243,8 @@ The cards are registered by the integration itself – there is no separate Love
 ## Setup
 
 The setup dialog has a single page: the system's **name** and four switches – *batteries*, *solar panels*, *dynamic tariff*, *electric car / wallbox*. For the grid and every "yes" Wattrio applies the matching sensors it finds itself, so the graphic runs right away.
+
+If Home Assistant's **energy dashboard** is set up, the dialog also asks whether Wattrio should take over its sensors (ticked by default). Then you do not start empty: grid, PV, batteries (with state of charge and capacity), house consumption, electricity price, feed-in tariff and the single devices come from there – with newer Home Assistant versions its power sensors directly, otherwise the power sensor behind each counter (via helpers or the device). "Measured by" becomes "contained in", the wallbox and shiftable devices (washing machine, dryer …) go straight to their place. What the energy dashboard does not know, Wattrio's own detection fills in.
 
 ## After installation
 

@@ -3,9 +3,10 @@
     "step": {
       "user": {
         "title": "Wattrio Energiefluss einrichten",
-        "description": "Gib deiner Anlage einen Namen und sag kurz, was sie hat. Wattrio sucht die passenden Sensoren selbst – prüfen kannst du sie gleich danach Abschnitt für Abschnitt.",
+        "description": "Gib deiner Anlage einen Namen und sag kurz, was sie hat. Wattrio sucht die passenden Sensoren selbst – prüfen kannst du sie gleich danach Abschnitt für Abschnitt. Ist dein Energie-Dashboard eingerichtet, kann Wattrio mit dessen Sensoren starten.",
         "data": {
           "name": "Name der Anlage",
+          "energy_dashboard": "Sensoren aus dem Energie-Dashboard übernehmen",
           "battery": "Batteriespeicher",
           "solar": "Solarpanele",
           "tariff": "Dynamischer Stromtarif (z. B. Tibber)",

@@ -180,7 +180,7 @@ Kurz: Nutzen, ändern und weitergeben ist erlaubt; wer es weitergibt – veränd
 
 # 🇬🇧 English
 
-**Wattrio** – from : the three sources PV, battery and grid that flow yellow, green and blue through the card – is a Home Assistant custom integration with two Lovelace cards:
+**Wattrio** – from three sources, PV, battery and grid, that flow yellow, green and blue through the card – is a Home Assistant custom integration with two Lovelace cards:
 
 - **Wattrio Energiefluss Glas** – a 2.5D glass look: glass tubes, trains of glowing balls whose number shows the power, batteries filled with sloshing liquid, a glass car at the wallbox.
 - **Wattrio Energiefluss Klassik** – the classic, flat look with the same data.

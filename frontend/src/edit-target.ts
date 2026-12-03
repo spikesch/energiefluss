@@ -1,3 +1,5 @@
+// Copyright (C) 2026 spikesch
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Settings mode: which part of the settings belongs to a clicked field of the card.
 //
 // The card only knows entity ids (the configured sensors and the integration's

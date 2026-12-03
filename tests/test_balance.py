@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Split sensors and filling gaps of the energy balance."""
 
 from __future__ import annotations

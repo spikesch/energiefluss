@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Only configured parts get their own sensors."""
 
 from __future__ import annotations

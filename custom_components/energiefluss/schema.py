@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Validation of the instance configuration written by the visual editor."""
 
 from __future__ import annotations

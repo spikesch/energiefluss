@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Once after the setup dialog: say where things are (the sidebar stays as the user keeps it)."""
 
 from __future__ import annotations

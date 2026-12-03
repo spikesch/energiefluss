@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Tests for the pure calculation module (no Home Assistant needed)."""
 
 from __future__ import annotations

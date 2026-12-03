@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Generate dev/config/configuration.yaml with simulated energy sensors.
 
 Sliders (input_number) drive template sensors. The grid sensor is not a

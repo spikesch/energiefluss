@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Which of the integration's own sensors make sense for a configuration.
 
 Only parts that are set up get entities, so a fresh install does not show a long

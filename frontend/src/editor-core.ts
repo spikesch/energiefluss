@@ -1,3 +1,5 @@
+// Copyright (C) 2026 spikesch
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shared editor for an Energiefluss instance: sections to assign sensors, live
 // interpretation of the chosen sensors, validation + saving via websocket.
 // Used by the sidebar panel and by the card's editor in the dashboard dialog.

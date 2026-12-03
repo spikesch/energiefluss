@@ -1,3 +1,5 @@
+// Copyright (C) 2026 spikesch
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Visual editor shown in the dashboard's "edit card" dialog.
 // Top: options of this card (instance, title, animation scale) -> card config.
 // Below: the shared instance editor; its "Anlage speichern" writes straight to

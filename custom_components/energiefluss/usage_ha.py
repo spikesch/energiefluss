@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Collect from Home Assistant where sensors are used (input of usage.py).
 
 Dashboards and the energy preferences are only reachable through internal

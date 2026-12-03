@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Config flow: a name and a few yes/no questions, nothing more.
 
 For every "yes" the best detected sensors are applied straight away, so the card

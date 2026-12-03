@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Where a sensor is used elsewhere and what it is called there."""
 
 from __future__ import annotations

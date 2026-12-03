@@ -1,3 +1,5 @@
+// Copyright (C) 2026 spikesch
+// SPDX-License-Identifier: GPL-3.0-or-later
 // "Wattrio Glas": same data, layout and editor as the classic card, drawn
 // as 2.5D glass: glass slabs, glass tubes with glowing balls running through
 // them, a glass house and pylon and batteries filled with moving liquid.

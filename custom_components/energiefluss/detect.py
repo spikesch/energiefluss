@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Suggest sensors for an Energiefluss instance.
 
 Pure logic (no Home Assistant imports) so it can be unit-tested. The caller

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 <#
 .SYNOPSIS
   Build the card and push the integration to the Energiefluss test HA.

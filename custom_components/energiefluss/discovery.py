@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Collect the sensors of this Home Assistant for the automatic detection."""
 
 from __future__ import annotations

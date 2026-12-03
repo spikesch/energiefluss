@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Hub: watches the configured source entities and keeps a computed snapshot."""
 
 from __future__ import annotations

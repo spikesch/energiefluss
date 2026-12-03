@@ -1,3 +1,5 @@
+// Copyright (C) 2026 spikesch
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Line icons from Tabler Icons (MIT License, https://tabler.io/icons),
 // bundled as raw SVG and drawn as stroked paths in a 24 x 24 box.
 

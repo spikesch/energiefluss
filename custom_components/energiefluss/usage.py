@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Where else is a sensor used, and what is it called there?
 
 Pure logic (no Home Assistant imports) so it can be unit-tested; usage_ha.py

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 spikesch
+// SPDX-License-Identifier: GPL-3.0-or-later
 /// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 
@@ -16,6 +18,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         chunkFileNames: "energiefluss-shared-[hash].js",
+        // the notice stays in what people download (Lit and the icons keep
+        // theirs, see THIRD_PARTY_NOTICES.md)
+        banner:
+          "/*! Wattrio Energiefluss – Copyright (C) 2026 spikesch – GPL-3.0-or-later – https://github.com/spikesch/energiefluss */",
       },
     },
     outDir: "../custom_components/energiefluss/frontend",

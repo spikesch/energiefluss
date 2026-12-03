@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Wattrio (technical name: energiefluss): normalizes energy sensors and ships the power flow cards."""
 
 from __future__ import annotations

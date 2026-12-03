@@ -1,3 +1,6 @@
+# Copyright (C) 2026 spikesch
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Pure calculation logic for Energiefluss.
 
 No Home Assistant imports here, so this module can be unit-tested on its own.

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 spikesch
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Which entities a card shows. Home Assistant hands every card a new `hass`
 // object on each state change anywhere in the house; the cards only redraw
 // when one of these changed.

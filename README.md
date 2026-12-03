@@ -28,7 +28,7 @@
 
 # 🇩🇪 Deutsch
 
-**Wattrio** – aus drei Quellen PV, Akku und Netz, die in der Karte gelb, grün und blau fließen – ist eine Home-Assistant-Integration mit zwei Lovelace-Karten:
+**Wattrio** ist eine Home-Assistant-Integration mit zwei Lovelace-Karten:
 
 - **Wattrio Energiefluss Glas** – 2.5D-Glasoptik: Glasrohre, Züge aus leuchtenden Kugeln, deren Anzahl die Leistung zeigt, Akkus mit schwappender Flüssigkeit, ein Glasauto an der Wallbox.
 - **Wattrio Energiefluss Klassik** – die klassische, flache Darstellung mit denselben Daten.
@@ -180,7 +180,7 @@ Kurz: Nutzen, ändern und weitergeben ist erlaubt; wer es weitergibt – veränd
 
 # 🇬🇧 English
 
-**Wattrio** – from three sources, PV, battery and grid, that flow yellow, green and blue through the card – is a Home Assistant custom integration with two Lovelace cards:
+**Wattrio** is a Home Assistant custom integration with two Lovelace cards:
 
 - **Wattrio Energiefluss Glas** – a 2.5D glass look: glass tubes, trains of glowing balls whose number shows the power, batteries filled with sloshing liquid, a glass car at the wallbox.
 - **Wattrio Energiefluss Klassik** – the classic, flat look with the same data.

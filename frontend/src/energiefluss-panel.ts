@@ -1,5 +1,6 @@
 // Copyright (C) 2026 spikesch
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms (GPL-3.0 section 7 b): see ADDITIONAL-TERMS.md
 // Sidebar page "Wattrio" (top of the sidebar after setup): shows the energy flow
 // card in the chosen look, with no header bar: the card carries the name, a
 // gear in its top left corner opens the shared editor (<energiefluss-editor>)

@@ -1,5 +1,6 @@
 // Copyright (C) 2026 spikesch
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms (GPL-3.0 section 7 b): see ADDITIONAL-TERMS.md
 /// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 
@@ -21,7 +22,7 @@ export default defineConfig({
         // the notice stays in what people download (Lit and the icons keep
         // theirs, see THIRD_PARTY_NOTICES.md)
         banner:
-          "/*! Wattrio Energiefluss – Copyright (C) 2026 spikesch – GPL-3.0-or-later – https://github.com/spikesch/energiefluss */",
+          "/*! Wattrio Energiefluss – Copyright (C) 2026 spikesch – GPL-3.0-or-later with additional terms (section 7 b, see ADDITIONAL-TERMS.md) – Based on Wattrio Energiefluss by spikesch – https://github.com/spikesch/energiefluss */",
       },
     },
     outDir: "../custom_components/energiefluss/frontend",

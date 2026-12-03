@@ -170,7 +170,7 @@ Beide Karten haben im Dialog „Karte bearbeiten“ einen visuellen Editor, der 
 
 ## Lizenz
 
-Copyright (C) 2026 spikesch. Lizenziert unter der **GNU General Public License, Version 3 oder später** – siehe [LICENSE](LICENSE).
+Copyright (C) 2026 spikesch. Lizenziert unter der **GNU General Public License, Version 3 oder später** – siehe [LICENSE](LICENSE) – mit einer zusätzlichen Bedingung nach Abschnitt 7 b: Wer Wattrio oder Teile davon weitergibt, muss den Hinweis „Based on Wattrio Energiefluss by spikesch – https://github.com/spikesch/energiefluss“ erhalten. Siehe [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
 
 Kurz: Nutzen, ändern und weitergeben ist erlaubt; wer es weitergibt – verändert oder nicht – muss es ebenfalls unter der GPL und mit Quellcode weitergeben. Mitgelieferter Fremdcode und Icons behalten ihre eigenen (GPL-kompatiblen) Lizenzen: siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -322,7 +322,7 @@ Both cards have a visual editor in the "edit card" dialog that also edits the in
 
 ## License
 
-Copyright (C) 2026 spikesch. Licensed under the **GNU General Public License, version 3 or later** – see [LICENSE](LICENSE).
+Copyright (C) 2026 spikesch. Licensed under the **GNU General Public License, version 3 or later** – see [LICENSE](LICENSE) – with an additional term under section 7(b): anyone passing on Wattrio or parts of it must keep the attribution "Based on Wattrio Energiefluss by spikesch – https://github.com/spikesch/energiefluss". See [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
 
 In short: you may use, change and share it; if you pass it on – changed or not – you must pass it on under the GPL with its source code. Bundled third-party code and icons keep their own (GPL-compatible) licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

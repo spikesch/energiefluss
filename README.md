@@ -70,8 +70,9 @@ Daneben gibt es **Notstrom-Verbraucher**: Geräte, die direkt am eigenen Ausgang
 - Die Kugelfarben zeigen die Herkunft: **gelb** PV, **grün** Akku, **blau** Netz – für Haus, jeden Verbraucher, die Wallbox und ladende Akkus.
 - Wo Leitungen zusammenlaufen (PV gesamt, Haus, Speicher), münden die Züge in einen wabernden Quecksilbertropfen und verlassen ihn neu gezählt.
 - Akkus und Auto füllen sich mit schwappender Flüssigkeit bis zum Ladestand; beim Laden fallen Tropfen hinein, beim Entladen steigen Blasen in die Leitung.
+- Jeder Akku zeigt, wann er voll oder leer ist („voll in 2:47 h“) – gerechnet mit 70 % der aktuellen Leistung und 30 % des Mittels der letzten 10 Minuten (auch in der klassischen Karte).
 - Die Haus-Box zeigt das Hausnetz ohne Notstrom; eine kleine „Gesamt“-Box über den Verbrauchern zeigt den vollen Verbrauch.
-- Lange Listen zeigen zuerst die größten Tagesverbraucher (8 Grundlast, 3 Zusatz); der Rest steckt in einer Sammelzeile „+ N weitere“ mit Summe, die sich aufklappen lässt.
+- Lange Listen zeigen zuerst die größten Tagesverbraucher (8 Grundlast, 3 Zusatz); der Rest steckt in einer Sammelzeile „+ N weitere“ mit Summe, die sich aufklappen lässt. Die Karte behält dabei ihre Größe, eine lange Liste ragt solange unten über die Karten darunter.
 - Leitungen weichen Akkus automatisch aus; die PV-Strings sitzen auf einem Glas-Solarmodul.
 - Ein Klick auf einen Wert öffnet den zugehörigen Sensor.
 
@@ -221,8 +222,9 @@ In addition there are **backup loads**: devices on a battery's own output (e.g. 
 - Ball colours show where the power comes from: **yellow** PV, **green** battery, **blue** grid – for the house, every load, the wallbox and charging batteries.
 - Where lines meet (PV total, house, storage) the trains run into a wobbling mercury drop and leave it counted anew.
 - Batteries and the car fill with sloshing liquid up to their state of charge; drops fall in while charging, bubbles rise into the line while discharging.
+- Every battery shows when it will be full or empty ("voll in 2:47 h") – worked out with 70 % of the power right now and 30 % of its mean over the last 10 minutes (in the classic card too).
 - The house box shows the house net without backup loads; a small "Gesamt" (total) box above the loads shows the full consumption.
-- Long load lists show the biggest daily consumers first (8 base loads, 3 additional loads); the rest is summed up in a "+ N weitere" row that unfolds on click.
+- Long load lists show the biggest daily consumers first (8 base loads, 3 additional loads); the rest is summed up in a "+ N weitere" row that unfolds on click. The card keeps its size; a long list hangs out over the cards below it while it is open.
 - Lines route around batteries automatically; the PV strings sit on a glass solar panel.
 - Click any value to open its sensor.
 

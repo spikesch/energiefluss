@@ -2,6 +2,38 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.8.1
+
+**Deutsch**
+
+### 🔋 Restzeit an den Akkus
+
+Jeder Akku zeigt jetzt, wie lange er noch braucht: **„voll in 2:47 h“** beim Laden, **„leer in 1:45 h“** beim Entladen – in der Glas- und in der klassischen Karte.
+
+- Gerechnet wird mit **70 % der aktuellen Leistung und 30 % ihres Mittels der letzten 10 Minuten**. So springt die Zeit nicht bei jeder kurzen Spitze, eine anhaltende Änderung zeigt sich aber sofort. Die Minuten vor dem Öffnen der Karte holt Wattrio aus dem Verlauf von Home Assistant.
+- Fährst du mit der Maus über die Zeit, siehst du, mit welcher Leistung gerechnet wurde.
+- Keine Zeit erscheint, wenn der Akku ruht, keine Kapazität eingetragen ist oder es länger als 99 Stunden dauern würde.
+- Gerechnet wird bis 0 % bzw. 100 %; eine Mindestladung, unter die dein Akku nicht entlädt, ist nicht berücksichtigt.
+
+### 📋 Aufklappen ohne Umskalieren
+
+Klappst du in der Glas-Karte eine lange Verbraucherliste auf („+ N weitere“), bleibt die Karte so groß wie sie ist – nichts wird mehr kleiner gerechnet, das Dashboard springt nicht. Was nicht hineinpasst, ragt unten über die Karten darunter, bis du die Liste mit „− weniger“ wieder zuklappst.
+
+**English**
+
+### 🔋 Time left on the batteries
+
+Every battery now shows how long it still needs: **"voll in 2:47 h"** (full in) while charging, **"leer in 1:45 h"** (empty in) while discharging – in the glass and in the classic card.
+
+- It is worked out with **70 % of the power right now and 30 % of its mean over the last 10 minutes**. A short spike does not make the time jump, but a lasting change shows at once. The minutes before the card was opened come from Home Assistant's history.
+- Hover over the time to see the power it was worked out with.
+- No time is shown while the battery rests, without a capacity, or beyond 99 hours.
+- It counts down to 0 % or up to 100 %; a minimum charge your battery keeps is not taken into account.
+
+### 📋 Unfolding without rescaling
+
+When you unfold a long load list in the glass card ("+ N weitere"), the card keeps its size – nothing gets scaled down any more and the dashboard does not jump. What does not fit hangs out over the cards below until you fold the list again with "− weniger".
+
 ## 0.8.0
 
 **Deutsch**

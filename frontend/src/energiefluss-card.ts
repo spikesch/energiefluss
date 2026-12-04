@@ -36,6 +36,7 @@ import {
   withoutPowerWord,
   type StateLike,
 } from "./format";
+import { ETA_WINDOW, batteryEta, fmtDuration, pruneSamples, timeWeightedMean, type PowerSample } from "./battery-eta";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -744,6 +745,69 @@ export class EnergieflussCard extends LitElement {
     return ordered.map((b, i) => ({ ...b, ...slots[i], cx: slots[i].cx + shift, top: slots[i].top + down, index: i }));
   }
 
+  // -- time until a battery is full / empty ----------------------------------
+  /** Recent readings of the battery power sensors, per entity (see _batteryEta). */
+  private _powerLog = new Map<string, PowerSample[]>();
+  /** Power sensors whose last minutes were already asked from the recorder. */
+  private _historyAsked = new Set<string>();
+
+  /**
+   * How long the battery behind `entity` needs until full (charging) or empty
+   * (discharging): 70 % its power now, 30 % its mean of the last 10 minutes.
+   * The card notes every reading it sees; the minutes before it was opened
+   * come from Home Assistant's history once.
+   */
+  protected _batteryEta(entity: string | null | undefined, p: number | null, soc: number | null, capacity: number | null) {
+    if (!entity || p === null) return null;
+    const now = Date.now();
+    const st = this._s(entity) as (StateLike & { last_updated?: string }) | undefined;
+    const since = Date.parse(st?.last_updated ?? "");
+    const t = Number.isFinite(since) ? Math.min(since, now) : now;
+    const log = this._powerLog.get(entity) ?? [];
+    if (!log.some((x) => x.t === t)) log.push({ t, w: p });
+    const kept = pruneSamples(log, now);
+    this._powerLog.set(entity, kept);
+    this._askHistory(entity);
+    return batteryEta(p, timeWeightedMean(kept, now - ETA_WINDOW, now), soc, capacity);
+  }
+
+  /** Readings of the last 10 minutes from the recorder (once per sensor). */
+  private _askHistory(entity: string): void {
+    if (!this.hass || this._historyAsked.has(entity)) return;
+    this._historyAsked.add(entity);
+    const start = new Date(Date.now() - ETA_WINDOW).toISOString();
+    this.hass
+      .callWS<Record<string, { s: string; lu?: number; lc?: number }[]>>({
+        type: "history/history_during_period",
+        start_time: start,
+        entity_ids: [entity],
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      })
+      .then((res) => {
+        const past = (res[entity] ?? [])
+          .map((e) => ({ t: (e.lu ?? e.lc ?? NaN) * 1000, w: parseFloat(e.s) }))
+          .filter((x) => Number.isFinite(x.t) && Number.isFinite(x.w));
+        if (!past.length) return;
+        const log = this._powerLog.get(entity) ?? [];
+        const known = new Set(log.map((x) => x.t));
+        this._powerLog.set(entity, pruneSamples([...log, ...past.filter((x) => !known.has(x.t))], Date.now()));
+        this.requestUpdate();
+      })
+      .catch(() => undefined); // no recorder: the card's own readings only
+  }
+
+  /** "voll in 1:45 h" / "leer in 3:10 h" (shorter for narrow batteries). */
+  protected _etaText(eta: { hours: number; full: boolean }, small: boolean): string {
+    return `${eta.full ? "voll" : "leer"}${small ? "" : " in"} ${fmtDuration(eta.hours, this._loc)}`;
+  }
+
+  /** Tooltip of the time: what it was worked out with. */
+  protected _etaTip(eta: { hours: number; full: boolean; power: number }): string {
+    return `${eta.full ? "Voll" : "Leer"} in etwa ${fmtDuration(eta.hours, this._loc)} · gerechnet mit ${fmtPower(Math.abs(eta.power), this._loc)} (70 % aktuelle Leistung, 30 % Mittel der letzten 10 min)`;
+  }
+
   protected _batteries(): SVGTemplateResult {
     const L = this._layout!;
     const c = this._c.battery;
@@ -779,9 +843,10 @@ export class EnergieflussCard extends LitElement {
         const path = `M ${cx} ${sy + STORE_H} V ${top}`;
         const label = p === null ? "" : p > MIN_FLOW_W ? "lädt" : p < -MIN_FLOW_W ? "entlädt" : "ruht";
         const net = nets[i];
+        const eta = this._batteryEta(b.power, p, s, b.capacity_kwh);
         return svg`
           ${this._flow(path, c, net, (net ?? 0) > 0, !through)}
-          ${this._tap(b.power, this._batteryWidget(b.name, cx, top, w, p, s, label, c, b.capacity_kwh))}
+          ${this._tap(b.power, this._batteryWidget(b.name, cx, top, w, p, s, label, c, b.capacity_kwh, eta))}
         `;
       })}
       ${this._flow(feed, c, total, (total ?? 0) > 0, !through)}
@@ -824,12 +889,14 @@ export class EnergieflussCard extends LitElement {
     label: string,
     c: string,
     _capacity: number | null = null,
+    eta: { hours: number; full: boolean; power: number } | null = null,
   ): SVGTemplateResult {
     const small = w < 54;
     const fill = Math.max(0, Math.min(100, s ?? 0));
     return svg`
       ${this._box(cx - w / 2, top, w, 22, c, fmtPower(p === null ? null : Math.abs(p), this._loc), small ? 10 : 11)}
-      <text x=${cx} y=${top + 32} text-anchor="middle" class="tiny">${label}</text>
+      <text x=${cx} y=${top + 32} text-anchor="middle" class="tiny"
+        >${eta ? svg`${this._etaText(eta, small)}<title>${this._etaTip(eta)}</title>` : label}</text>
       <rect x=${cx - 9} y=${top + 42} width="18" height="32" rx="3" fill="none" stroke=${c} />
       <rect x=${cx - 4} y=${top + 39} width="8" height="3" fill=${c} />
       <rect x=${cx - 7} y=${top + 72 - (28 * fill) / 100} width="14" height=${(28 * fill) / 100} rx="1" fill=${c} fill-opacity="0.7" />
@@ -882,7 +949,7 @@ export class EnergieflussCard extends LitElement {
       // long lists show only the biggest daily consumers until unfolded
       const limit = this._listLimit(title);
       const foldable = limit !== null && loads.length > limit;
-      const expanded = this._expanded.has(title);
+      const expanded = !this._measuringFolded && this._expanded.has(title);
       let shown = loads;
       if (foldable) {
         const today = (l: Load) => this._today(l.today) ?? 0;
@@ -1302,6 +1369,23 @@ export class EnergieflussCard extends LitElement {
       <text x=${(LOAD_X1 + this._lx) - LOAD_EW / 2} y=${y} text-anchor="middle" class="small grp" fill=${colour}>${fmtEnergy(today, this._loc)}</text>`;
   }
 
+  /** While set, _groups() draws every foldable list folded (see _foldedViewH). */
+  private _measuringFolded = false;
+
+  /** Height of the drawing with every list folded. The card keeps this size
+   *  (and so its scale) when a list is unfolded: the longer list hangs out
+   *  below the card for as long as it stays open, over whatever lies below. */
+  protected get _foldedViewH(): number {
+    if (!this._expanded.size) return this._viewH;
+    const was = this._measuringFolded;
+    this._measuringFolded = true;
+    try {
+      return this._viewH;
+    } finally {
+      this._measuringFolded = was;
+    }
+  }
+
   /** Total svg height needed for the load lists and the batteries. */
   protected get _viewH(): number {
     if (!this._layout) return VIEW_H;
@@ -1447,26 +1531,61 @@ export class EnergieflussCard extends LitElement {
       return html`<ha-card><div class="msg">Lade Wattrio …</div></ha-card>`;
     }
     const title = this._config?.title;
+    // the card keeps its folded size; an unfolded list hangs out below it
+    const viewH = this._foldedViewH;
+    const spill = this._viewH - viewH > 0.5 ? this._viewH - viewH : 0;
     return html`
-      <ha-card .header=${title ?? nothing}>
-        <svg viewBox=${`0 0 ${this._viewW} ${this._viewH}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wattrio – Energiefluss"
-          @click=${this._onTap}>
-          ${this._defs()} ${this._solar()} ${this._batteries()} ${this._inverter()} ${this._home()} ${this._grid()}
-          ${this._overlay()} ${this.heading ? this._heading(this.heading) : nothing}
-        </svg>
+      <ha-card class=${spill ? "spilled" : ""} .header=${title ?? nothing}>
+        <div class="stage">
+          <svg viewBox=${`0 0 ${this._viewW} ${viewH}`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wattrio – Energiefluss"
+            @click=${this._onTap}>
+            ${this._defs()} ${this._solar()} ${this._batteries()} ${this._inverter()} ${this._home()} ${this._grid()}
+            ${this._overlay()} ${this.heading ? this._heading(this.heading) : nothing}
+          </svg>
+          ${spill
+            ? html`<div class="spill"><div style=${`aspect-ratio: ${this._viewW} / ${spill.toFixed(1)}`}></div></div>`
+            : nothing}
+        </div>
       </ha-card>
     `;
   }
 
   static styles: CSSResultGroup = css`
     ha-card {
-      padding: 8px;
+      --ef-pad: 8px;
+      padding: var(--ef-pad);
+      position: relative;
+    }
+    /* an unfolded list hangs out below the card: above the cards below it */
+    ha-card.spilled {
+      z-index: 5;
+      overflow: visible;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .stage {
+      position: relative;
     }
     svg {
       width: 100%;
       height: auto;
       display: block;
+      position: relative;
+      z-index: 1;
+      overflow: visible;
       font-family: var(--paper-font-body1_-_font-family, sans-serif);
+    }
+    /* the card's background under the part that hangs out (as wide as the
+       card, its inner div as tall as that part) */
+    .spill {
+      position: absolute;
+      top: 100%;
+      left: calc(-1 * var(--ef-pad));
+      right: calc(-1 * var(--ef-pad));
+      padding: 0 var(--ef-pad) var(--ef-pad);
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      border-radius: 0 0 var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
     }
     .val {
       fill: var(--primary-text-color);

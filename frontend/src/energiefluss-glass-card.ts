@@ -483,6 +483,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   // always (at least) 16:9: when the content is taller, the card gets wider
   // instead and the extra room goes between the centre and the lists.
   // The height does not depend on it, so it is worked out once per render.
+  // It goes by the folded lists: unfolding one keeps the card's size and scale.
   private _dxCache?: number;
   private _dxBusy = false;
   protected get _dx(): number {
@@ -490,7 +491,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     if (this._dxCache === undefined) {
       this._dxBusy = true;
       try {
-        this._dxCache = Math.max(SIDE_HOUSE ? SIDE_MIN_DX : 0, Math.ceil((this._viewH * 16) / 9) - VIEW_W);
+        this._dxCache = Math.max(SIDE_HOUSE ? SIDE_MIN_DX : 0, Math.ceil((this._foldedViewH * 16) / 9) - VIEW_W);
       } finally {
         this._dxBusy = false;
       }
@@ -1106,6 +1107,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     label: string,
     c: string,
     capacity: number | null = null,
+    eta: { hours: number; full: boolean; power: number } | null = null,
   ): SVGTemplateResult {
     const x0 = cx - w / 2 + 2;
     const x1 = cx + w / 2 - 2;
@@ -1150,7 +1152,8 @@ export class EnergieflussGlassCard extends EnergieflussCard {
       <text x=${cx} y=${top + 33} text-anchor="middle" class="bt" font-size=${this._fs(13)} font-weight="600">${fmtPercent(s, this._loc)}</text>
       <text x=${cx} y=${top + 43} text-anchor="middle" class="bt" font-size=${this._fs(8)}>${stored}</text>
       <text x=${cx} y=${top + 53} text-anchor="middle" class="bt" font-size=${this._fs(8.5)}>${fmtPower(p === null ? null : Math.abs(p), this._loc)}</text>
-      <text x=${cx} y=${top + 62} text-anchor="middle" class="bt" font-size=${this._fs(7.5)}>${label}</text>
+      <text x=${cx} y=${top + 62} text-anchor="middle" class="bt" font-size=${this._fs(7.5)}
+        >${eta ? svg`${this._etaText(eta, small)}<title>${this._etaTip(eta)}</title>` : label}</text>
     </g>`;
   }
 
@@ -1773,7 +1776,8 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     EnergieflussCard.styles,
     css`
       ha-card {
-        padding: 10px;
+        --ef-pad: 10px;
+        padding: var(--ef-pad);
         border-radius: 22px;
         border: 1px solid rgba(160, 215, 255, 0.14);
         background:
@@ -1894,6 +1898,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
       }
       .msg {
         color: rgba(214, 236, 255, 0.7);
+      }
+      /* the part of an unfolded list below the card: the card's glass goes on */
+      .spill {
+        left: calc(-1 * var(--ef-pad) - 1px);
+        right: calc(-1 * var(--ef-pad) - 1px);
+        border: 1px solid rgba(160, 215, 255, 0.14);
+        border-top: none;
+        border-radius: 0 0 22px 22px;
+        background: linear-gradient(180deg, #0a2440 0%, #0b2a47 100%);
+        box-shadow: 0 14px 40px rgba(0, 10, 25, 0.55);
       }
     `,
   ];

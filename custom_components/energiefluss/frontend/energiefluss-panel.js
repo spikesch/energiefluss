@@ -1,19 +1,19 @@
-import { i as y, U as _, E as u, C as f, g as m, A as l, b as o, a as w, n as v, r as d } from "./energiefluss-shared-BM6uQ5PP.js";
+import { i as m, U as _, E as u, C as f, g as w, A as h, b as o, a as x, n as y, r as d } from "./energiefluss-shared-BFkzmAN4.js";
 /*! Wattrio Energiefluss – Copyright (C) 2026 spikesch – GPL-3.0-or-later with additional terms (section 7 b, see ADDITIONAL-TERMS.md) – Based on Wattrio Energiefluss by spikesch – https://github.com/spikesch/energiefluss */
-var x = Object.defineProperty, n = (h, s, t, e) => {
-  for (var i = void 0, r = h.length - 1, g; r >= 0; r--)
-    (g = h[r]) && (i = g(s, t, i) || i);
-  return i && x(s, t, i), i;
+var b = Object.defineProperty, n = (l, s, t, e) => {
+  for (var i = void 0, r = l.length - 1, g; r >= 0; r--)
+    (g = l[r]) && (i = g(s, t, i) || i);
+  return i && b(s, t, i), i;
 };
-const b = { glass: "energiefluss-glass-card", classic: "energiefluss-card" }, c = "wattrio-energy-graph-card", C = /wattrio-energy-graph[^/]*\.js/, E = "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z";
-function k(h) {
+const v = "Wattrio Energiefluss", C = { glass: "energiefluss-glass-card", classic: "energiefluss-card" }, c = "wattrio-energy-graph-card", E = /wattrio-energy-graph[^/]*\.js/, k = "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z";
+function L(l) {
   const s = (t) => {
-    const e = h[t];
+    const e = l[t];
     return Array.isArray(e) ? e.length > 0 : !!e;
   };
   return ["solar_strings", "solar_total", "grid_power", "grid_import_power", "grid_export_power", "batteries", "home_power"].some(s);
 }
-const p = class p extends y {
+const p = class p extends m {
   constructor() {
     super(...arguments), this.narrow = !1, this._instances = [], this._loaded = !1, this._look = "glass", this._view = "card", this._options = {}, this._onUpdated = (s) => {
       const t = s.detail?.entry_id;
@@ -38,7 +38,7 @@ const p = class p extends y {
   }
   async _select(s, t) {
     const e = await this.hass.callWS({ type: "energiefluss/get_options", entry_id: s });
-    this._options = e.options ?? {}, this._look = this._options.look === "classic" ? "classic" : "glass", t && (this._view = !k(this._options) || m(this._options) ? "settings" : "card"), this._entryId = s;
+    this._options = e.options ?? {}, this._look = this._options.look === "classic" ? "classic" : "glass", t && (this._view = !L(this._options) || w(this._options) ? "settings" : "card"), this._entryId = s;
   }
   async _toggleView() {
     this._view === "settings" && this._entryId ? (await this._select(this._entryId, !1), this._view = "card") : this._view = "settings";
@@ -47,13 +47,13 @@ const p = class p extends y {
     const t = this.renderRoot.querySelector("#card"), e = `${this._entryId}|${this._look}`;
     t && this._entryId && (t !== this._host || e !== this._cardKey) ? (this._host = t, this._cardKey = e, this._mountCard(t, this._entryId, this._look)) : s.has("hass") && this._card && (this._card.hass = this.hass);
     const i = this.renderRoot.querySelector("#graph");
-    i && this._entryId && (i !== this._graphHost || this._entryId !== this._graphKey) ? (this._graphHost = i, this._graphKey = this._entryId, this._mountGraph(i, this._entryId)) : s.has("hass") && this._graph && (this._graph.hass = this.hass), this._card && (this._card.editMode = this._view === "settings", this._card.heading = this._view === "settings" ? void 0 : "Wattrio");
+    i && this._entryId && (i !== this._graphHost || this._entryId !== this._graphKey) ? (this._graphHost = i, this._graphKey = this._entryId, this._mountGraph(i, this._entryId)) : s.has("hass") && this._graph && (this._graph.hass = this.hass), this._card && (this._card.editMode = this._view === "settings", this._card.heading = this._view === "settings" ? void 0 : v);
   }
   async _mountCard(s, t, e) {
-    const i = b[e];
+    const i = C[e];
     await customElements.whenDefined(i);
     const r = document.createElement(i);
-    r.setConfig({ type: `custom:${i}`, entry_id: t }), r.hass = this.hass, r.editMode = this._view === "settings", r.heading = this._view === "settings" ? void 0 : "Wattrio", s.replaceChildren(r), this._card = r;
+    r.setConfig({ type: `custom:${i}`, entry_id: t }), r.hass = this.hass, r.editMode = this._view === "settings", r.heading = this._view === "settings" ? void 0 : v, s.replaceChildren(r), this._card = r;
   }
   /** The extension's module comes with the dashboards (a Lovelace resource), not
    *  with this page: when it is not loaded yet, load it from the resource list.
@@ -61,7 +61,7 @@ const p = class p extends y {
   async _graphDefined() {
     if (customElements.get(c)) return !0;
     try {
-      const t = (await this.hass.callWS({ type: "lovelace/resources" })).find((e) => C.test(e.url));
+      const t = (await this.hass.callWS({ type: "lovelace/resources" })).find((e) => E.test(e.url));
       return t ? (await import(
         /* @vite-ignore */
         t.url
@@ -77,15 +77,15 @@ const p = class p extends y {
   }
   render() {
     const s = this._view === "settings", t = o`<div class="controls">
-      ${this.narrow ? o`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : l}
+      ${this.narrow ? o`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>` : h}
       ${this._entryId && !s && this.hass?.user?.is_admin !== !1 ? o`<button class="gear" data-tip="Einstellungen" aria-label="Einstellungen" @click=${() => void this._toggleView()}>
-            <svg viewBox="0 0 24 24"><path d=${E} /></svg>
-          </button>` : l}
+            <svg viewBox="0 0 24 24"><path d=${k} /></svg>
+          </button>` : h}
       ${this._instances.length > 1 ? o`<select @change=${(e) => void this._select(e.target.value, !0)}>
             ${this._instances.map(
       (e) => o`<option value=${e.entry_id} ?selected=${e.entry_id === this._entryId}>${e.title}</option>`
     )}
-          </select>` : l}
+          </select>` : h}
     </div>`;
     return this._loaded ? this._entryId ? s ? o`
       <div class="content ${this.narrow ? "narrow" : ""}">
@@ -102,7 +102,7 @@ const p = class p extends y {
       </div></div>` : o`<div class="view">${t}<div class="empty">Lade Wattrio …</div></div>`;
   }
 };
-p.styles = w`
+p.styles = x`
     :host {
       display: block;
       min-height: 100vh;
@@ -232,10 +232,10 @@ p.styles = w`
   `;
 let a = p;
 n([
-  v({ attribute: !1 })
+  y({ attribute: !1 })
 ], a.prototype, "hass");
 n([
-  v({ type: Boolean })
+  y({ type: Boolean })
 ], a.prototype, "narrow");
 n([
   d()

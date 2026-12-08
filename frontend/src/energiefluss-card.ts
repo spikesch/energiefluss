@@ -644,7 +644,7 @@ export class EnergieflussCard extends LitElement {
 
   /** The page's name in the card (see `heading`): above the PV symbol, clear of the house. */
   protected _heading(text: string): SVGTemplateResult {
-    return svg`<text x="190" y="16" text-anchor="middle" class="lbl" style="font-size:13px;font-weight:600;letter-spacing:1px;opacity:0.5"
+    return svg`<text x="190" y="16" text-anchor="middle" class="lbl" style="font-size:11px;font-weight:600;letter-spacing:1px;opacity:0.5"
       >${text}</text>`;
   }
 

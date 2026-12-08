@@ -2582,7 +2582,7 @@ const wi = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), bi =
   }
   /** The page's name in the card (see `heading`): above the PV symbol, clear of the house. */
   _heading(t) {
-    return f`<text x="190" y="16" text-anchor="middle" class="lbl" style="font-size:13px;font-weight:600;letter-spacing:1px;opacity:0.5"
+    return f`<text x="190" y="16" text-anchor="middle" class="lbl" style="font-size:11px;font-weight:600;letter-spacing:1px;opacity:0.5"
       >${t}</text>`;
   }
   /** Drawn last, on top of everything (nothing in the classic look). */
@@ -4413,7 +4413,7 @@ const It = 6, Rt = 132, Ro = import.meta.url.replace(/[^/]*$/, "") + J.file, Fo 
    * left of the house symbol if that stands there.
    */
   _heading(t) {
-    const e = this._fs(19), s = t.length * e * 0.36, n = Math.min(this._viewW / 2, this._houseX + 10 - s - 6);
+    const e = this._fs(16), s = t.length * e * 0.36, n = Math.min(this._viewW / 2, this._houseX + 10 - s - 6);
     return f`<text x=${n.toFixed(1)} y=${(e + 4).toFixed(1)} text-anchor="middle" class="heading"
       font-size=${e} font-weight="700" letter-spacing="1.2">${t}</text>`;
   }

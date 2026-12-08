@@ -32,6 +32,9 @@ interface EntryOptions {
   options: Record<string, unknown>;
 }
 
+/** The name in glass letters at the top of the card on this page. */
+const HEADING = "Wattrio Energiefluss";
+
 const TAGS: Record<Look, string> = { glass: "energiefluss-glass-card", classic: "energiefluss-card" };
 
 // Optional extension "Wattrio Energy Graph" (own repository): when it is
@@ -154,7 +157,7 @@ export class EnergieflussPanel extends LitElement {
     }
     if (this._card) {
       this._card.editMode = this._view === "settings";
-      this._card.heading = this._view === "settings" ? undefined : "Wattrio";
+      this._card.heading = this._view === "settings" ? undefined : HEADING;
     }
   }
 
@@ -167,7 +170,7 @@ export class EnergieflussPanel extends LitElement {
     card.editMode = this._view === "settings";
     // the page has no header bar: the card carries the name (not in the
     // settings, where it is only the preview)
-    card.heading = this._view === "settings" ? undefined : "Wattrio";
+    card.heading = this._view === "settings" ? undefined : HEADING;
     host.replaceChildren(card);
     this._card = card;
   }

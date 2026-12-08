@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.8.4
+
+**Deutsch**
+
+### ✨ Schriftzug „Wattrio Energiefluss“
+
+Die Wattrio-Seite schreibt jetzt **„Wattrio Energiefluss“** in Glasbuchstaben in die Karte, eine Stufe kleiner als bisher.
+
+**English**
+
+### ✨ Wordmark "Wattrio Energiefluss"
+
+The Wattrio page now writes **"Wattrio Energiefluss"** in glass letters into the card, one step smaller than before.
+
 ## 0.8.3
 
 **Deutsch**

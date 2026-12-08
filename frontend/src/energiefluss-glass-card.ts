@@ -1003,7 +1003,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
    * left of the house symbol if that stands there.
    */
   protected _heading(text: string): SVGTemplateResult {
-    const size = this._fs(19);
+    const size = this._fs(16);
     const half = text.length * size * 0.36; // about half its width
     const x = Math.min(this._viewW / 2, this._houseX + 10 - half - 6);
     return svg`<text x=${x.toFixed(1)} y=${(size + 4).toFixed(1)} text-anchor="middle" class="heading"

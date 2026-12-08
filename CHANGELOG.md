@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.8.2
+
+**Deutsch**
+
+### 📈 Platz für den Energy Graph
+
+Ist die optionale Karte **Wattrio Energy Graph** als Dashboard-Ressource installiert, zeigt die Wattrio-Seite sie unter dem Energiefluss – mit den Akkus, der PV, dem Netzbezug und dem Strompreis dieser Anlage. Ohne die Erweiterung ändert sich nichts.
+
+**English**
+
+### 📈 Room for the Energy Graph
+
+When the optional card **Wattrio Energy Graph** is installed as a dashboard resource, the Wattrio page shows it below the energy flow – with this installation's batteries, PV, grid import and electricity price. Without the extension nothing changes.
+
 ## 0.8.1
 
 **Deutsch**

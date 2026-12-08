@@ -34,6 +34,16 @@ interface EntryOptions {
 
 const TAGS: Record<Look, string> = { glass: "energiefluss-glass-card", classic: "energiefluss-card" };
 
+// Optional extension "Wattrio Energy Graph" (own repository): when it is
+// installed as a dashboard resource, the page shows it below the card.
+const GRAPH_TAG = "wattrio-energy-graph-card";
+const GRAPH_FILE = /wattrio-energy-graph[^/]*\.js/;
+
+interface GraphElement extends HTMLElement {
+  hass?: Hass;
+  setConfig(config: Record<string, unknown>): void;
+}
+
 // mdi icon (Material Design Icons, Apache 2.0): cog
 const ICON_COG =
   "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z";
@@ -60,6 +70,9 @@ export class EnergieflussPanel extends LitElement {
   private _card?: CardElement;
   private _host?: Element;
   private _cardKey?: string;
+  private _graph?: GraphElement;
+  private _graphHost?: Element;
+  private _graphKey?: string;
 
   // the look is switched in the settings (Allgemein): follow it
   private _onUpdated = (ev: Event): void => {
@@ -131,6 +144,14 @@ export class EnergieflussPanel extends LitElement {
     } else if (changed.has("hass") && this._card) {
       this._card.hass = this.hass;
     }
+    const graphHost = this.renderRoot.querySelector("#graph");
+    if (graphHost && this._entryId && (graphHost !== this._graphHost || this._entryId !== this._graphKey)) {
+      this._graphHost = graphHost;
+      this._graphKey = this._entryId;
+      void this._mountGraph(graphHost, this._entryId);
+    } else if (changed.has("hass") && this._graph) {
+      this._graph.hass = this.hass;
+    }
     if (this._card) {
       this._card.editMode = this._view === "settings";
       this._card.heading = this._view === "settings" ? undefined : "Wattrio";
@@ -149,6 +170,31 @@ export class EnergieflussPanel extends LitElement {
     card.heading = this._view === "settings" ? undefined : "Wattrio";
     host.replaceChildren(card);
     this._card = card;
+  }
+
+  /** The extension's module comes with the dashboards (a Lovelace resource), not
+   *  with this page: when it is not loaded yet, load it from the resource list.
+   *  Not installed: nothing is shown. */
+  private async _graphDefined(): Promise<boolean> {
+    if (customElements.get(GRAPH_TAG)) return true;
+    try {
+      const res = await this.hass!.callWS<{ url: string }[]>({ type: "lovelace/resources" });
+      const found = res.find((r) => GRAPH_FILE.test(r.url));
+      if (!found) return false;
+      await import(/* @vite-ignore */ found.url);
+      return !!customElements.get(GRAPH_TAG);
+    } catch {
+      return false;
+    }
+  }
+
+  private async _mountGraph(host: Element, entryId: string): Promise<void> {
+    if (!(await this._graphDefined()) || host !== this._graphHost) return;
+    const graph = document.createElement(GRAPH_TAG) as GraphElement;
+    graph.setConfig({ theme: "wattrio", wattrio_entry_id: entryId });
+    graph.hass = this.hass;
+    host.replaceChildren(graph);
+    this._graph = graph;
   }
 
   protected render() {
@@ -178,7 +224,7 @@ export class EnergieflussPanel extends LitElement {
       </div></div>`;
     }
     if (!settings) {
-      return html`<div class="view">${controls}<div id="card"></div></div>`;
+      return html`<div class="view">${controls}<div id="card"></div><div id="graph"></div></div>`;
     }
     return html`
       <div class="content ${this.narrow ? "narrow" : ""}">
@@ -277,6 +323,9 @@ export class EnergieflussPanel extends LitElement {
       padding: 16px;
       max-width: 1500px;
       margin: 0 auto;
+    }
+    #graph:not(:empty) {
+      margin-top: 16px;
     }
     .content {
       display: grid;

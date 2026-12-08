@@ -162,6 +162,8 @@ Beide Karten haben im Dialog „Karte bearbeiten“ einen visuellen Editor, der 
 
 **Tipp:** Die Glas-Karte ist breit (16 : 9). In einem *Abschnitte*-Dashboard den Abschnitt über 2–4 Spalten ziehen.
 
+**Optionale Erweiterung:** Ist die Karte *Wattrio Energy Graph* (Strompreis, Akkustände, Netzbezug und PV in einem Grafen) als Dashboard-Ressource installiert, zeigt die Wattrio-Seite sie automatisch unter dem Energiefluss. Ohne sie bleibt die Seite wie gehabt.
+
 ## Haftungsausschluss
 
 - Privates Hobbyprojekt, **ohne Verbindung** zu Home Assistant / Nabu Casa, HACS, Herstellern von Wechselrichtern, Akkus, Wallboxen oder Stromanbietern (z. B. Sunsynk, Tibber, Senec, Zendure, EcoFlow) oder anderen Firmen. Alle Produktnamen und Marken gehören ihren Inhabern.
@@ -314,6 +316,8 @@ flow_style: size                     # optional, classic look: "speed" or "size"
 Both cards have a visual editor in the "edit card" dialog that also edits the integration's sensor setup.
 
 **Tip:** the glass card is wide (16 : 9). In a *sections* dashboard let its section span 2–4 columns.
+
+**Optional extension:** when the card *Wattrio Energy Graph* (electricity price, battery levels, grid import and PV in one graph) is installed as a dashboard resource, the Wattrio page shows it below the energy flow by itself. Without it the page stays as it is.
 
 ## Disclaimer
 

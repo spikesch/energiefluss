@@ -20,6 +20,13 @@
 
 </details>
 
+<details>
+<summary>Mit drei Akkus, einer davon nur für Notstrom / With three batteries, one of them for backup only</summary>
+
+![Wattrio Glas mit drei Akkus](docs/glass-card-3-batteries.png)
+
+</details>
+
 *Screenshots mit simulierten Werten / Screenshots with simulated values.*
 
 ---
@@ -162,7 +169,13 @@ Beide Karten haben im Dialog „Karte bearbeiten“ einen visuellen Editor, der 
 
 **Tipp:** Die Glas-Karte ist breit (16 : 9). In einem *Abschnitte*-Dashboard den Abschnitt über 2–4 Spalten ziehen.
 
-**Optionale Erweiterung:** Ist die Karte *Wattrio Energy Graph* (Strompreis, Akkustände, Netzbezug und PV in einem Grafen) als Dashboard-Ressource installiert, zeigt die Wattrio-Seite sie automatisch unter dem Energiefluss. Ohne sie bleibt die Seite wie gehabt.
+### Optionale Erweiterung: Wattrio Energy Graph
+
+[Wattrio Energy Graph](https://github.com/spikesch/wattrio-energy-graph) ist eine eigene Dashboard-Karte (eigenes Repository, über HACS als *Dashboard* installierbar). Sie zeigt den Strompreis nach Preisstufe, die Akkustände, den Netzbezug je Stunde und die PV-Leistung in einem Grafen; ein Klick auf einen Stundenbalken zeigt, was gekauft wurde, was es ungefähr gekostet hat und wohin es ging.
+
+Ist sie installiert, übernimmt sie Akkus, PV, Netzbezug und Strompreis von Wattrio, und die Wattrio-Seite zeigt sie von selbst unter dem Energiefluss (ab Wattrio 0.8.2). Ohne die Erweiterung bleibt die Seite wie gehabt.
+
+![Wattrio-Seite mit Energy Graph](docs/wattrio-page-energy-graph.png)
 
 ## Haftungsausschluss
 
@@ -317,7 +330,13 @@ Both cards have a visual editor in the "edit card" dialog that also edits the in
 
 **Tip:** the glass card is wide (16 : 9). In a *sections* dashboard let its section span 2–4 columns.
 
-**Optional extension:** when the card *Wattrio Energy Graph* (electricity price, battery levels, grid import and PV in one graph) is installed as a dashboard resource, the Wattrio page shows it below the energy flow by itself. Without it the page stays as it is.
+### Optional extension: Wattrio Energy Graph
+
+[Wattrio Energy Graph](https://github.com/spikesch/wattrio-energy-graph) is a separate dashboard card (own repository, installable through HACS as *Dashboard*). It shows the electricity price by level, the battery levels, hourly grid import and PV power in one graph; clicking an hour's bar shows what was bought, its approximate cost and where it went.
+
+Once installed it takes batteries, PV, grid import and price from Wattrio, and the Wattrio page shows it below the energy flow by itself (Wattrio 0.8.2 and later). Without the extension the page stays as it is.
+
+![Wattrio page with the Energy Graph](docs/wattrio-page-energy-graph.png)
 
 ## Disclaimer
 

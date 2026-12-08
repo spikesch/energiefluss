@@ -3092,7 +3092,8 @@ const wi = (r) => r.reduce((t, e) => t + 1 + (e.children?.length ?? 0), 0), bi =
       exporting: s,
       cents: i,
       label: e === null ? "" : e > B ? "Bezug" : s ? "Einspeisung" : "",
-      power: S(e === null ? null : Math.abs(e), this._loc),
+      // feed-in shows as a negative value ("-1,20 kW"), import and idle as they are
+      power: S(e === null ? null : s ? e : Math.abs(e), this._loc),
       imp: this._today(t.grid.import_today),
       exp: this._today(t.grid.export_today)
     };

@@ -1476,7 +1476,8 @@ export class EnergieflussCard extends LitElement {
       exporting,
       cents,
       label: grid === null ? "" : grid > MIN_FLOW_W ? "Bezug" : exporting ? "Einspeisung" : "",
-      power: fmtPower(grid === null ? null : Math.abs(grid), this._loc),
+      // feed-in shows as a negative value ("-1,20 kW"), import and idle as they are
+      power: fmtPower(grid === null ? null : exporting ? grid : Math.abs(grid), this._loc),
       imp: this._today(L.grid.import_today),
       exp: this._today(L.grid.export_today),
     };

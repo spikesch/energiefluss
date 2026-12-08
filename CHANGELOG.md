@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.8.3
+
+**Deutsch**
+
+### ⚡ Einspeisung mit Minus
+
+Speist die Anlage ins Netz ein, zeigt die Netz-Kachel die Leistung jetzt negativ, z. B. **„-1,20 kW“** – in der Glas- und in der klassischen Karte. Bezug bleibt positiv.
+
+**English**
+
+### ⚡ Feed-in with a minus
+
+While the system feeds into the grid, the grid tile now shows the power as a negative value, e.g. **"-1,20 kW"** – in the glass and in the classic card. Import stays positive.
+
 ## 0.8.2
 
 **Deutsch**

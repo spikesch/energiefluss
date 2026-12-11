@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.9.1
+
+**Deutsch**
+
+### 🌧️ Wetter bewegt sich immer
+
+Die Wetterfigur neben dem Solarmodul schwebt jetzt sichtbar auf und ab, und Regen, Schnee, Hagel und Blitze laufen immer – auch wenn im System „Bewegung reduzieren“ bzw. „Animationen aus“ eingestellt ist (unter Windows oft der Fall). Vorher stand die Szene dann still.
+
+**English**
+
+### 🌧️ Weather always moves
+
+The weather figure beside the solar panel now floats visibly up and down, and rain, snow, hail and lightning always run – also when the system asks to reduce motion or has animations turned off (often the case on Windows). Before, the scene stood still then.
+
 ## 0.9.0
 
 **Deutsch**

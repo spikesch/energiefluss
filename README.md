@@ -166,7 +166,7 @@ flow_style: size                     # optional, klassische Karte: "speed" oder 
 weather_entity: weather.forecast_home  # optional, Glas-Karte: Wetter neben dem Solarmodul (false = aus)
 ```
 
-**Wetter:** Die Glas-Karte zeigt rechts neben dem Solarmodul eine kleine Wetteranimation mit der Temperatur (Sonne, Wolken, Regen, Schnee, Gewitter, Nebel, Wind, nachts der Mond). Welcher Wetterdienst, fragt die Einrichtung (änderbar unter *Einstellungen → Allgemein*): Met.no bringt Home Assistant selbst mit, ein anderer eingerichteter Dienst (z. B. MeteoSchweiz, Open-Meteo, DWD) lässt sich dort wählen. Ohne Wahl nimmt die Karte `weather.forecast_home`, sonst die erste `weather.*`-Entität. Den Ort kennt Home Assistant schon, eine Postleitzahl braucht es nicht. Bei „Bewegung reduzieren“ steht die Animation still.
+**Wetter:** Die Glas-Karte zeigt rechts neben dem Solarmodul eine kleine Wetteranimation mit der Temperatur (Sonne, Wolken, Regen, Schnee, Gewitter, Nebel, Wind, nachts der Mond). Welcher Wetterdienst, fragt die Einrichtung (änderbar unter *Einstellungen → Allgemein*): Met.no bringt Home Assistant selbst mit, ein anderer eingerichteter Dienst (z. B. MeteoSchweiz, Open-Meteo, DWD) lässt sich dort wählen. Ohne Wahl nimmt die Karte `weather.forecast_home`, sonst die erste `weather.*`-Entität. Den Ort kennt Home Assistant schon, eine Postleitzahl braucht es nicht. Die Figur schwebt sanft auf und ab.
 
 Beide Karten haben im Dialog „Karte bearbeiten“ einen visuellen Editor, der auch die Sensoren der Integration bearbeitet.
 
@@ -330,7 +330,7 @@ flow_style: size                     # optional, classic look: "speed" or "size"
 weather_entity: weather.forecast_home  # optional, glass look: weather beside the solar panel (false = off)
 ```
 
-**Weather:** the glass card shows a small weather animation with the temperature right of the solar panel (sun, clouds, rain, snow, thunderstorm, fog, wind, the moon at night). The setup asks which weather service to use (changeable under *settings → general*): Met.no comes with Home Assistant, another service set up there (e.g. MeteoSwiss, Open-Meteo, DWD) can be chosen. Without a choice the card takes `weather.forecast_home`, else the first `weather.*` entity. Home Assistant already knows the location, no postcode needed. With "reduce motion" the animation stands still.
+**Weather:** the glass card shows a small weather animation with the temperature right of the solar panel (sun, clouds, rain, snow, thunderstorm, fog, wind, the moon at night). The setup asks which weather service to use (changeable under *settings → general*): Met.no comes with Home Assistant, another service set up there (e.g. MeteoSwiss, Open-Meteo, DWD) can be chosen. Without a choice the card takes `weather.forecast_home`, else the first `weather.*` entity. Home Assistant already knows the location, no postcode needed. The figure floats gently up and down.
 
 Both cards have a visual editor in the "edit card" dialog that also edits the integration's sensor setup.
 

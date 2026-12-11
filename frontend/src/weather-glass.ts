@@ -4,8 +4,9 @@
 // A small animated weather scene in the glass look, drawn in its own box of
 // BOX_W x BOX_H card units (the falling drops reach a little below it). Each
 // figure is a glass picture from weather-asset.ts if there is one, else glass
-// vectors in the card's style. Only CSS transforms and opacity move, no filters,
-// and everything stands still under "reduce motion".
+// vectors in the card's style. Only CSS transforms and opacity move, no filters.
+// Like the balls in the tubes it always moves (also with "reduce motion" set): the
+// whole scene floats gently up and down, as the figures in the rain app do.
 
 import { css, svg, nothing, type SVGTemplateResult } from "lit";
 import { WEATHER_IMAGES } from "./weather-asset";
@@ -215,6 +216,9 @@ export const weatherDefs = svg`
   </radialGradient>`;
 
 export const weatherStyles = css`
+  .wx {
+    animation: wx-float 4.2s ease-in-out infinite;
+  }
   .wx .wx-drift,
   .wx .wx-spin,
   .wx .wx-pulse,
@@ -237,7 +241,7 @@ export const weatherStyles = css`
   .wx-twinkle {
     animation: wx-twinkle 3.2s ease-in-out infinite;
   }
-  /* standing still ("reduce motion"): a little below the cloud */
+  /* before an animation starts: a little below the cloud */
   .wx-fall,
   .wx-snow {
     transform: translateY(3.5px);
@@ -271,6 +275,10 @@ export const weatherStyles = css`
   }
   .wx-back {
     animation-direction: alternate-reverse;
+  }
+  @keyframes wx-float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(0.6px, -2.2px); }
   }
   @keyframes wx-drift {
     from { transform: translateX(-0.8px); }
@@ -329,10 +337,5 @@ export const weatherStyles = css`
   @keyframes wx-slide {
     from { transform: translateX(-1.8px); }
     to { transform: translateX(1.8px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wx * {
-      animation: none !important;
-    }
   }
 `;

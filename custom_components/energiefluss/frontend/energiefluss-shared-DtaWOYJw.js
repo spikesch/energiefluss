@@ -4098,6 +4098,9 @@ const Do = p`
     <stop offset="0" stop-color="#fff2a8" stop-opacity="0.55" />
     <stop offset="1" stop-color="#ffe066" stop-opacity="0" />
   </radialGradient>`, Go = qt`
+  .wx {
+    animation: wx-float 4.2s ease-in-out infinite;
+  }
   .wx .wx-drift,
   .wx .wx-spin,
   .wx .wx-pulse,
@@ -4120,7 +4123,7 @@ const Do = p`
   .wx-twinkle {
     animation: wx-twinkle 3.2s ease-in-out infinite;
   }
-  /* standing still ("reduce motion"): a little below the cloud */
+  /* before an animation starts: a little below the cloud */
   .wx-fall,
   .wx-snow {
     transform: translateY(3.5px);
@@ -4154,6 +4157,10 @@ const Do = p`
   }
   .wx-back {
     animation-direction: alternate-reverse;
+  }
+  @keyframes wx-float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(0.6px, -2.2px); }
   }
   @keyframes wx-drift {
     from { transform: translateX(-0.8px); }
@@ -4212,11 +4219,6 @@ const Do = p`
   @keyframes wx-slide {
     from { transform: translateX(-1.8px); }
     to { transform: translateX(1.8px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wx * {
-      animation: none !important;
-    }
   }
 `, Ht = {
   file: "solar-glass.png",

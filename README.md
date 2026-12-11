@@ -163,7 +163,10 @@ entry_id: 0123456789abcdef           # optional, nur bei mehreren Instanzen nöt
 title: Energie                       # optional
 max_power: 5000                      # optional, W – Vollausschlag der klassischen Karte
 flow_style: size                     # optional, klassische Karte: "speed" oder "size" (Züge)
+weather_entity: weather.forecast_home  # optional, Glas-Karte: Wetter neben dem Solarmodul (false = aus)
 ```
+
+**Wetter:** Die Glas-Karte zeigt rechts neben dem Solarmodul eine kleine Wetteranimation mit der Temperatur (Sonne, Wolken, Regen, Schnee, Gewitter, Nebel, Wind, nachts der Mond). Welcher Wetterdienst, fragt die Einrichtung (änderbar unter *Einstellungen → Allgemein*): Met.no bringt Home Assistant selbst mit, ein anderer eingerichteter Dienst (z. B. MeteoSchweiz, Open-Meteo, DWD) lässt sich dort wählen. Ohne Wahl nimmt die Karte `weather.forecast_home`, sonst die erste `weather.*`-Entität. Den Ort kennt Home Assistant schon, eine Postleitzahl braucht es nicht. Bei „Bewegung reduzieren“ steht die Animation still.
 
 Beide Karten haben im Dialog „Karte bearbeiten“ einen visuellen Editor, der auch die Sensoren der Integration bearbeitet.
 
@@ -324,7 +327,10 @@ entry_id: 0123456789abcdef           # optional, only needed with several instan
 title: Energie                       # optional
 max_power: 5000                      # optional, W – full scale for the classic look
 flow_style: size                     # optional, classic look: "speed" or "size" (trains)
+weather_entity: weather.forecast_home  # optional, glass look: weather beside the solar panel (false = off)
 ```
+
+**Weather:** the glass card shows a small weather animation with the temperature right of the solar panel (sun, clouds, rain, snow, thunderstorm, fog, wind, the moon at night). The setup asks which weather service to use (changeable under *settings → general*): Met.no comes with Home Assistant, another service set up there (e.g. MeteoSwiss, Open-Meteo, DWD) can be chosen. Without a choice the card takes `weather.forecast_home`, else the first `weather.*` entity. Home Assistant already knows the location, no postcode needed. With "reduce motion" the animation stands still.
 
 Both cards have a visual editor in the "edit card" dialog that also edits the integration's sensor setup.
 
@@ -369,3 +375,4 @@ python -m pytest
 - `dev/docker-compose.yml`, `dev/gen_sim.py`: separates Test-Home-Assistant mit simulierten Sensoren / separate test Home Assistant with simulated sensors.
 - `scripts/deploy.ps1`: baut und lädt per SSH in diese Testinstanz (Einstellungen in `scripts/deploy.local.psd1`, siehe Beispieldatei) / builds and uploads to that test instance over SSH.
 - `dev/glass_assets.py`: macht aus den Glasbildern in `dev/assets` die Karten-Bilder und das Logo / turns the glass pictures in `dev/assets` into the card assets and the logo.
+- `dev/weather_assets.py`: schneidet die Glas-Wetterfiguren aus den Bildern `dev/assets/weather-*.jpg` (Prompt: `dev/assets/weather-prompt.md`) / cuts the glass weather figures out of those sheets. Ohne Bilder zeichnet die Karte die Figuren als Glas-Vektoren / without pictures the card draws them as glass vectors.

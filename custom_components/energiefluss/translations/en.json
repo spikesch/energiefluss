@@ -10,7 +10,11 @@
           "battery": "Battery storage",
           "solar": "Solar panels",
           "tariff": "Dynamic electricity tariff (e.g. Tibber)",
-          "wallbox": "Electric car / wallbox"
+          "wallbox": "Electric car / wallbox",
+          "weather": "Weather beside the solar panel"
+        },
+        "data_description": {
+          "weather": "Met.no comes with Home Assistant. Another weather service (e.g. MeteoSwiss, Open-Meteo, DWD) can be chosen here once it is set up in Home Assistant."
         }
       }
     },

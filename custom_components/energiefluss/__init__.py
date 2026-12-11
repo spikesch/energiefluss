@@ -53,6 +53,7 @@ from .const import (
     CONF_WALLBOX_NAME,
     CONF_WALLBOX_POWER,
     CONF_WALLBOX_SOC,
+    CONF_WEATHER,
     DOMAIN,
     home_today_unique_id,
     total_today_unique_id,
@@ -232,6 +233,8 @@ def _describe(hass: HomeAssistant, entry: EnergieflussConfigEntry) -> dict[str, 
         },
         # own names of loads, shown instead of the sensor's name
         "names": dict(cfg.get(CONF_LOAD_NAMES) or {}),
+        # weather beside the solar panel: entity id, "none", or None (the card picks one)
+        "weather": cfg.get(CONF_WEATHER),
     }
 
 

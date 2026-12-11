@@ -2,6 +2,36 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.9.0
+
+**Deutsch**
+
+### 🌦️ Wetter neben dem Solarmodul
+
+Die Glas-Karte zeigt rechts neben dem Solarmodul das aktuelle Wetter als kleine Glasfigur mit der Temperatur darunter: Sonne, Mond, Wolken, Regen, Starkregen, Schnee, Schneeregen, Hagel, Gewitter, Nebel und Wind. Die Szene bewegt sich – Regen und Schnee fallen, Blitze zucken, die Sonne dreht ihre Strahlen. Bei „Bewegung reduzieren“ steht sie still. Ein Tippen öffnet die Wetterdetails von Home Assistant.
+
+### ⛅ Wetterdienst wählen
+
+Die Einrichtung fragt, welches Wetter die Karte zeigen soll: **Met.no**, das Home Assistant selbst mitbringt, oder einen anderen schon eingerichteten Dienst wie **MeteoSchweiz**, Open-Meteo oder DWD – oder keins. Ändern lässt es sich jederzeit unter *Einstellungen → Allgemein*. Den Ort kennt Home Assistant schon, eine Postleitzahl braucht es nicht. In YAML geht auch `weather_entity: weather.…` (`false` = aus).
+
+### ✨ Schriftzug mittig
+
+Auf der Wattrio-Seite steht „Wattrio Energiefluss“ jetzt mittig zwischen Wetter und Haus.
+
+**English**
+
+### 🌦️ Weather beside the solar panel
+
+The glass card shows the current weather right of the solar panel as a small glass figure with the temperature below: sun, moon, clouds, rain, heavy rain, snow, sleet, hail, thunderstorm, fog and wind. The scene moves – rain and snow fall, lightning flashes, the sun turns its rays. With "reduce motion" it stands still. A tap opens Home Assistant's weather details.
+
+### ⛅ Choose the weather service
+
+The setup asks which weather the card shows: **Met.no**, which comes with Home Assistant, or another service already set up, such as **MeteoSwiss**, Open-Meteo or DWD – or none. It can be changed at any time under *settings → general*. Home Assistant already knows the location, no postcode needed. In YAML, `weather_entity: weather.…` works too (`false` = off).
+
+### ✨ Wordmark centred
+
+On the Wattrio page, "Wattrio Energiefluss" now sits centred between the weather and the house.
+
 ## 0.8.4
 
 **Deutsch**

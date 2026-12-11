@@ -10,7 +10,11 @@
           "battery": "Batteriespeicher",
           "solar": "Solarpanele",
           "tariff": "Dynamischer Stromtarif (z. B. Tibber)",
-          "wallbox": "E-Auto / Wallbox"
+          "wallbox": "E-Auto / Wallbox",
+          "weather": "Wetter neben dem Solarmodul"
+        },
+        "data_description": {
+          "weather": "Met.no bringt Home Assistant selbst mit. Ein anderer Wetterdienst (z. B. MeteoSchweiz, Open-Meteo, DWD) lässt sich hier wählen, sobald er in Home Assistant eingerichtet ist."
         }
       }
     },

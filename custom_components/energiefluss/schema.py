@@ -55,12 +55,14 @@ from .const import (
     CONF_WALLBOX_NAME,
     CONF_WALLBOX_POWER,
     CONF_WALLBOX_SOC,
+    CONF_WEATHER,
     MAX_BACKUP_BATTERIES,
     MAX_BATTERIES,
     MODE_COMBINED,
     MODE_SPLIT,
     PERIOD_MIDNIGHT,
     PERIOD_ROLLING,
+    WEATHER_NONE,
 )
 
 _ENTITY = vol.Any(None, "", cv.entity_id)
@@ -114,6 +116,7 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Optional(CONF_WALLBOX_FLEXIBLE, default=True): cv.boolean,
         vol.Optional(CONF_ENERGY_PERIOD, default=PERIOD_MIDNIGHT): vol.In([PERIOD_MIDNIGHT, PERIOD_ROLLING]),
         vol.Optional(CONF_LOOK, default=LOOK_GLASS): vol.In(LOOKS),
+        vol.Optional(CONF_WEATHER): vol.Any(None, "", WEATHER_NONE, cv.entity_domain("weather")),
         vol.Optional(CONF_TOPICS): vol.Any(None, [vol.In(TOPICS)]),
         vol.Optional(CONF_CHECKED): vol.Any(None, [vol.In(SECTIONS)]),
     },

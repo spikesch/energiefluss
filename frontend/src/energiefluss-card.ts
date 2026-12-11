@@ -55,6 +55,7 @@ interface CardConfig {
   max_power?: number;
   flow_style?: "speed" | "size";
   colours?: Partial<Record<"solar" | "battery" | "grid" | "home" | "flexible" | "backup" | "inverter", string>>;
+  weather_entity?: string | false; // glass look: weather beside the solar panel (false: none)
 }
 
 export interface Load {
@@ -117,6 +118,7 @@ interface Layout {
   wallbox?: { name: string; power: string; soc: string | null; today: string | null; flexible: boolean } | null;
   loads: { fixed: Load[]; flexible: Load[] };
   names?: Record<string, string>; // own names of loads
+  weather?: string | null; // weather beside the solar panel (glass): entity, "none" or not set
 }
 
 /** Visual rows of a load list: every load plus the loads contained in it. */

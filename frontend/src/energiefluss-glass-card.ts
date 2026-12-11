@@ -38,6 +38,8 @@ import {
 import { ICONS, iconFor, type IconName } from "./icons";
 import { CAR_IMAGE } from "./car-asset";
 import { INVERTER_IMAGE } from "./inverter-asset";
+import { pickWeatherEntity, sceneFor, WEATHER_NAMES } from "./weather";
+import { BOX_H as WX_BOX_H, BOX_W as WX_W, weatherDefs, weatherScene, weatherStyles } from "./weather-glass";
 import { SOLAR_IMAGE } from "./solar-asset";
 
 // blue, green and orange; red-orange only for backup
@@ -134,6 +136,13 @@ const SOLAR_Y = 0;
 const SOLAR_W = 130;
 const SOLAR_K = SOLAR_W / SOLAR_IMAGE.width; // card units per picture pixel
 const SOLAR_URL = import.meta.url.replace(/[^/]*$/, "") + SOLAR_IMAGE.file;
+// the weather: in the gap between the panel's top right corner and the page's glass
+// wordmark, a little over the corner (both are glass); placed by hand on the test instance
+const WX_X = 122.9;
+const WX_Y = 0.8;
+const WX_K = 1.23; // scale of the scene (drawn in its own units, see weather-glass.ts)
+const WX_TEMP_GAP = 15; // baseline of the temperature below the scene's box
+const WX_FIGURE_RIGHT = 41; // right edge of a typical figure in the scene's units (its box is wider)
 const PANEL_FRAME = 0; // FACE is already the inner edge of the panel's glass frame
 const LABEL_GAP = 3.5; // air around each label: to the frame and between labels
 const LABEL_W = 44; // nominal label box, only used to pass its middle around
@@ -456,10 +465,62 @@ export class EnergieflussGlassCard extends EnergieflussCard {
   protected _solar(): SVGTemplateResult {
     const [ox, oy] = this._off.pv;
     this._ctx = [ox, oy];
-    const out = svg`<g transform=${`translate(${ox} ${oy})`}>${super._solar()}</g>`;
+    const out = svg`<g transform=${`translate(${ox} ${oy})`}>${super._solar()}${this._weather()}</g>`;
     this._ctx = [0, 0];
     return out;
   }
+  /** The weather entity this card shows beside the panel (see weather.ts): the card's
+   *  own setting first, then the one chosen when setting up Wattrio, else automatic. */
+  private get _weatherEntity(): string | null {
+    if (!this.hass) return null;
+    const chosen = this._layout?.weather;
+    const fromSetup = chosen === "none" ? false : chosen || undefined;
+    return pickWeatherEntity(this._config?.weather_entity ?? fromSetup, this.hass.states);
+  }
+
+  /** Night: the sun is below the horizon (sun.sun), or the weather says so. */
+  private _night(condition: string | undefined): boolean {
+    const s = this.hass?.states["sun.sun"]?.state;
+    return s ? s === "below_horizon" : condition === "clear-night";
+  }
+
+  /** Whether the weather scene is drawn (an entity with a known condition). */
+  private get _weatherShown(): boolean {
+    const id = this._weatherEntity;
+    const condition = id ? this.hass!.states[id]?.state : undefined;
+    return !!id && !!sceneFor(condition, this._night(condition));
+  }
+
+  /** A small animated glass weather scene right of the solar panel, the temperature below it. */
+  private _weather(): SVGTemplateResult {
+    const id = this._weatherEntity;
+    const st = id ? this.hass!.states[id] : undefined;
+    const condition = st?.state;
+    const scene = sceneFor(condition, this._night(condition));
+    if (!id || !scene) return svg``;
+    const a = (st?.attributes ?? {}) as { temperature?: unknown; temperature_unit?: string };
+    const t = typeof a.temperature === "number" ? a.temperature : Number.NaN;
+    const temp = Number.isFinite(t) ? `${Math.round(t).toLocaleString(this._loc)} ${a.temperature_unit ?? "°C"}` : "";
+    const name = WEATHER_NAMES[condition!] ?? condition!;
+    const w = WX_W * WX_K;
+    const tempY = WX_BOX_H * WX_K + WX_TEMP_GAP;
+    return this._tap(id, svg`<g transform=${`translate(${WX_X} ${WX_Y})`}>
+      <rect width=${w} height=${tempY} fill="transparent" />
+      <g transform=${`scale(${WX_K})`}>${weatherScene(scene)}</g>
+      ${temp ? svg`<text x=${w / 2} y=${tempY} text-anchor="middle" class="small">${temp}</text>` : nothing}
+      <title>${temp ? `${name} · ${temp}` : name}</title>
+    </g>`);
+  }
+
+  // redraw when the weather or day/night changes, too
+  protected shouldUpdate(changed: PropertyValues): boolean {
+    if (super.shouldUpdate(changed)) return true;
+    const before = changed.get("hass") as { states: Record<string, unknown> } | undefined;
+    const id = this._weatherEntity;
+    if (!before || !this.hass) return false;
+    return (!!id && before.states[id] !== this.hass.states[id]) || before.states["sun.sun"] !== this.hass.states["sun.sun"];
+  }
+
   protected get _unmeasuredInList(): boolean {
     return true;
   }
@@ -823,6 +884,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
           <stop offset="1" stop-color=${muted(v)} stop-opacity="0" />
         </radialGradient>`,
       )}
+      ${weatherDefs}
     </defs>`;
   }
 
@@ -1000,12 +1062,16 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   /**
    * The page's name in glass letters, top middle: in the middle of the card, or
-   * left of the house symbol if that stands there.
+   * left of the house symbol if that stands there; with the weather beside the
+   * solar panel, halfway between the weather and the house symbol.
    */
   protected _heading(text: string): SVGTemplateResult {
     const size = this._fs(16);
     const half = text.length * size * 0.36; // about half its width
-    const x = Math.min(this._viewW / 2, this._houseX + 10 - half - 6);
+    const houseLeft = this._houseX + 10 + 4 * 0.9; // left wall of the glass house (see _houseIcon)
+    const x = this._weatherShown
+      ? (this._off.pv[0] + WX_X + WX_FIGURE_RIGHT * WX_K + houseLeft) / 2
+      : Math.min(this._viewW / 2, this._houseX + 10 - half - 6);
     return svg`<text x=${x.toFixed(1)} y=${(size + 4).toFixed(1)} text-anchor="middle" class="heading"
       font-size=${size} font-weight="700" letter-spacing="1.2">${text}</text>`;
   }
@@ -1774,6 +1840,7 @@ export class EnergieflussGlassCard extends EnergieflussCard {
 
   static styles = [
     EnergieflussCard.styles,
+    weatherStyles,
     css`
       ha-card {
         --ef-pad: 10px;

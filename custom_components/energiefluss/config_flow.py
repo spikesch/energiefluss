@@ -24,7 +24,13 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import callback
-from homeassistant.helpers.selector import BooleanSelector, TextSelector
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+)
 
 from .const import (
     CONF_BATTERIES,
@@ -32,6 +38,7 @@ from .const import (
     CONF_LOOK,
     CONF_SOLAR_STRINGS,
     CONF_TOPICS,
+    CONF_WEATHER,
     DOMAIN,
     FIRST_SETUP,
     LOOK_GLASS,
@@ -44,6 +51,7 @@ from .const import (
 from .detect import choices, options_from_choices
 from .discovery import describe, energy_options, energy_preferences, suggestions
 from .schema import normalize_options
+from .weather_source import default_weather, weather_choices
 
 CONF_NAME = "name"
 CONF_FROM_ENERGY = "energy_dashboard"
@@ -105,10 +113,13 @@ class EnergieflussConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._energy: dict[str, Any] | None = None
         self._energy_read = False
+        self._weather: list[dict[str, str]] = []
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        german = (self.hass.config.language or "").lower().startswith("de")
         if not self._energy_read:
             self._energy = await energy_preferences(self.hass)
+            self._weather = await weather_choices(self.hass, german)
             self._energy_read = True
         if user_input is not None:
             topics = [t for t in TOPICS if user_input.get(t)]
@@ -116,18 +127,25 @@ class EnergieflussConfigFlow(ConfigFlow, domain=DOMAIN):
             if self._energy and user_input.get(CONF_FROM_ENERGY):
                 energy, energy_topics = energy_options(self.hass, self._energy)
                 topics = [t for t in TOPICS if t in topics or t in energy_topics]
-            german = (self.hass.config.language or "").lower().startswith("de")
             found = choices(suggestions(self.hass), lambda e: describe(self.hass, e), german)
+            options = starting_options(found, topics, energy)
+            if user_input.get(CONF_WEATHER):
+                options[CONF_WEATHER] = user_input[CONF_WEATHER]
             return self.async_create_entry(
                 title=user_input[CONF_NAME].strip() or "Wattrio",
                 data={FIRST_SETUP: True},
-                options=starting_options(found, topics, energy),
+                options=options,
             )
         schema: dict[Any, Any] = {vol.Required(CONF_NAME, default="Wattrio"): TextSelector()}
         if self._energy:
             # only offered when the energy dashboard is set up
             schema[vol.Optional(CONF_FROM_ENERGY, default=True)] = BooleanSelector()
         schema.update({vol.Optional(t, default=False): BooleanSelector() for t in TOPICS})
+        if len(self._weather) > 1:
+            # only asked when there is a weather service to choose (besides "none")
+            schema[vol.Optional(CONF_WEATHER, default=default_weather(self._weather))] = SelectSelector(
+                SelectSelectorConfig(options=self._weather, mode=SelectSelectorMode.DROPDOWN)
+            )
         return self.async_show_form(step_id="user", data_schema=vol.Schema(schema))
 
     @staticmethod

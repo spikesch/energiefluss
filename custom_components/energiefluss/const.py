@@ -112,6 +112,10 @@ CONF_LOOK = "look"
 LOOK_GLASS = "glass"
 LOOK_CLASSIC = "classic"
 LOOKS = (LOOK_GLASS, LOOK_CLASSIC)
+# Weather beside the solar panel (glass look): a weather entity, WEATHER_NONE, or
+# missing (the card picks one by itself)
+CONF_WEATHER = "weather"
+WEATHER_NONE = "none"
 FIRST_SETUP = "first_setup"  # entry.data flag: notify and put Wattrio on top once
 
 # First setup: what the system has (yes/no in the setup dialog) and which

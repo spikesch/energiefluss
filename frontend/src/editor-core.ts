@@ -29,6 +29,8 @@ export interface Hass {
   states: Record<string, StateLike>;
   locale?: { language: string };
   user?: { is_admin: boolean };
+  /** Entity registry entries (Home Assistant's frontend): which integration an entity is from. */
+  entities?: Record<string, { platform?: string }>;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
 }
 
@@ -79,6 +81,8 @@ interface Options {
   /** Settings sections the user already checked and saved. */
   checked?: string[];
   look?: "glass" | "classic";
+  /** Weather beside the solar panel (glass look): a weather entity or "none"; missing: automatic. */
+  weather?: string;
 }
 
 interface Suggestion<T> {
@@ -167,6 +171,48 @@ const SYSTEM_SCHEMA: Schema = [
     },
   },
 ];
+
+// Weather services by integration (Home Assistant's own Met.no first)
+const WEATHER_SOURCES: Record<string, string> = {
+  met: "Met.no – von Home Assistant",
+  open_meteo: "Open-Meteo",
+  swiss_meteo: "MeteoSchweiz", // community integration (HACS)
+  meteoswiss: "MeteoSchweiz",
+  dwd_weather: "DWD",
+  pirateweather: "Pirate Weather",
+  openweathermap: "OpenWeatherMap",
+  accuweather: "AccuWeather",
+};
+const WEATHER_AUTO = "auto"; // shown for "not set": the card picks one by itself
+
+/** The general settings, with a choice of the weather entities there are. */
+const systemSchema = (hass: Hass | undefined): Schema => {
+  const weather = Object.keys(hass?.states ?? {})
+    .filter((id) => id.startsWith("weather."))
+    .map((id) => {
+      const platform = hass?.entities?.[id]?.platform ?? "";
+      const name = String(hass?.states[id]?.attributes?.friendly_name ?? id);
+      const source = WEATHER_SOURCES[platform] ?? platform;
+      return { value: id, label: source ? `${source}: ${name}` : name, own: platform === "met" };
+    })
+    .sort((a, b) => Number(b.own) - Number(a.own) || a.label.localeCompare(b.label));
+  return [
+    ...SYSTEM_SCHEMA,
+    {
+      name: "weather",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: [
+            { value: WEATHER_AUTO, label: "Automatisch (Met.no von Home Assistant, sonst der erste)" },
+            ...weather.map(({ value, label }) => ({ value, label })),
+            { value: "none", label: "Kein Wetter anzeigen" },
+          ],
+        },
+      },
+    },
+  ];
+};
 
 const SOLAR_SCHEMA: Schema = [
   { name: "solar_strings", selector: SENSORS },
@@ -268,6 +314,7 @@ const LABELS: Record<string, string> = {
   wallbox_soc: "Ladestand Auto (optional)",
   title: "Name der Anlage",
   energy_period: "Tageswerte",
+  weather: "Wetter neben dem Solarmodul (Glas)",
   solar_strings: "PV-Leistung (Strings / Wechselrichter)",
   solar_total: "PV-Gesamtleistung (optional)",
   solar_today: "PV-Ertrag heute",
@@ -298,6 +345,8 @@ const LABELS: Record<string, string> = {
 
 const HELPERS: Record<string, string> = {
   energy_period: "Ab 0 Uhr setzt um Mitternacht auf null, 24 Stunden ist ein gleitendes Fenster.",
+  weather:
+    "Met.no bringt Home Assistant selbst mit. Ein anderer Wetterdienst (z. B. MeteoSchweiz, Open-Meteo, DWD) erscheint hier, sobald er in Home Assistant eingerichtet ist.",
   solar_strings: "Mehrere Sensoren werden addiert. W oder kW.",
   solar_total: "Leer lassen: Summe der Stränge. Sonst zeigt „PV gesamt“ diesen Sensor, z. B. die Leistung des Wechselrichters.",
   grid_export_price: "Optional statt des festen Werts, falls sich die Vergütung ändert.",
@@ -1292,8 +1341,14 @@ export class EnergieflussEditor extends LitElement {
         "general",
         "Allgemein",
         () =>
-          html`${this._form(SYSTEM_SCHEMA, { title: this._title, energy_period: d.energy_period ?? "midnight" }, (ev) =>
-            this._onForm(ev, ["title", "energy_period"]),
+          html`${this._form(
+            systemSchema(this.hass),
+            { title: this._title, energy_period: d.energy_period ?? "midnight", weather: d.weather ?? WEATHER_AUTO },
+            (ev: CustomEvent<{ value: Record<string, unknown> }>) => {
+              const v = ev.detail.value;
+              if (v.weather === WEATHER_AUTO) v.weather = undefined; // not set: automatic
+              this._onForm(ev, ["title", "energy_period", "weather"]);
+            },
           )}
             <div class="lookrow">
               <span>Look der Karte</span>

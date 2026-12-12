@@ -2,6 +2,28 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.10.0
+
+**Deutsch**
+
+### 🧩 Eigene Karten unter der Grafik
+
+Unter *Einstellungen → Allgemein → Karten unter der Grafik* wählst du eine Ansicht eines deiner Dashboards. Die Wattrio-Seite zeigt deren Karten dann untereinander unter der Grafik – zum Beispiel eine Preis-, Wetter- oder Akku-Karte. Welche Karten es sind und in welcher Reihenfolge, bestimmst du wie gewohnt im Dashboard. Standard ist *Keine*: Von selbst erscheint nichts.
+
+### 📈 Energy Graph abschaltbar
+
+Neu unter *Allgemein*: *Wattrio Energy Graph unter der Grafik*. Ist der Energy Graph installiert, bleibt er wie bisher sichtbar; wer ihn auf der Wattrio-Seite nicht möchte, schaltet ihn hier aus.
+
+**English**
+
+### 🧩 Your own cards below the graphic
+
+Under *Einstellungen → Allgemein → Karten unter der Grafik* (cards below the graphic) you pick a view of one of your dashboards. The Wattrio page then shows its cards one below the other under the graphic – for example a price, weather or battery card. Which cards and in which order you decide in the dashboard as usual. The default is *Keine* (none): nothing appears by itself.
+
+### 📈 Energy Graph can be switched off
+
+New under *Allgemein*: *Wattrio Energy Graph unter der Grafik*. If the Energy Graph is installed it stays visible as before; if you don't want it on the Wattrio page, switch it off here.
+
 ## 0.9.3
 
 **Deutsch**

@@ -83,6 +83,16 @@ interface Options {
   look?: "glass" | "classic";
   /** Weather beside the solar panel (glass look): a weather entity or "none"; missing: automatic. */
   weather?: string;
+  /** Wattrio page: Wattrio Energy Graph below the card when installed; missing: yes. */
+  graph_below?: boolean;
+  /** Wattrio page: cards of this dashboard view below ("<url_path>/<view path or index>"); missing: none. */
+  below_view?: string;
+}
+
+/** A dashboard view that can be shown below the card on the Wattrio page. */
+export interface ViewChoice {
+  value: string;
+  label: string;
 }
 
 interface Suggestion<T> {
@@ -184,9 +194,15 @@ const WEATHER_SOURCES: Record<string, string> = {
   accuweather: "AccuWeather",
 };
 const WEATHER_AUTO = "auto"; // shown for "not set": the card picks one by itself
+const BELOW_NONE = "none"; // shown for "not set": no cards below the card
 
-/** The general settings, with a choice of the weather entities there are. */
-const systemSchema = (hass: Hass | undefined): Schema => {
+/** The general settings, with a choice of the weather entities there are and of
+ *  the dashboard views that can go below the card on the Wattrio page. */
+const systemSchema = (hass: Hass | undefined, views: ViewChoice[], belowView?: string): Schema => {
+  const viewOptions = [...views];
+  if (belowView && !views.some((v) => v.value === belowView)) {
+    viewOptions.push({ value: belowView, label: `${belowView} (nicht gefunden)` });
+  }
   const weather = Object.keys(hass?.states ?? {})
     .filter((id) => id.startsWith("weather."))
     .map((id) => {
@@ -208,6 +224,16 @@ const systemSchema = (hass: Hass | undefined): Schema => {
             ...weather.map(({ value, label }) => ({ value, label })),
             { value: "none", label: "Kein Wetter anzeigen" },
           ],
+        },
+      },
+    },
+    { name: "graph_below", selector: { boolean: {} } },
+    {
+      name: "below_view",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: [{ value: BELOW_NONE, label: "Keine" }, ...viewOptions],
         },
       },
     },
@@ -315,6 +341,8 @@ const LABELS: Record<string, string> = {
   title: "Name der Anlage",
   energy_period: "Tageswerte",
   weather: "Wetter neben dem Solarmodul (Glas)",
+  graph_below: "Wattrio Energy Graph unter der Grafik",
+  below_view: "Karten unter der Grafik",
   solar_strings: "PV-Leistung (Strings / Wechselrichter)",
   solar_total: "PV-Gesamtleistung (optional)",
   solar_today: "PV-Ertrag heute",
@@ -345,6 +373,9 @@ const LABELS: Record<string, string> = {
 
 const HELPERS: Record<string, string> = {
   energy_period: "Ab 0 Uhr setzt um Mitternacht auf null, 24 Stunden ist ein gleitendes Fenster.",
+  graph_below: "Nur auf der Wattrio-Seite und nur, wenn der Wattrio Energy Graph installiert ist.",
+  below_view:
+    "Nur auf der Wattrio-Seite: Zeigt die Karten dieser Dashboard-Ansicht unter der Grafik, untereinander. Welche Karten es sind und in welcher Reihenfolge, legst du im Dashboard selbst fest.",
   weather:
     "Met.no bringt Home Assistant selbst mit. Ein anderer Wetterdienst (z. B. MeteoSchweiz, Open-Meteo, DWD) erscheint hier, sobald er in Home Assistant eingerichtet ist.",
   solar_strings: "Mehrere Sensoren werden addiert. W oder kW.",
@@ -438,6 +469,8 @@ export class EnergieflussEditor extends LitElement {
   @state() private _usage: Record<string, Usage> = {};
   private _usageAsked = new Set<string>();
   @state() private _look: "glass" | "classic" = "glass";
+  /** Dashboard views for "Karten unter der Grafik" (loaded once). */
+  @state() private _views: ViewChoice[] = [];
   /** Open sections (all closed at first). */
   @state() private _open = new Set<Topic>();
   /** Answers to "Ja / Nein" given in this session; otherwise it follows the data. */
@@ -463,6 +496,7 @@ export class EnergieflussEditor extends LitElement {
     ) {
       this._loadedFor = this.entryId;
       void this._load();
+      void this._loadViews();
     }
     if (this._open.has("loads")) void this._loadUsage(this._linkableLoads());
   }
@@ -480,6 +514,35 @@ export class EnergieflussEditor extends LitElement {
     this._message = undefined;
     const next = this._nextOpen();
     this._open = new Set(next ? [next] : []);
+  }
+
+  /** All views of the storage and YAML dashboards (auto-generated ones have none). */
+  private async _loadViews(): Promise<void> {
+    const hass = this.hass!;
+    let boards: { url_path: string; title?: string }[] = [];
+    try {
+      boards = await hass.callWS<{ url_path: string; title?: string }[]>({ type: "lovelace/dashboards/list" });
+    } catch {
+      boards = [];
+    }
+    const out: ViewChoice[] = [];
+    for (const board of [{ url_path: "lovelace", title: "Übersicht" }, ...boards]) {
+      try {
+        const cfg = await hass.callWS<{ views?: { title?: string; path?: string }[] }>({
+          type: "lovelace/config",
+          url_path: board.url_path === "lovelace" ? null : board.url_path,
+        });
+        (cfg.views ?? []).forEach((view, i) =>
+          out.push({
+            value: `${board.url_path}/${view.path || i}`,
+            label: `${board.title || board.url_path} › ${view.title || view.path || `Ansicht ${i + 1}`}`,
+          }),
+        );
+      } catch {
+        // no own config (generated dashboard) or no access: not offered
+      }
+    }
+    this._views = out;
   }
 
   /** A field of the card was clicked in settings mode: open its section and show it. */
@@ -1342,12 +1405,20 @@ export class EnergieflussEditor extends LitElement {
         "Allgemein",
         () =>
           html`${this._form(
-            systemSchema(this.hass),
-            { title: this._title, energy_period: d.energy_period ?? "midnight", weather: d.weather ?? WEATHER_AUTO },
+            systemSchema(this.hass, this._views, d.below_view),
+            {
+              title: this._title,
+              energy_period: d.energy_period ?? "midnight",
+              weather: d.weather ?? WEATHER_AUTO,
+              graph_below: d.graph_below ?? true,
+              below_view: d.below_view ?? BELOW_NONE,
+            },
             (ev: CustomEvent<{ value: Record<string, unknown> }>) => {
               const v = ev.detail.value;
               if (v.weather === WEATHER_AUTO) v.weather = undefined; // not set: automatic
-              this._onForm(ev, ["title", "energy_period", "weather"]);
+              if (v.graph_below === true) v.graph_below = undefined; // not set: shown when installed
+              if (v.below_view === BELOW_NONE) v.below_view = undefined;
+              this._onForm(ev, ["title", "energy_period", "weather", "graph_below", "below_view"]);
             },
           )}
             <div class="lookrow">

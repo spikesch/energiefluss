@@ -176,9 +176,19 @@ Beide Karten haben im Dialog „Karte bearbeiten“ einen visuellen Editor, der 
 
 [Wattrio Energy Graph](https://github.com/spikesch/wattrio-energy-graph) ist eine eigene Dashboard-Karte (eigenes Repository, über HACS als *Dashboard* installierbar). Sie zeigt den Strompreis nach Preisstufe, die Akkustände, den Netzbezug je Stunde und die PV-Leistung in einem Grafen; ein Klick auf einen Stundenbalken zeigt, was gekauft wurde, was es ungefähr gekostet hat und wohin es ging.
 
-Ist sie installiert, übernimmt sie Akkus, PV, Netzbezug und Strompreis von Wattrio, und die Wattrio-Seite zeigt sie von selbst unter dem Energiefluss (ab Wattrio 0.8.2). Ohne die Erweiterung bleibt die Seite wie gehabt.
+Ist sie installiert, übernimmt sie Akkus, PV, Netzbezug und Strompreis von Wattrio, und die Wattrio-Seite zeigt sie unter dem Energiefluss (ab Wattrio 0.8.2). Wer das nicht möchte, schaltet es unter *Einstellungen → Allgemein → Wattrio Energy Graph unter der Grafik* aus. Ohne die Erweiterung bleibt die Seite wie gehabt.
 
 ![Wattrio-Seite mit Energy Graph](docs/wattrio-page-energy-graph.png)
+
+### Eigene Karten unter der Grafik
+
+Unter die Grafik auf der Wattrio-Seite kannst du beliebige eigene Karten legen (ab Wattrio 0.10.0) – zum Beispiel eine Preis-, Wetter- oder Akku-Karte. Von selbst erscheint dort nichts; du entscheidest, was du sehen willst.
+
+1. Lege ein normales Dashboard an (z. B. „Wattrio unten“) oder nimm eine Ansicht eines vorhandenen Dashboards.
+2. Setze dort die gewünschten Karten in der gewünschten Reihenfolge ein – wie in jedem Dashboard.
+3. Öffne die Wattrio-Seite, klicke auf das Zahnrad und wähle unter *Allgemein → Karten unter der Grafik* diese Ansicht aus. Speichern.
+
+Die Karten erscheinen untereinander in voller Breite unter der Grafik (bzw. unter dem Energy Graph). Änderst du später die Ansicht im Dashboard, ändert sich die Wattrio-Seite mit. Bei einer *Abschnitte*-Ansicht werden die Karten aller Abschnitte nacheinander gezeigt, die Spalten-Aufteilung entfällt. Mit *Keine* ist die Funktion wieder aus.
 
 ## Haftungsausschluss
 
@@ -340,9 +350,19 @@ Both cards have a visual editor in the "edit card" dialog that also edits the in
 
 [Wattrio Energy Graph](https://github.com/spikesch/wattrio-energy-graph) is a separate dashboard card (own repository, installable through HACS as *Dashboard*). It shows the electricity price by level, the battery levels, hourly grid import and PV power in one graph; clicking an hour's bar shows what was bought, its approximate cost and where it went.
 
-Once installed it takes batteries, PV, grid import and price from Wattrio, and the Wattrio page shows it below the energy flow by itself (Wattrio 0.8.2 and later). Without the extension the page stays as it is.
+Once installed it takes batteries, PV, grid import and price from Wattrio, and the Wattrio page shows it below the energy flow (Wattrio 0.8.2 and later). If you don't want that, switch it off under *Einstellungen → Allgemein → Wattrio Energy Graph unter der Grafik*. Without the extension the page stays as it is.
 
 ![Wattrio page with the Energy Graph](docs/wattrio-page-energy-graph.png)
+
+### Your own cards below the graphic
+
+You can put any cards of your own below the graphic on the Wattrio page (from Wattrio 0.10.0) – for example a price, weather or battery card. Nothing appears there by itself; you decide what you want to see.
+
+1. Create a normal dashboard (e.g. "Wattrio below") or use a view of an existing dashboard.
+2. Put the cards you want there, in the order you want – as in any dashboard.
+3. Open the Wattrio page, click the gear and pick this view under *Allgemein → Karten unter der Grafik* (cards below the graphic). Save.
+
+The cards appear one below the other at full width below the graphic (or below the Energy Graph). When you change the view in the dashboard later, the Wattrio page follows. With a *sections* view the cards of all sections are shown one after the other, without the column layout. *Keine* (none) switches it off again.
 
 ## Disclaimer
 

@@ -42,6 +42,41 @@ const TAGS: Record<Look, string> = { glass: "energiefluss-glass-card", classic: 
 const GRAPH_TAG = "wattrio-energy-graph-card";
 const GRAPH_FILE = /wattrio-energy-graph[^/]*\.js/;
 
+let resourcesLoaded: Promise<void> | undefined;
+
+interface CardHelpers {
+  createCardElement(config: Record<string, unknown>): GraphElement;
+}
+
+/** Home Assistant's card helpers. They come with the dashboard code: on this
+ *  page, load that code first through the panel resolver (as custom cards do). */
+async function cardHelpers(): Promise<CardHelpers | undefined> {
+  const w = window as unknown as { loadCardHelpers?: () => Promise<CardHelpers> };
+  try {
+    if (!w.loadCardHelpers) {
+      await customElements.whenDefined("partial-panel-resolver");
+      const resolver = document.createElement("partial-panel-resolver") as HTMLElement & {
+        hass?: unknown;
+        _updateRoutes(): void;
+        routerOptions: { routes: Record<string, { load?: () => Promise<unknown> }> };
+      };
+      resolver.hass = { panels: [{ url_path: "tmp", component_name: "lovelace" }] };
+      resolver._updateRoutes();
+      await resolver.routerOptions.routes.tmp?.load?.();
+    }
+    return await w.loadCardHelpers?.();
+  } catch {
+    return undefined;
+  }
+}
+
+/** Lovelace view as the dashboard config stores it (only what the page uses). */
+interface ViewConfig {
+  path?: string;
+  cards?: Record<string, unknown>[];
+  sections?: { cards?: Record<string, unknown>[] }[];
+}
+
 interface GraphElement extends HTMLElement {
   hass?: Hass;
   setConfig(config: Record<string, unknown>): void;
@@ -76,6 +111,9 @@ export class EnergieflussPanel extends LitElement {
   private _graph?: GraphElement;
   private _graphHost?: Element;
   private _graphKey?: string;
+  private _below: GraphElement[] = [];
+  private _belowHost?: Element;
+  private _belowKey?: string;
 
   // the look is switched in the settings (Allgemein): follow it
   private _onUpdated = (ev: Event): void => {
@@ -148,12 +186,28 @@ export class EnergieflussPanel extends LitElement {
       this._card.hass = this.hass;
     }
     const graphHost = this.renderRoot.querySelector("#graph");
-    if (graphHost && this._entryId && (graphHost !== this._graphHost || this._entryId !== this._graphKey)) {
+    const graphKey = `${this._entryId}|${this._options.graph_below !== false}`;
+    if (graphHost && this._entryId && (graphHost !== this._graphHost || graphKey !== this._graphKey)) {
       this._graphHost = graphHost;
-      this._graphKey = this._entryId;
-      void this._mountGraph(graphHost, this._entryId);
+      this._graphKey = graphKey;
+      this._graph = undefined;
+      graphHost.replaceChildren();
+      // the user can switch the graph off in the settings (Allgemein); on when not set
+      if (this._options.graph_below !== false) void this._mountGraph(graphHost, this._entryId);
     } else if (changed.has("hass") && this._graph) {
       this._graph.hass = this.hass;
+    }
+    const belowHost = this.renderRoot.querySelector("#below");
+    const belowView = typeof this._options.below_view === "string" ? this._options.below_view : "";
+    const belowKey = `${this._entryId}|${belowView}`;
+    if (belowHost && this._entryId && (belowHost !== this._belowHost || belowKey !== this._belowKey)) {
+      this._belowHost = belowHost;
+      this._belowKey = belowKey;
+      this._below = [];
+      belowHost.replaceChildren();
+      if (belowView) void this._mountBelow(belowHost, belowView);
+    } else if (changed.has("hass")) {
+      for (const card of this._below) card.hass = this.hass;
     }
     if (this._card) {
       this._card.editMode = this._view === "settings";
@@ -200,6 +254,84 @@ export class EnergieflussPanel extends LitElement {
     this._graph = graph;
   }
 
+  /** The cards of the dashboard view the user picked, one below the other. The
+   *  view stays the user's: what is in it and in which order is set there. */
+  private async _mountBelow(host: Element, ref: string): Promise<void> {
+    const cut = ref.indexOf("/");
+    const board = ref.slice(0, cut);
+    const key = ref.slice(cut + 1);
+    let views: ViewConfig[] = [];
+    try {
+      const cfg = await this.hass!.callWS<{ views?: ViewConfig[] }>({
+        type: "lovelace/config",
+        url_path: board === "lovelace" ? null : board,
+      });
+      views = cfg.views ?? [];
+    } catch {
+      return; // dashboard gone or not readable: nothing below
+    }
+    const view = views.find((v) => v.path === key) ?? (/^\d+$/.test(key) ? views[Number(key)] : undefined);
+    if (!view || host !== this._belowHost) return;
+    const configs = view.sections ? view.sections.flatMap((s) => s.cards ?? []) : (view.cards ?? []);
+    // this page is no dashboard: Home Assistant has not loaded the card helpers
+    // and the dashboard resources (custom cards) yet
+    await this._loadResources();
+    const helpers = await cardHelpers();
+    if (!helpers || host !== this._belowHost) return;
+    const make = (config: Record<string, unknown>): GraphElement => {
+      const card = helpers.createCardElement(config);
+      card.hass = this.hass;
+      // a custom card defined later: Home Assistant asks for a rebuild
+      card.addEventListener("ll-rebuild", (ev) => {
+        ev.stopPropagation();
+        const fresh = make(config);
+        card.replaceWith(fresh);
+        this._below = this._below.map((c) => (c === card ? fresh : c));
+      });
+      return card;
+    };
+    const cards = configs.map(make);
+    host.replaceChildren(...cards);
+    this._below = cards;
+  }
+
+  /** Load the dashboard resources once, as a dashboard would. */
+  private async _loadResources(): Promise<void> {
+    if (resourcesLoaded) return resourcesLoaded;
+    resourcesLoaded = (async () => {
+      let res: { url: string; type: string }[] = [];
+      try {
+        res = await this.hass!.callWS<{ url: string; type: string }[]>({ type: "lovelace/resources" });
+      } catch {
+        return;
+      }
+      await Promise.all(
+        res.map(async (r) => {
+          try {
+            if (r.type === "css") {
+              const link = document.createElement("link");
+              link.rel = "stylesheet";
+              link.href = r.url;
+              document.head.appendChild(link);
+            } else if (r.type === "js") {
+              await new Promise<void>((resolve) => {
+                const script = document.createElement("script");
+                script.src = r.url;
+                script.onload = script.onerror = () => resolve();
+                document.head.appendChild(script);
+              });
+            } else {
+              await import(/* @vite-ignore */ r.url);
+            }
+          } catch {
+            // a broken resource must not keep the other cards away
+          }
+        }),
+      );
+    })();
+    return resourcesLoaded;
+  }
+
   protected render() {
     const settings = this._view === "settings";
     // no header bar: the controls float in the card's top left corner
@@ -227,7 +359,7 @@ export class EnergieflussPanel extends LitElement {
       </div></div>`;
     }
     if (!settings) {
-      return html`<div class="view">${controls}<div id="card"></div><div id="graph"></div></div>`;
+      return html`<div class="view">${controls}<div id="card"></div><div id="graph"></div><div id="below"></div></div>`;
     }
     return html`
       <div class="content ${this.narrow ? "narrow" : ""}">
@@ -327,8 +459,13 @@ export class EnergieflussPanel extends LitElement {
       max-width: 1500px;
       margin: 0 auto;
     }
-    #graph:not(:empty) {
+    #graph:not(:empty),
+    #below:not(:empty) {
       margin-top: 16px;
+    }
+    #below {
+      display: grid;
+      gap: 16px;
     }
     .content {
       display: grid;

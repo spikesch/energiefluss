@@ -116,6 +116,11 @@ LOOKS = (LOOK_GLASS, LOOK_CLASSIC)
 # missing (the card picks one by itself)
 CONF_WEATHER = "weather"
 WEATHER_NONE = "none"
+# Wattrio page: show the Wattrio Energy Graph below the card when it is
+# installed (missing = yes), and the cards of a dashboard view the user picked
+# ("<dashboard url_path>/<view path or index>"; missing = none)
+CONF_GRAPH_BELOW = "graph_below"
+CONF_BELOW_VIEW = "below_view"
 FIRST_SETUP = "first_setup"  # entry.data flag: notify and put Wattrio on top once
 
 # First setup: what the system has (yes/no in the setup dialog) and which

@@ -180,10 +180,6 @@ Ist sie installiert, übernimmt sie Akkus, PV, Netzbezug und Strompreis von Watt
 
 ![Wattrio-Seite mit Energy Graph](docs/wattrio-page-energy-graph.png)
 
-### Optionale Erweiterung: SmartFlow Preisampel
-
-Wer [Battery SmartFlow AI](https://github.com/PalmManiac/battery-smartflow-ai) nutzt, kann die [SmartFlow Preisampel](https://github.com/spikesch/smartflow-preisampel) installieren (eigenes Repository). Ist sie eingerichtet, zeigt die Wattrio-Seite ihre Karte von selbst unter dem Energy Graph (ab Wattrio 0.9.2), mit Akkus, Netzbezug und PV aus Wattrio. Ohne die Preisampel bleibt die Seite wie gehabt.
-
 ## Haftungsausschluss
 
 - Privates Hobbyprojekt, **ohne Verbindung** zu Home Assistant / Nabu Casa, HACS, Herstellern von Wechselrichtern, Akkus, Wallboxen oder Stromanbietern (z. B. Sunsynk, Tibber, Senec, Zendure, EcoFlow) oder anderen Firmen. Alle Produktnamen und Marken gehören ihren Inhabern.
@@ -347,10 +343,6 @@ Both cards have a visual editor in the "edit card" dialog that also edits the in
 Once installed it takes batteries, PV, grid import and price from Wattrio, and the Wattrio page shows it below the energy flow by itself (Wattrio 0.8.2 and later). Without the extension the page stays as it is.
 
 ![Wattrio page with the Energy Graph](docs/wattrio-page-energy-graph.png)
-
-### Optional extension: SmartFlow Preisampel
-
-If you use [Battery SmartFlow AI](https://github.com/PalmManiac/battery-smartflow-ai), you can install the [SmartFlow Preisampel](https://github.com/spikesch/smartflow-preisampel) (own repository). Once it is set up, the Wattrio page shows its card below the Energy Graph by itself (from Wattrio 0.9.2), with batteries, grid import and PV from Wattrio. Without the Preisampel the page stays as it is.
 
 ## Disclaimer
 

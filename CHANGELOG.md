@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.9.3
+
+**Deutsch**
+
+### ↩️ Preisampel wieder von der Wattrio-Seite genommen
+
+Die Wattrio-Seite zeigt die SmartFlow Preisampel nicht mehr von selbst unter dem Energy Graph (eingeführt in 0.9.2). Wer sie sehen möchte, legt ihre Karte in ein eigenes Dashboard. Sonst ist alles wie in 0.9.1.
+
+**English**
+
+### ↩️ Price traffic light taken off the Wattrio page again
+
+The Wattrio page no longer shows the SmartFlow Preisampel below the Energy Graph by itself (added in 0.9.2). If you want it, put its card on a dashboard of your own. Everything else is as in 0.9.1.
+
 ## 0.9.2
 
 **Deutsch**

@@ -42,12 +42,6 @@ const TAGS: Record<Look, string> = { glass: "energiefluss-glass-card", classic: 
 const GRAPH_TAG = "wattrio-energy-graph-card";
 const GRAPH_FILE = /wattrio-energy-graph[^/]*\.js/;
 
-// Optional extension "SmartFlow Preisampel" (own repository, an integration
-// that loads its card itself): when it is set up, the page shows its card
-// below the graph, with batteries, grid and PV from this Wattrio.
-const AMPEL_TAG = "smartflow-preisampel-card";
-const AMPEL_PLATFORM = "smartflow_preisampel";
-
 interface GraphElement extends HTMLElement {
   hass?: Hass;
   setConfig(config: Record<string, unknown>): void;
@@ -82,9 +76,6 @@ export class EnergieflussPanel extends LitElement {
   private _graph?: GraphElement;
   private _graphHost?: Element;
   private _graphKey?: string;
-  private _ampel?: GraphElement;
-  private _ampelHost?: Element;
-  private _ampelKey?: string;
 
   // the look is switched in the settings (Allgemein): follow it
   private _onUpdated = (ev: Event): void => {
@@ -164,16 +155,6 @@ export class EnergieflussPanel extends LitElement {
     } else if (changed.has("hass") && this._graph) {
       this._graph.hass = this.hass;
     }
-    const ampelHost = this.renderRoot.querySelector("#ampel");
-    const ampelEntity = this._ampelEntity();
-    const ampelKey = `${this._entryId}|${ampelEntity}`;
-    if (ampelHost && this._entryId && ampelEntity && (ampelHost !== this._ampelHost || ampelKey !== this._ampelKey)) {
-      this._ampelHost = ampelHost;
-      this._ampelKey = ampelKey;
-      void this._mountAmpel(ampelHost, this._entryId, ampelEntity);
-    } else if (changed.has("hass") && this._ampel) {
-      this._ampel.hass = this.hass;
-    }
     if (this._card) {
       this._card.editMode = this._view === "settings";
       this._card.heading = this._view === "settings" ? undefined : HEADING;
@@ -219,30 +200,6 @@ export class EnergieflussPanel extends LitElement {
     this._graph = graph;
   }
 
-  /** The price level sensor of the Preisampel; none when it is not set up. */
-  private _ampelEntity(): string | undefined {
-    const entities = this.hass?.entities;
-    if (!entities) return undefined;
-    return Object.keys(entities)
-      .filter((id) => entities[id].platform === AMPEL_PLATFORM && id.startsWith("sensor."))
-      .sort()[0];
-  }
-
-  /** The Preisampel loads its card with Home Assistant's frontend; wait for it a
-   *  little, then give up quietly. */
-  private async _mountAmpel(host: Element, entryId: string, entity: string): Promise<void> {
-    const defined = await Promise.race([
-      customElements.whenDefined(AMPEL_TAG).then(() => true),
-      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 15000)),
-    ]);
-    if (!defined || host !== this._ampelHost) return;
-    const ampel = document.createElement(AMPEL_TAG) as GraphElement;
-    ampel.setConfig({ type: `custom:${AMPEL_TAG}`, entity, theme: "wattrio", wattrio: true, wattrio_entry_id: entryId });
-    ampel.hass = this.hass;
-    host.replaceChildren(ampel);
-    this._ampel = ampel;
-  }
-
   protected render() {
     const settings = this._view === "settings";
     // no header bar: the controls float in the card's top left corner
@@ -270,7 +227,7 @@ export class EnergieflussPanel extends LitElement {
       </div></div>`;
     }
     if (!settings) {
-      return html`<div class="view">${controls}<div id="card"></div><div id="graph"></div><div id="ampel"></div></div>`;
+      return html`<div class="view">${controls}<div id="card"></div><div id="graph"></div></div>`;
     }
     return html`
       <div class="content ${this.narrow ? "narrow" : ""}">
@@ -370,8 +327,7 @@ export class EnergieflussPanel extends LitElement {
       max-width: 1500px;
       margin: 0 auto;
     }
-    #graph:not(:empty),
-    #ampel:not(:empty) {
+    #graph:not(:empty) {
       margin-top: 16px;
     }
     .content {

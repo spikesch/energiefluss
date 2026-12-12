@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.9.2
+
+**Deutsch**
+
+### 🚦 Preisampel auf der Wattrio-Seite
+
+Ist die SmartFlow Preisampel eingerichtet, zeigt die Wattrio-Seite ihre Karte jetzt unter dem Energy Graph – mit Akkus, Netzbezug und PV aus Wattrio. Ohne Preisampel ändert sich nichts.
+
+**English**
+
+### 🚦 Price traffic light on the Wattrio page
+
+When the SmartFlow Preisampel is set up, the Wattrio page now shows its card below the Energy Graph – with batteries, grid import and PV from Wattrio. Without the Preisampel nothing changes.
+
 ## 0.9.1
 
 **Deutsch**

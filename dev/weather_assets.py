@@ -39,6 +39,12 @@ SOURCES = [
     ("weather-source-2", 4, 3, [None] * 11 + ["fog"]),
     # the frozen cloud with icicles (hail)
     ("weather-ice", 1, 1, ["iceCloud"]),
+    # night versions of the clouds: a crescent moon peeking out behind, a few stars
+    # (dev/assets/weather-prompt.md, second prompt); the card takes "<name>Night" at night
+    ("weather-night", 3, 2, [
+        "cloudNight", "rainCloudNight", "stormCloudNight",
+        "windCloudNight", "fogNight", "iceCloudNight",
+    ]),
 ]
 # longest side in px: figures are shown at about 60 px, the small falling things
 # at about 4 px, the bolt at about 15 px
@@ -48,6 +54,7 @@ NAMES = [n for _, _, _, names in SOURCES for n in names if n]
 OUT = PUBLIC / "weather"
 MARGIN = 4  # px around the figure, in source pixels
 EDGE = 0.03  # share of each cell's edge left out (a neighbour's glow reaching in)
+EDGES = {"weather-night": 0.005}  # sheets whose figures reach further out (the wind swirls)
 RIM = 6  # px along the cell's edge that the background colour is measured on
 
 
@@ -91,12 +98,13 @@ def main(only: set[str]) -> None:
         rgb = np.asarray(Image.open(src).convert("RGB")).astype(float)
         h, w = rgb.shape[:2]
         print(f"{src.name}: {w}x{h}")
+        edge = EDGES.get(stem, EDGE)
         for i, name in enumerate(names):
             if not name or (only and name not in only):
                 continue
             r, c = divmod(i, cols)
-            cx0, cx1 = round(w * (c + EDGE) / cols), round(w * (c + 1 - EDGE) / cols)
-            cy0, cy1 = round(h * (r + EDGE) / rows), round(h * (r + 1 - EDGE) / rows)
+            cx0, cx1 = round(w * (c + edge) / cols), round(w * (c + 1 - edge) / cols)
+            cy0, cy1 = round(h * (r + edge) / rows), round(h * (r + 1 - edge) / rows)
             cut(rgb[cy0:cy1, cx0:cx1], name)
     write_ts()
 

@@ -152,9 +152,15 @@ function wind(): SVGTemplateResult {
   </g>`;
 }
 
+/** The picture for the figure: at night a cloud's night picture (moon behind it), if there is one. */
+function picName(scene: WeatherScene): string {
+  const night = `${scene.body}Night`;
+  return scene.night && WEATHER_IMAGES[night] ? night : scene.body;
+}
+
 /** The figure itself (without what falls from it). */
 function body(scene: WeatherScene): SVGTemplateResult {
-  const img = pic(scene.body, BOX_W / 2, BOX_H / 2, BOX_W, BOX_H, "wx-drift");
+  const img = pic(picName(scene), BOX_W / 2, BOX_H / 2, BOX_W, BOX_H, "wx-drift");
   if (img) return img;
   const mid = BOX_W / 2;
   switch (scene.body) {
@@ -188,13 +194,13 @@ function body(scene: WeatherScene): SVGTemplateResult {
 /** The whole scene in its BOX_W x BOX_H box. */
 export function weatherScene(scene: WeatherScene): SVGTemplateResult {
   // the pictures' clouds reach down to the box's bottom; the drawn ones end a little above it
-  const top = WEATHER_IMAGES[scene.body] ? 28.5 : scene.body === "stormCloud" ? 26.5 : 27.5;
+  const top = WEATHER_IMAGES[picName(scene)] ? 28.5 : scene.body === "stormCloud" ? 26.5 : 27.5;
   return svg`<g class="wx">
     ${scene.stars ? stars([[6, 7, 0], [40, 13, 1.2], [37, 27, 2.1], [8, 24, 0.6]]) : nothing}
     ${scene.flash ? bolt() : nothing}
     ${body(scene)}
     ${scene.fall ? falling(scene.fall, top) : nothing}
-    ${scene.wind && !WEATHER_IMAGES[scene.body] ? wind() : nothing /* the picture blows by itself */}
+    ${scene.wind && !WEATHER_IMAGES[picName(scene)] ? wind() : nothing /* the picture blows by itself */}
   </g>`;
 }
 

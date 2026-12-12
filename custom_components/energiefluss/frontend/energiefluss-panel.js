@@ -1,4 +1,4 @@
-import { i as A, U as E, E as k, C as L, g as S, A as w, b as n, a as G, n as I, r as _ } from "./energiefluss-shared-BbShoJSL.js";
+import { i as A, U as E, E as k, C as L, g as S, A as w, b as n, a as G, n as I, r as _ } from "./energiefluss-shared-JwtNvdmA.js";
 /*! Wattrio Energiefluss – Copyright (C) 2026 spikesch – GPL-3.0-or-later with additional terms (section 7 b, see ADDITIONAL-TERMS.md) – Based on Wattrio Energiefluss by spikesch – https://github.com/spikesch/energiefluss */
 var R = Object.defineProperty, h = (d, e, t, s) => {
   for (var i = void 0, r = d.length - 1, o; r >= 0; r--)

@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.10.1
+
+**Deutsch**
+
+### 🌙 Wolken bei Nacht
+
+Nach Sonnenuntergang zeigen die Wetterfiguren neben dem Solarmodul ihre Nachtfassung: Bei bewölkt, Regen, Schnee, Gewitter, Wind, Nebel und Hagel lugt ein kleiner Glasmond mit Sternen hinter der Wolke hervor, die Wolke leuchtet kühler im Mondlicht. Regen, Schnee, Hagel und Blitze laufen wie am Tag. Klar zeigt weiter den Mond mit Sternen, teils bewölkt den Mond mit Wolke.
+
+**English**
+
+### 🌙 Clouds at night
+
+After sunset the weather figures beside the solar panel show their night version: when cloudy, rainy, snowy, stormy, windy, foggy or hailing, a small glass moon with stars peeks out behind the cloud, and the cloud glows cooler in the moonlight. Rain, snow, hail and lightning run as by day. Clear still shows the moon with stars, partly cloudy the moon with a cloud.
+
 ## 0.10.0
 
 **Deutsch**

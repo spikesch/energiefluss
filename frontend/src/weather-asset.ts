@@ -19,4 +19,10 @@ export const WEATHER_IMAGES: Record<string, { file: string; width: number; heigh
   bolt: { file: "bolt.png", width: 55, height: 96 },
   fog: { file: "fog.png", width: 256, height: 195 },
   iceCloud: { file: "iceCloud.png", width: 256, height: 246 },
+  cloudNight: { file: "cloudNight.png", width: 256, height: 208 },
+  rainCloudNight: { file: "rainCloudNight.png", width: 256, height: 209 },
+  stormCloudNight: { file: "stormCloudNight.png", width: 256, height: 211 },
+  windCloudNight: { file: "windCloudNight.png", width: 256, height: 196 },
+  fogNight: { file: "fogNight.png", width: 256, height: 211 },
+  iceCloudNight: { file: "iceCloudNight.png", width: 256, height: 209 },
 };

@@ -27,6 +27,7 @@ export interface WeatherScene {
   flash?: boolean; // lightning
   wind?: boolean; // gusts blowing past
   stars?: boolean; // twinkling stars around the moon
+  night?: boolean; // a cloud at night: its night picture ("<body>Night", moon behind) if there is one
 }
 
 /** German names of Home Assistant's weather conditions (tooltip). */
@@ -60,8 +61,18 @@ export function pickWeatherEntity(configured: string | false | undefined, states
   return Object.keys(states).find((id) => id.startsWith("weather.")) ?? null;
 }
 
-/** The scene for a condition; `night` swaps the sun for the moon. null: nothing to show. */
+/** The scene for a condition; `night` swaps the sun for the moon and gives the
+ *  clouds their night look. null: nothing to show. */
 export function sceneFor(condition: string | undefined, night: boolean): WeatherScene | null {
+  const scene = daySceneFor(condition, night);
+  if (scene && night && !SKY.has(scene.body)) scene.night = true;
+  return scene;
+}
+
+/** Figures that already are the night sky (or the day sky) themselves. */
+const SKY = new Set<WeatherBody>(["sun", "moon", "sunCloud", "moonCloud"]);
+
+function daySceneFor(condition: string | undefined, night: boolean): WeatherScene | null {
   switch (condition) {
     case "sunny":
       return night ? { body: "moon", stars: true } : { body: "sun" };

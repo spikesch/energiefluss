@@ -29,7 +29,14 @@ describe("sceneFor", () => {
   it("shows the moon at night", () => {
     expect(sceneFor("sunny", true)?.body).toBe("moon");
     expect(sceneFor("partlycloudy", true)?.body).toBe("moonCloud");
+    expect(sceneFor("cloudy", true)).toEqual({ body: "cloud", night: true }); // its night picture
     expect(sceneFor("partlycloudy", false)?.body).toBe("sunCloud");
+    expect(sceneFor("sunny", true)?.night).toBeUndefined(); // the moon is the night already
+  });
+  it("gives the clouds their night look at night", () => {
+    expect(sceneFor("rainy", true)).toEqual({ body: "rainCloud", fall: "rain", night: true });
+    expect(sceneFor("fog", true)?.night).toBe(true);
+    expect(sceneFor("cloudy", false)?.night).toBeUndefined();
   });
   it("lets it rain, snow and flash", () => {
     expect(sceneFor("pouring", false)).toEqual({ body: "rainCloud", fall: "pour" });

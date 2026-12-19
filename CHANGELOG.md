@@ -2,6 +2,20 @@
 
 *Jede Version auf Deutsch und Englisch. / Every version in German and English.*
 
+## 0.10.2
+
+**Deutsch**
+
+### ☀️ Solar-Box in Flussrichtung
+
+Die Box unter dem Solarmodul liest sich jetzt in Flussrichtung: links die Prognose für den Rest des Tages, in der Mitte die Leistung jetzt, rechts der heutige Ertrag – mit kleinen Pfeilen dazwischen (*fehlt noch → jetzt → schon bekommen*). Die Pfeile sitzen in der Lücke zwischen den Zahlen und entfallen, wenn es zu eng wird. Ohne Prognose-Sensor stehen nur *jetzt → heute* da.
+
+**English**
+
+### ☀️ Solar box in flow direction
+
+The box below the solar panel now reads in the direction of flow: the forecast for the rest of the day on the left, the power right now in the middle, today's yield on the right – with small arrows in between (*still to come → now → already harvested*). The arrows sit in the gap between the numbers and are left out when it gets too tight. Without a forecast sensor only *now → today* is shown.
+
 ## 0.10.1
 
 **Deutsch**

@@ -209,6 +209,10 @@ const PV_W = Math.hypot(PV_TR[0] - PV_TL[0], PV_TR[1] - PV_TL[1]);
 const PV_H = Math.hypot(PV_BL[0] - PV_TL[0], PV_BL[1] - PV_TL[1]);
 const PV_ACROSS = unit([PV_TR[0] - PV_TL[0], PV_TR[1] - PV_TL[1]]);
 const PV_DOWN = unit([PV_BL[0] - PV_TL[0], PV_BL[1] - PV_TL[1]]);
+/** Inset of the side values in the PV box. */
+const PV_PAD = 5;
+/** Rough text width: characters times average glyph width (about 0.54 em in the card's font). */
+const textW = (s: string, size: number) => s.length * size * 0.54;
 /** Point (x along, y down, card units) on the laid-in box. */
 const onPvGlass = (x: number, y: number): Pt2 => [
   PV_TL[0] + PV_ACROSS[0] * x + PV_DOWN[0] * y,
@@ -627,8 +631,9 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     return [SOLAR_X, SOLAR_W];
   }
 
-  // "PV gesamt" is the usual glass box laid into the panel's plane (see PV_QUAD):
-  // today's yield on the left, the power in the middle, the forecast rest on the right
+  // "PV gesamt" is the usual glass box laid into the panel's plane (see PV_QUAD),
+  // read in the direction of flow: forecast rest on the left -> power now in the
+  // middle -> today's yield on the right, with a small arrow between each
   protected _pvTotal(_bx: number, _by: number, _bw: number, total: number | null, today: number | null, rest: number | null): SVGTemplateResult {
     const L = this._layout!;
     const c = this._c.solar;
@@ -638,17 +643,28 @@ export class EnergieflussGlassCard extends EnergieflussCard {
     const [dx, dy] = PV_DOWN;
     const [ox, oy] = PV_TL;
     const small = `font-size:${this._fs(9)}px`;
+    const restTxt = fmtEnergy(rest, this._loc);
+    const todayTxt = fmtEnergy(today, this._loc);
+    const totalTxt = fmtPower(total, this._loc);
+    const half = textW(totalTxt, this._fs(13)) / 2;
+    // arrow (pointing right) in the middle of the gap between two texts; left out if it does not fit
+    const arrow = (from: number, to: number) => {
+      if (to - from < 5) return nothing;
+      const x = (from + to) / 2;
+      return svg`<path d=${`M${(x - 1.4).toFixed(1)} ${h / 2} h2.8 m-1.3 -1.3 l1.3 1.3 l-1.3 1.3`}
+        fill="none" stroke=${c} stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />`;
+    };
     return svg`<g transform=${`matrix(${ax.toFixed(4)} ${ay.toFixed(4)} ${dx.toFixed(4)} ${dy.toFixed(4)} ${ox.toFixed(2)} ${oy.toFixed(2)})`}>
       ${this._tap(L.entities.solar_power, svg`${this._panel(0, 0, w, h, c)}
         <text x=${w / 2} y=${h / 2 + 4.6} text-anchor="middle" class="val" font-size=${this._fs(13)} font-weight="600"
-          >${fmtPower(total, this._loc)}</text>`)}
-      ${today !== null
-        ? this._tap(L.solar.today, svg`<text x="8" y=${h / 2 + 3} class="small" fill=${c} style=${small}
-            >${fmtEnergy(today, this._loc)}</text>`)
-        : nothing}
+          >${totalTxt}</text>`)}
       ${rest !== null
-        ? this._tap(L.solar.forecast_remaining, svg`<text x=${w - 8} y=${h / 2 + 3} text-anchor="end" class="dim" style=${small}
-            >${fmtEnergy(rest, this._loc)}</text>`)
+        ? svg`${this._tap(L.solar.forecast_remaining, svg`<text x=${PV_PAD} y=${h / 2 + 3} class="dim" style=${small}
+            >${restTxt}</text>`)}${arrow(PV_PAD + textW(restTxt, this._fs(9)), w / 2 - half)}`
+        : nothing}
+      ${today !== null
+        ? svg`${arrow(w / 2 + half, w - PV_PAD - textW(todayTxt, this._fs(9)))}${this._tap(L.solar.today, svg`<text x=${w - PV_PAD} y=${h / 2 + 3} text-anchor="end" class="small" fill=${c} style=${small}
+            >${todayTxt}</text>`)}`
         : nothing}
     </g>`;
   }

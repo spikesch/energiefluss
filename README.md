@@ -91,7 +91,7 @@ Daneben gibt es **Notstrom-Verbraucher**: Geräte, die direkt am eigenen Ausgang
 2. **Wattrio Energiefluss** installieren und Home Assistant neu starten.
 3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → Wattrio Energiefluss*.
 
-**Manuell:** den Ordner `custom_components/energiefluss` nach `config/custom_components/` kopieren und neu starten.
+**Manuell:** `energiefluss.zip` aus dem [neuesten Release](https://github.com/spikesch/energiefluss/releases/latest) herunterladen, den Ordner `config/custom_components/energiefluss` anlegen, die ZIP dort hinein entpacken und Home Assistant neu starten.
 
 Die technische Kennung der Integration und der Karten lautet weiterhin `energiefluss` (Ordner, Kartentypen, Sensor-IDs).
 
@@ -264,7 +264,7 @@ In addition there are **backup loads**: devices on a battery's own output (e.g. 
 2. Install **Wattrio Energiefluss**, then restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Wattrio Energiefluss*.
 
-**Manual:** copy `custom_components/energiefluss` into `config/custom_components/` and restart.
+**Manual:** download `energiefluss.zip` from the [latest release](https://github.com/spikesch/energiefluss/releases/latest), create the folder `config/custom_components/energiefluss`, unpack the ZIP into it and restart Home Assistant.
 
 The technical id of the integration and the cards stays `energiefluss` (folder, card types, sensor ids).
 
